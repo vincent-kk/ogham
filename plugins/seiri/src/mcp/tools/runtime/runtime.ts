@@ -41,7 +41,7 @@ export interface RuntimeInput {
   scope?: DirectiveScope;
   /** Record that `append` extends. */
   log?: DirectiveLog;
-  /** Entry content for `append`; nonblank, at most 1,000 characters. */
+  /** Entry content for `append`; nonblank, at most 4,096 characters. */
   text?: string;
 }
 

@@ -9,17 +9,17 @@ import type {
 } from '../../../../../types/directives.js';
 
 /** Longest accepted entry text, in characters; notepad and history entries are short notes. */
-const MAX_TEXT_LENGTH = 1000;
+const MAX_TEXT_LENGTH = 4096;
 
 /**
  * Validate an append request, write the line, and report the set afterwards.
  * @param root Checkout that owns the set.
  * @param set Existing set name.
  * @param log Requested record, which must be `notepad` or `history`.
- * @param text Entry content; nonblank after trimming and at most 1,000 characters.
+ * @param text Entry content; nonblank after trimming and at most 4,096 characters.
  * @param now Clock value in epoch milliseconds, stamped by the core append.
  * @returns The set summary after the write with the remaining notepad line count.
- * @throws When `log` or `text` is invalid, or the set cannot be written because it is gone, unwritable or locked.
+ * @throws When `log` or `text` is invalid; an over-long `text` is reported with its length and how to retry. Also when the set cannot be written because it is gone, unwritable or locked.
  */
 export function appendRecord(
   root: string,
@@ -30,9 +30,10 @@ export function appendRecord(
 ): DirectivesResult {
   if (log !== 'notepad' && log !== 'history')
     throw new Error('append requires log to be notepad or history');
-  if (!text?.trim() || text.length > MAX_TEXT_LENGTH)
+  if (!text?.trim()) throw new Error('append requires nonblank text');
+  if (text.length > MAX_TEXT_LENGTH)
     throw new Error(
-      `append requires nonblank text of at most ${MAX_TEXT_LENGTH} characters`,
+      `append text is ${text.length} characters; the limit is ${MAX_TEXT_LENGTH}. Shorten it to the essentials or split it into several entries, then call append again. Never write the log file directly.`,
     );
   if (!appendDirectiveLog(root, set, log, text, now))
     throw new Error('Directive set is unavailable or its lock is held');

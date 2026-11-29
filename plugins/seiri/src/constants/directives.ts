@@ -9,16 +9,16 @@ export const DIRECTIVE_LOCK_DIR = 'binding.lock';
  * The Codex value stays under the 10,000-byte threshold above which Codex
  * spills hook output to a temporary file.
  */
-export const DIRECTIVES_CONTEXT_LIMIT = { claude: 9000, codex: 9000 } as const;
+export const DIRECTIVES_CONTEXT_LIMIT = { claude: 8192, codex: 8192 } as const;
 
 /** Entry document whose presence makes a directive set structured. */
 export const DIRECTIVE_INDEX_FILE = 'index.md';
 
 /** Maximum UTF-8 bytes of each size-limited document, identical on every host. */
 export const DIRECTIVE_DOCUMENT_LIMITS = {
-  'index.md': 4000,
-  'principles.md': 10000,
-  'dashboard.md': 3000,
+  'index.md': 4096,
+  'principles.md': 16384,
+  'dashboard.md': 4096,
 } as const;
 
 /** Documents a structured set asks the agent to read right after compaction. */

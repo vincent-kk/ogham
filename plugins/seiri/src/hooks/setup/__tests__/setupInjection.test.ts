@@ -368,6 +368,6 @@ it('uses pointers when two sets together exceed the Codex byte limit', () => {
   expect(context).toMatch(
     /Read index\.md in each directory before continuing; where there is none, reread every file except binding\.json\./,
   );
-  expect(Buffer.byteLength(context)).toBeLessThanOrEqual(9000);
+  expect(Buffer.byteLength(context)).toBeLessThanOrEqual(8192);
   expect(context).not.toMatch(/[한글]/);
 });

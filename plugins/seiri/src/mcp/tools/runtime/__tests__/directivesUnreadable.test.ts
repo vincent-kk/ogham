@@ -122,7 +122,7 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
   'an unreadable entry document over its byte limit',
   () => {
     it('reports both violations on bind and estimates the pointer mode', () => {
-      writeFileSync(join(directory, 'index.md'), 'x'.repeat(4001));
+      writeFileSync(join(directory, 'index.md'), 'x'.repeat(4097));
       chmodSync(join(directory, 'index.md'), 0o000);
       expect(
         handleRuntime({ ...request, directives_op: 'bind' }, now),

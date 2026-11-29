@@ -72,14 +72,14 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
     it('keeps the size violation of an unreadable entry document', () => {
       writeFileAtomicallySync(
         portableJoin(directory, 'index.md'),
-        'x'.repeat(4001),
+        'x'.repeat(4097),
       );
       chmodSync(portableJoin(directory, 'index.md'), 0o000);
       expect(inspectDirectiveSet(root, 'flow')?.violations).toEqual([
         {
           file: 'index.md',
           problem: 'over_limit',
-          detail: '4001 bytes; limit 4000',
+          detail: '4097 bytes; limit 4096',
         },
         { file: 'index.md', problem: 'unreadable', detail: 'EACCES' },
       ]);

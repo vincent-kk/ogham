@@ -54,21 +54,21 @@ it('omits the read line when no required document is present', () => {
   );
 });
 
-it('falls back to a pointer that reports an entry document over 4000 bytes', () => {
+it('falls back to a pointer that reports an entry document over 4096 bytes', () => {
   const { directory, summary } = seedSet('flow', {
-    'index.md': 'x'.repeat(4001),
+    'index.md': 'x'.repeat(4097),
   });
   const lines = renderDirectives(root, [summary], Infinity);
   expect(lines).toEqual([
     '[seiri] Directives flow',
     directory,
-    'index.md exceeds 4000 bytes; split it.',
+    'index.md exceeds 4096 bytes; split it.',
     'Read index.md in each directory before continuing; where there is none, reread every file except binding.json.',
   ]);
 });
 
-it('accepts an entry document of exactly 4000 bytes', () => {
-  const { summary } = seedSet('flow', { 'index.md': 'x'.repeat(4000) });
+it('accepts an entry document of exactly 4096 bytes', () => {
+  const { summary } = seedSet('flow', { 'index.md': 'x'.repeat(4096) });
   expect(renderDirectives(root, [summary], Infinity)).toContain(
     '--- index.md ---',
   );
@@ -84,12 +84,12 @@ it('renders mixed sets inline within the budget and as pointers when any entry i
 
   writeFileAtomicallySync(
     portableJoin(structured.directory, 'index.md'),
-    'x'.repeat(4001),
+    'x'.repeat(4097),
   );
   const pointer = renderDirectives(root, sets, Infinity);
   expect(pointer.join('\n')).not.toContain('plain body');
   expect(pointer).toContain(plain.directory);
-  expect(pointer).toContain('index.md exceeds 4000 bytes; split it.');
+  expect(pointer).toContain('index.md exceeds 4096 bytes; split it.');
 });
 
 it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(

@@ -52,7 +52,7 @@ it('validates bind and gives the default scope and estimate without committing',
 it('warns on bind while preserving a user-owned ignore file', () => {
   const ignore = join(root, '.seiri', '.gitignore');
   writeFileSync(ignore, '# owned by project\n');
-  writeFileSync(join(directory, 'focus.md'), 'x'.repeat(9001));
+  writeFileSync(join(directory, 'focus.md'), 'x'.repeat(8193));
   expect(
     handleRuntime({ ...request, directives_op: 'bind', scope: 'all' }, now),
   ).toMatchObject({
@@ -114,4 +114,44 @@ it('rejects bind when the set name is invalid, missing or empty', () => {
   expect(() =>
     handleRuntime({ ...request, directives_op: 'bind' }, now),
   ).toThrow(/empty/i);
+});
+
+it('appends a notepad entry of exactly 4096 characters', () => {
+  expect(
+    handleRuntime(
+      {
+        ...request,
+        directives_op: 'append',
+        log: 'notepad',
+        text: 'x'.repeat(4096),
+      },
+      now,
+    ),
+  ).toMatchObject({ status: 'ok', op: 'append', notepadLines: 1 });
+});
+
+it('rejects an over-long append with its length, the limit and how to retry', () => {
+  expect(() =>
+    handleRuntime(
+      {
+        ...request,
+        directives_op: 'append',
+        log: 'notepad',
+        text: 'x'.repeat(4097),
+      },
+      now,
+    ),
+  ).toThrow(
+    'append text is 4097 characters; the limit is 4096. Shorten it to the essentials or split it into several entries, then call append again. Never write the log file directly.',
+  );
+  expect(existsSync(join(directory, 'notepad.jsonl'))).toBe(false);
+});
+
+it('rejects a blank append without mentioning length', () => {
+  expect(() =>
+    handleRuntime(
+      { ...request, directives_op: 'append', log: 'notepad', text: ' \n' },
+      now,
+    ),
+  ).toThrow('append requires nonblank text');
 });

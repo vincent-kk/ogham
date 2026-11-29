@@ -47,8 +47,8 @@ it('reports an unstructured set without violations and counts its notepad lines'
 it('reports a conforming structured set as clean with a zero notepad count', () => {
   seedSet({
     'index.md': 'See `principles.md` and `dashboard.md`. Logs: `notepad.jsonl`',
-    'principles.md': 'x'.repeat(10000),
-    'dashboard.md': 'y'.repeat(3000),
+    'principles.md': 'x'.repeat(16384),
+    'dashboard.md': 'y'.repeat(4096),
     'notepad.jsonl': '',
   });
   expect(inspectDirectiveSet(root, 'flow')).toEqual({
@@ -60,25 +60,25 @@ it('reports a conforming structured set as clean with a zero notepad count', () 
 
 it('reports over_limit with the measured bytes and the limit for each limited document', () => {
   seedSet({
-    'index.md': `\`principles.md\` \`dashboard.md\` ${'z'.repeat(4000)}`,
-    'principles.md': 'x'.repeat(10001),
-    'dashboard.md': 'é'.repeat(1501),
+    'index.md': `\`principles.md\` \`dashboard.md\` ${'z'.repeat(4096)}`,
+    'principles.md': 'x'.repeat(16385),
+    'dashboard.md': 'é'.repeat(2049),
   });
   expect(inspectDirectiveSet(root, 'flow')?.violations).toEqual([
     {
       file: 'dashboard.md',
       problem: 'over_limit',
-      detail: '3002 bytes; limit 3000',
+      detail: '4098 bytes; limit 4096',
     },
     {
       file: 'index.md',
       problem: 'over_limit',
-      detail: '4031 bytes; limit 4000',
+      detail: '4127 bytes; limit 4096',
     },
     {
       file: 'principles.md',
       problem: 'over_limit',
-      detail: '10001 bytes; limit 10000',
+      detail: '16385 bytes; limit 16384',
     },
   ]);
 });

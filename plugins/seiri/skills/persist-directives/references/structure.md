@@ -18,9 +18,9 @@ Write into a set only what this workflow needs. Knowledge that must outlive the 
 
 | File               | Read                                                          | Write                                            | Limit        |
 | ------------------ | ------------------------------------------------------------- | ------------------------------------------------ | ------------ |
-| `index.md`         | injected whole after a compaction, when it fits               | rewrite                                          | 4,000 bytes  |
-| `principles.md`    | after every compaction                                        | rewrite                                          | 10,000 bytes |
-| `dashboard.md`     | after every compaction                                        | rewrite                                          | 3,000 bytes  |
+| `index.md`         | injected whole after a compaction, when it fits               | rewrite                                          | 4,096 bytes  |
+| `principles.md`    | after every compaction                                        | rewrite                                          | 16,384 bytes |
+| `dashboard.md`     | after every compaction                                        | rewrite                                          | 4,096 bytes  |
 | `notepad.jsonl`    | after every compaction while it has lines; at a retrospective | append, then cleared when the retrospective ends | none         |
 | `orchestration.md` | before dividing work or starting a stage                      | rewrite                                          | none         |
 | `history.jsonl`    | only when a past decision or event is in question             | append                                           | none         |
@@ -34,7 +34,7 @@ Write into a set only what this workflow needs. Knowledge that must outlive the 
 
 A set holds only the documents it uses; `index.md` alone is a complete structured set. A set without `index.md` is valid too: it is unstructured, every file is injected or reread whole, and it suits a handful of short instructions.
 
-`rewrite` means the document is read whole and kept consistent, never appended to. `append` means lines are only ever added. For `notepad.jsonl` and `history.jsonl` the runtime's append operation writes the line as `{"at": "<UTC time>", "text": "<entry>"}` and stamps the time; it takes those two files only, and a nonblank entry of at most 1,000 characters (UTF-16 code units, so an emoji counts as two).
+`rewrite` means the document is read whole and kept consistent, never appended to. `append` means lines are only ever added. For `notepad.jsonl` and `history.jsonl` the runtime's append operation writes the line as `{"at": "<UTC time>", "text": "<entry>"}` and stamps the time; it takes those two files only, and a nonblank entry of at most 4,096 characters (UTF-16 code units, so an emoji counts as two).
 
 ## Extension documents
 

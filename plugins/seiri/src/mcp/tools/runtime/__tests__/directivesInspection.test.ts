@@ -80,8 +80,8 @@ it('reports an unstructured set as not structured with no violations', () => {
 
 it.each([
   [2000, 'inline'],
-  [4000, 'inline'],
-  [4001, 'pointer'],
+  [4096, 'inline'],
+  [4097, 'pointer'],
 ])(
   'estimates a %i-byte entry of 0xff bytes as %s from its file size',
   (size, mode) => {

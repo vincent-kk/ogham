@@ -171,7 +171,7 @@ export function createServer(): McpServer {
         text: z
           .string()
           .optional()
-          .describe('Entry for append; nonblank, at most 1000 characters.'),
+          .describe('Entry for append; nonblank, at most 4096 characters; shorten or split a longer one.'),
       },
     },
     wrapHandler((input: RuntimeInput) => handleRuntime(input, Date.now())),
