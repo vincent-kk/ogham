@@ -20,36 +20,28 @@ import { loadIntervention } from '../../../../core/infra/configLoader/index.js';
 import type {
   DirectiveBinding,
   DirectiveInspection,
-  DirectiveLog,
-  DirectiveOperation,
-  DirectiveScope,
+  DirectivesRequest,
   DirectivesResult,
 } from '../../../../types/directives.js';
 
 import { acceptBinding } from './utils/acceptBinding.js';
 import { appendRecord } from './utils/appendRecord.js';
+import { closeRecord } from './utils/closeRecord.js';
 
 /**
  * Manage a local directive set without deriving actor identity inside MCP.
  * @param workspace Absolute path inside the checkout that owns the set.
- * @param op Requested management operation, required.
- * @param set Kebab-case directive set name, required.
- * @param scope Binding audience, defaulting to the main actor's session.
- * @param log Record that `append` extends.
- * @param text Entry content for `append`.
+ * @param request Operation and its arguments: `op` and `set` are required; `scope` defaults to the main actor's session; `log`, `text`, `kind` and `origin` belong to `append`; `through` belongs to `close`; `userConfirmed` belongs to `close`.
  * @param now Clock value in epoch milliseconds, stamped on appended entries.
- * @returns File summary with the set inspection for bind and status, bind acceptance or dial warning, or the resulting binding state.
+ * @returns File summary with the set inspection for bind and status, bind acceptance or dial warning, the append or close outcome, or the resulting binding state.
  * @throws For invalid requests or when a requested mutation cannot be applied.
  */
 export function applyDirectives(
   workspace: string,
-  op: DirectiveOperation | undefined,
-  set: string | undefined,
-  scope: DirectiveScope = 'session',
-  log: DirectiveLog | undefined,
-  text: string | undefined,
+  request: DirectivesRequest,
   now: number,
 ): DirectivesResult {
+  const { op, set, scope = 'session' } = request;
   if (
     !op ||
     !set ||
@@ -74,7 +66,14 @@ export function applyDirectives(
     return acceptBinding(root, summary, requireInspection(root, set), scope);
   }
 
-  if (op === 'append') return appendRecord(root, set, log, text, now);
+  if (op === 'append')
+    return appendRecord(root, set, request.log, request.text, now, {
+      kind: request.kind,
+      origin: request.origin,
+    });
+
+  if (op === 'close')
+    return closeRecord(root, set, request.through, request.userConfirmed);
 
   if (op === 'status') {
     const bindings = readDirectiveBindings(root);

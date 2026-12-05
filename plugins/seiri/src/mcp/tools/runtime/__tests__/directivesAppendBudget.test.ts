@@ -117,7 +117,9 @@ it('is due for a notepad that grows past its own limit', () => {
 });
 
 it('reports the notepad size, zero when there is none, for a history append', () => {
-  expect(handleRuntime({ ...request, log: 'history' }, now)).toMatchObject({
+  expect(
+    handleRuntime({ ...request, log: 'history', kind: 'event' }, now),
+  ).toMatchObject({
     log: 'history',
     notepadLines: 0,
     notepadBytes: 0,

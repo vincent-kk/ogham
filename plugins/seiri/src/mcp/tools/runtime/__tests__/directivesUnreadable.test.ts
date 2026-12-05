@@ -107,7 +107,13 @@ describe('a set whose notepad path is a directory', () => {
   it('appends one history line without throwing', () => {
     expect(
       handleRuntime(
-        { ...request, directives_op: 'append', log: 'history', text: 'h' },
+        {
+          ...request,
+          directives_op: 'append',
+          log: 'history',
+          kind: 'event',
+          text: 'h',
+        },
         now,
       ),
     ).toMatchObject({ status: 'ok', op: 'append' });

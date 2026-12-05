@@ -63,3 +63,20 @@ export const DIRECTIVE_LOG_FILES = {
   notepad: 'notepad.jsonl',
   history: 'history.jsonl',
 } as const;
+
+/** Kinds a history line can carry; `event` is the first kind a truncation drops. */
+export const DIRECTIVE_HISTORY_KINDS = [
+  'event',
+  'decision',
+  'removal',
+  'abandoned',
+] as const;
+
+/** Sources a notepad line can carry. */
+export const DIRECTIVE_ORIGINS = ['user', 'agent'] as const;
+
+/** Size in UTF-8 bytes above which a close truncates the history. */
+export const DIRECTIVE_HISTORY_TRIM_ABOVE = 32768;
+
+/** Size in UTF-8 bytes a truncated history fits within. */
+export const DIRECTIVE_HISTORY_TRIM_TO = 16384;

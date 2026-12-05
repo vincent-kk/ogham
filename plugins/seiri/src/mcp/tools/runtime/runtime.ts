@@ -1,6 +1,8 @@
 import type {
+  DirectiveHistoryKind,
   DirectiveLog,
   DirectiveOperation,
+  DirectiveOrigin,
   DirectiveScope,
   DirectivesResult,
 } from '../../../types/directives.js';
@@ -43,6 +45,14 @@ export interface RuntimeInput {
   log?: DirectiveLog;
   /** Entry content for `append`; nonblank, at most 4,096 characters. */
   text?: string;
+  /** Kind of a history line; required when `append` extends the history, rejected for the notepad. */
+  kind?: DirectiveHistoryKind;
+  /** Source of a notepad line for `append`; optional, rejected for the history. */
+  origin?: DirectiveOrigin;
+  /** Latest notepad time `close` clears, as `YYYY-MM-DDTHH:mm:ss.sssZ`. */
+  through?: string;
+  /** Whether the user approved dropping user rules; accepted by `close`. */
+  user_confirmed?: boolean;
 }
 
 /** Result of participation, dial control, or a directive operation. */
@@ -65,11 +75,17 @@ export function handleRuntime(input: RuntimeInput, now: number): RuntimeOutput {
   if (input.action === 'directives')
     return applyDirectives(
       input.project_root,
-      input.directives_op,
-      input.set,
-      input.scope,
-      input.log,
-      input.text,
+      {
+        op: input.directives_op,
+        set: input.set,
+        scope: input.scope,
+        log: input.log,
+        text: input.text,
+        kind: input.kind,
+        origin: input.origin,
+        through: input.through,
+        userConfirmed: input.user_confirmed,
+      },
       now,
     );
   return handleWorkflow(input);
