@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { portableDirname, portableJoin } from '@ogham/cross-platform';
@@ -20,10 +20,17 @@ const skill = portableJoin(
 /** The maintenance rules every new `index.md` starts with, pinned verbatim so the template cannot drift from the contract. */
 const MAINTENANCE_RULES = [
   'While working, append one line to `notepad.jsonl` for anything that must not be lost.',
-  'When a unit of work ends (a full round from planning through rework), hold a retrospective: distill the notepad into the documents above, append what happened to `history.jsonl`, refresh `dashboard.md`, then clear the notepad.',
+  "When a unit of work ends (a full round from planning through rework), hold a retrospective: distill the notepad into the documents above, append what happened to `history.jsonl`, refresh `dashboard.md`, then close the retrospective with the runtime's close operation.",
   'A `rewrite` document is never appended to: read it whole, rewrite the sentence that already covers the matter, and delete a rule that a later one replaces.',
   'Keep this file within its size limit; what does not fit moves to `principles.md`.',
 ];
+
+/** Paths, relative to the skill directory, of every Markdown file of the skill. */
+function persistDirectivesFiles(): string[] {
+  return readdirSync(skill, { recursive: true, encoding: 'utf8' }).filter(
+    (name) => name.endsWith('.md'),
+  );
+}
 
 /**
  * Read one instruction file of the skill.
@@ -89,5 +96,24 @@ describe('persist-directives skill documents', () => {
     expect(maintenance).toContain('A `rewrite` document is never appended to.');
     expect(maintenance).toContain('The later user instruction wins.');
     expect(maintenance).toContain('is deleted, not kept beside it');
+  });
+
+  it('documents the close operation, the user confirmation and the snapshot', () => {
+    const files = persistDirectivesFiles();
+    const text = files.map(read).join('\n');
+    expect(read('SKILL.md')).toContain('directives_op: "close"');
+    expect(read('references/maintenance.md')).toContain('user_confirmed');
+    expect(read('references/maintenance.md')).toContain('.snapshot');
+    expect(text).toContain('displacedUserRules');
+  });
+
+  it('never tells the agent to empty the notepad by hand', () => {
+    const text = persistDirectivesFiles().map(read).join('\n');
+    for (const phrase of [
+      'writing it as an empty file',
+      'empty the notepad',
+      'clear the notepad',
+    ])
+      expect(text).not.toContain(phrase);
   });
 });
