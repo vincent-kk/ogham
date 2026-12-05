@@ -6,7 +6,7 @@
 - off/advisory는 참여 액션에서 disabled, 나머지는 accepted를 반환한다. 파일은 쓰지 않으며 accepted만으로 참여는 활성화되지 않는다. `dial`은 유효 다이얼 값과 무관하게 항상 동작한다.
 - 참여 수명주기 동작의 실제 효과는 native Pre/Post 짝의 검증 뒤 훅이 적용한다. 모델이 actor/turn/call ID를 전달할 수 없다.
 - `dial`(`dial_op`: get/set/clear, `intervention`)은 훅 짝 없이 gitignore된 런타임 밸브 파일(`RUNTIME_FILE`)을 즉시 조회·설정·해제한다. 밸브 설정은 비추적 상태가 커밋에 섞이지 않도록 설정 디렉터리의 ignore 파일을 생성하거나 seiri 소유 파일의 누락 항목을 보충할 수 있다. 사용자 소유 ignore 파일과 저장소 루트 ignore 파일은 바꾸지 않으며 참여 액션은 입력만 검증한다.
-- 입력 스키마는 평면 zod shape이다: `action`은 `step`·`start`·`resume`·`pause`·`finish`·`dial`·`directives` 일곱 값의 enum, `project_root`는 필수, `task`·`step`·`intent`·`dial_op`·`intervention` 및 지침의 `directives_op`·`set`·`scope`·`log`·`text`는 선택 필드다. 액션별 필수 필드는 핸들러가 강제한다.
+- 입력 스키마는 평면 zod shape이다: `action`은 `step`·`start`·`resume`·`pause`·`finish`·`dial`·`directives` 일곱 값의 enum, `project_root`는 필수, `task`·`step`·`intent`·`dial_op`·`intervention` 및 지침의 `directives_op`(`bind`·`on`·`off`·`status`·`remove`·`append`·`close`)·`set`·`scope`·`log`·`text`·`kind`·`origin`·`through`·`user_confirmed`는 선택 필드다. 액션별 필수 필드는 핸들러가 강제한다.
 
 ## API Contracts
 
@@ -17,7 +17,9 @@
 - `applyDial`는 `dial` 액션을 처리해 `{ action: 'dial', op, changed, dial, posture }`를 반환한다. `dial_op: set`은 유효한 `intervention`을 요구한다.
 - `directives`의 `bind`는 유효하고 비어 있지 않은 묶음을 확인하고 연결을 수락한다. 실제 연결은 호출 세션을 식별하는 PostToolUse가 커밋하므로 ACK가 있어야 한다. 본문 바이트에 따른 렌더링 방식은 추정값이며, 실제 방식은 압축 시 기존 출력과 모든 묶음을 합쳐 정한다. 구조화된 묶음의 추정은 진입 문서의 크기만 본다. off/advisory의 bind와 status에는 낮은 다이얼을 알린다. on·off·status·remove는 MCP에서 직접 적용하고 remove는 묶음도 삭제한다.
 - `bind`와 `status`의 응답은 묶음이 구조화되었는지, 구조 위반 목록, 메모장에 남은 줄 수를 함께 담는다. 위반은 요청을 거부하는 사유가 아니다. 에이전트가 회고 끝에 이 목록을 보고 문서를 고친다.
-- `directives`의 `append`는 `log`가 가리키는 메모장이나 이력에 `text` 한 줄을 덧붙인다. 입력 검증은 이 핸들러가 맡는다: `log`가 두 값 중 하나가 아니거나, 앞뒤 공백을 뺀 `text`가 비었거나, `text`가 4,096자를 넘으면 오류다. 메모는 압축 뒤마다 다시 읽는 짧은 기록이므로 길이를 제한한다. 길이 초과 오류는 실제 길이와 한도를 알리고, 줄이거나 여러 항목으로 나눠 다시 호출하라고 안내한다. 시각은 모델 인자가 아니라 서버가 호출 시점의 시계 값으로 넘긴다. 응답은 덧붙인 뒤의 묶음 요약과 메모장 줄 수다. 연결 여부나 다이얼과 무관하게 동작한다.
+- `directives`의 `append`는 `log`가 가리키는 메모장이나 이력에 `text` 한 줄을 덧붙인다. 입력 검증은 이 핸들러가 맡는다: `log`가 두 값 중 하나가 아니거나, 이력인데 `kind`(`event`·`decision`·`removal`·`abandoned`)가 없거나 틀리거나 `origin`이 있거나, 메모장인데 `kind`가 있거나 `origin`(`user`·`agent`)이 틀리거나, 앞뒤 공백을 뺀 `text`가 비었거나, `text`가 4,096자를 넘으면 오류다. 메모는 압축 뒤마다 다시 읽는 짧은 기록이므로 길이를 제한한다. 길이 초과 오류는 실제 길이와 한도를 알리고, 줄이거나 여러 항목으로 나눠 다시 호출하라고 안내한다. 시각은 모델 인자가 아니라 서버가 호출 시점의 시계 값으로 넘긴다. 응답은 덧붙인 뒤의 묶음 요약, 메모장 줄 수, 메모장 바이트 수(`notepadBytes`), 회고 필요 여부(`retrospectiveDue`), 구조 위반 목록(`violations`)이다. 메모장이 6,144바이트 이상이거나 한도 초과 위반이 있으면 `retrospectiveDue`가 참이다. 한도에 닿기 전에 회고 신호를 주어야 메모장이 넘치기 전에 비울 수 있다. 구조화되지 않은 묶음의 `violations`는 빈 목록이고, 줄을 쓴 뒤 점검이 예외를 던져도 덧붙이기는 성공으로 응답하며 `violations`는 빈 목록이 되고 `retrospectiveDue`는 메모장 크기만으로 정해진다. 연결 여부나 다이얼과 무관하게 동작한다.
+
+- `directives`의 `close`는 `through`(필수, `YYYY-MM-DDTHH:mm:ss.sssZ` 형식이면서 `new Date(through).toISOString()`이 같은 문자열을 내는 시각)까지의 메모장 줄을 지우고 이력을 한도 안으로 줄여 회고를 마감한다. 이 핸들러는 `through`의 형식만 검증하고 구조화 여부는 핵심 함수가 잠금 안에서 확인한다. 시각을 문자열 비교로 쓰므로 형식이 어긋나거나 존재하지 않는 날짜를 받으면 비교가 틀린다. 응답은 `status: "ok"`일 때 묶음 요약에 `clearedNotepadLines`·`notepadLines`·`droppedHistoryLines`를 더하고, 막는 위반이나 확인되지 않은 사라진 사용자 규칙이 있으면 `status: "rejected"`로 묶음 요약에 `violations`와 `displacedUserRules`를 더한다. 거부는 오류가 아니라 정상 응답이므로 호출자가 위반을 고친 뒤 다시 부를 수 있다. `user_confirmed: true`는 사라진 사용자 규칙만 통과시키고 위반은 통과시키지 못한다. 구조화되지 않은 묶음, 잠금 보유, 링크인 기록 파일은 오류다. 연결 여부나 다이얼과 무관하게 동작한다.
 
 ## Acceptance Criteria
 

@@ -1,6 +1,10 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 
+import {
+  DIRECTIVE_HISTORY_KINDS,
+  DIRECTIVE_ORIGINS,
+} from '../../../constants/directives.js';
 import { PLUGIN_NAME } from '../../../constants/plugin.js';
 import { ToolName } from '../../../constants/toolNames.js';
 import { WORKFLOW_SKILLS } from '../../../constants/workflowChain.js';
@@ -151,10 +155,10 @@ export function createServer(): McpServer {
           .nullish()
           .describe('Dial position for dial_op set.'),
         directives_op: z
-          .enum(['bind', 'on', 'off', 'status', 'remove', 'append'])
+          .enum(['bind', 'on', 'off', 'status', 'remove', 'append', 'close'])
           .optional()
           .describe(
-            'Required for directives. bind connects a set on native PostToolUse; append adds one line to a log.',
+            'Required for directives. bind connects a set on native PostToolUse; append adds one line to a log; close ends a retrospective.',
           ),
         set: z
           .string()
@@ -171,7 +175,27 @@ export function createServer(): McpServer {
         text: z
           .string()
           .optional()
-          .describe('Entry for append; nonblank, at most 4096 characters; shorten or split a longer one.'),
+          .describe(
+            'Entry for append; nonblank, at most 4096 characters; shorten or split a longer one.',
+          ),
+        kind: z
+          .enum(DIRECTIVE_HISTORY_KINDS)
+          .optional()
+          .describe('History line kind; required for append to history.'),
+        origin: z
+          .enum(DIRECTIVE_ORIGINS)
+          .optional()
+          .describe('Notepad line source for append; optional.'),
+        through: z
+          .string()
+          .optional()
+          .describe(
+            'Latest notepad time close clears, as 2026-05-06T07:08:09.010Z.',
+          ),
+        user_confirmed: z
+          .boolean()
+          .optional()
+          .describe('Set only after the user approved dropping user rules.'),
       },
     },
     wrapHandler((input: RuntimeInput) => handleRuntime(input, Date.now())),

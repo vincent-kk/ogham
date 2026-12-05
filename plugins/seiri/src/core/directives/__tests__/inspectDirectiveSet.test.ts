@@ -25,6 +25,27 @@ function seedSet(files: Record<string, string>): void {
     writeFileAtomicallySync(portableJoin(directory, name), body);
 }
 
+/** Text of exactly `bytes` UTF-8 bytes made of `unit`, broken into lines of at most 100 units. */
+function wrapped(unit: string, bytes: number): string {
+  const width = Buffer.byteLength(unit);
+  let text = '';
+  for (let count = 0; Buffer.byteLength(text) + width <= bytes; count += 1)
+    text += count > 0 && count % 100 === 0 ? `\n${unit}` : unit;
+  return text;
+}
+
+/** Principles text of exactly `bytes` ASCII bytes: list items tagged `[agent]`, each line about 100 characters. */
+function taggedItems(bytes: number): string {
+  const line = `- [agent] ${'x'.repeat(90)}\n`;
+  let text = '';
+  while (text.length + line.length <= bytes) text += line;
+  const rest = bytes - text.length;
+  if (rest === 0) return text;
+  return rest > 10
+    ? `${text}- [agent] ${'x'.repeat(rest - 10)}`
+    : `${text.slice(0, -1)}${'x'.repeat(rest + 1)}`;
+}
+
 const record = (text: string) =>
   `{"at":"2026-01-01T00:00:00.000Z","text":"${text}"}`;
 
@@ -47,8 +68,8 @@ it('reports an unstructured set without violations and counts its notepad lines'
 it('reports a conforming structured set as clean with a zero notepad count', () => {
   seedSet({
     'index.md': 'See `principles.md` and `dashboard.md`. Logs: `notepad.jsonl`',
-    'principles.md': 'x'.repeat(16384),
-    'dashboard.md': 'y'.repeat(4096),
+    'principles.md': taggedItems(16384),
+    'dashboard.md': wrapped('y', 4096),
     'notepad.jsonl': '',
   });
   expect(inspectDirectiveSet(root, 'flow')).toEqual({
@@ -60,9 +81,9 @@ it('reports a conforming structured set as clean with a zero notepad count', () 
 
 it('reports over_limit with the measured bytes and the limit for each limited document', () => {
   seedSet({
-    'index.md': `\`principles.md\` \`dashboard.md\` ${'z'.repeat(4096)}`,
-    'principles.md': 'x'.repeat(16385),
-    'dashboard.md': 'é'.repeat(2049),
+    'index.md': `\`principles.md\` \`dashboard.md\`\n${wrapped('z', 4096)}`,
+    'principles.md': taggedItems(16385),
+    'dashboard.md': wrapped('é', 4098),
   });
   expect(inspectDirectiveSet(root, 'flow')?.violations).toEqual([
     {

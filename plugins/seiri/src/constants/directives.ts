@@ -19,12 +19,31 @@ export const DIRECTIVE_DOCUMENT_LIMITS = {
   'index.md': 4096,
   'principles.md': 16384,
   'dashboard.md': 4096,
+  'orchestration.md': 8192,
+  'notepad.jsonl': 8192,
+  'history.jsonl': 32768,
 } as const;
+
+/** Maximum UTF-8 bytes of each extension document, a file that is not one of the standard documents. */
+export const DIRECTIVE_EXTENSION_LIMIT = 16384;
+
+/** Maximum UTF-8 bytes of all extension documents of a set together. */
+export const DIRECTIVE_EXTENSION_TOTAL_LIMIT = 65536;
+
+/** Maximum Unicode code points of a Markdown line outside fenced code blocks. */
+export const DIRECTIVE_LINE_LIMIT = 400;
+
+/** Name prefix of the snapshot directories a set keeps; they are not documents of the set. */
+export const DIRECTIVE_SNAPSHOT_DIR = '.snapshot';
+
+/** Notepad size in UTF-8 bytes from which a retrospective is due. */
+export const DIRECTIVE_NOTEPAD_DUE_BYTES = 6144;
 
 /** Documents a structured set asks the agent to read right after compaction. */
 export const DIRECTIVE_REQUIRED_READS = [
   'principles.md',
   'dashboard.md',
+  'orchestration.md',
   'notepad.jsonl',
 ] as const;
 
@@ -44,3 +63,20 @@ export const DIRECTIVE_LOG_FILES = {
   notepad: 'notepad.jsonl',
   history: 'history.jsonl',
 } as const;
+
+/** Kinds a history line can carry; `event` is the first kind a truncation drops. */
+export const DIRECTIVE_HISTORY_KINDS = [
+  'event',
+  'decision',
+  'removal',
+  'abandoned',
+] as const;
+
+/** Sources a notepad line can carry. */
+export const DIRECTIVE_ORIGINS = ['user', 'agent'] as const;
+
+/** Size in UTF-8 bytes above which a close truncates the history. */
+export const DIRECTIVE_HISTORY_TRIM_ABOVE = 32768;
+
+/** Size in UTF-8 bytes a truncated history fits within. */
+export const DIRECTIVE_HISTORY_TRIM_TO = 16384;

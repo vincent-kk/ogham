@@ -34,8 +34,8 @@ Use the absolute repository root. Store each set under `.seiri/directives/<set>/
 
 Read [maintenance](references/maintenance.md) before a retrospective or any edit to a set's documents, and [structure](references/structure.md) before adding or splitting a document.
 
-- Append to the notepad or the history with `directives_op: "append"`, adding `log` (`notepad` or `history`) and `text` to the same runtime call. The runtime stamps the time; never append to those files by hand.
-- End every retrospective with `directives_op: "status"`: fix each entry in `violations`, and empty the notepad once its `notepadLines` are distilled.
+- Append to the notepad or the history with `directives_op: "append"`, adding `log` (`notepad` or `history`) and `text`. A history line also needs `kind` (`event`, `decision`, `removal` or `abandoned`). Mark a note of something the user decided with `origin: "user"`. The runtime stamps the time; never append to those files by hand.
+- End every retrospective with `directives_op: "close"` and `through`, the `at` of the last notepad line you distilled. It clears the notepad through that time and trims an over-long history. On `rejected`, fix each entry in `violations` (and see maintenance for `displacedUserRules`) and close again.
 
 ## Manage a set
 
