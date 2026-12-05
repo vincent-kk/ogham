@@ -5,6 +5,7 @@ import { listDirectoryIfExistsSync, portableJoin } from '@ogham/cross-platform';
 import {
   DIRECTIVE_BINDING_FILE,
   DIRECTIVE_LOCK_DIR,
+  DIRECTIVE_SNAPSHOT_DIR,
 } from '../../../constants/directives.js';
 
 /** File metadata used to measure directive sets and check recent activity. */
@@ -21,7 +22,7 @@ interface DirectiveFile {
  * Collect ordinary files under a validated directive directory.
  * @param directory Directory that has already passed the path checks.
  * @param prefix Relative prefix carried through recursion.
- * @returns File paths and metadata, excluding links and binding artifacts.
+ * @returns File paths and metadata, excluding links, binding artifacts and entries whose name starts with `.snapshot`.
  */
 export function listDirectiveFiles(
   directory: string,
@@ -34,6 +35,7 @@ export function listDirectiveFiles(
       entry === DIRECTIVE_LOCK_DIR ||
       entry.startsWith(`${DIRECTIVE_LOCK_DIR}.`) ||
       entry.startsWith(`${DIRECTIVE_BINDING_FILE}.tmp-`) ||
+      entry.startsWith(DIRECTIVE_SNAPSHOT_DIR) ||
       entry.endsWith('.tmp')
     )
       continue;

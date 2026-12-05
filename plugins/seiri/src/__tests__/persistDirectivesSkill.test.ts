@@ -4,7 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { portableDirname, portableJoin } from '@ogham/cross-platform';
 import { describe, expect, it } from 'vitest';
 
-import { DIRECTIVE_DOCUMENT_LIMITS } from '../constants/directives.js';
+import {
+  DIRECTIVE_DOCUMENT_LIMITS,
+  DIRECTIVE_EXTENSION_LIMIT,
+  DIRECTIVE_EXTENSION_TOTAL_LIMIT,
+  DIRECTIVE_REQUIRED_READS,
+} from '../constants/directives.js';
 
 /** The published persist-directives instructions; these checks bind them to the runtime's constants, not to model adherence. */
 const skill = portableJoin(
@@ -43,6 +48,34 @@ describe('persist-directives skill documents', () => {
       const row = rows.find((line) => line.startsWith(`| \`${file}\` `));
       expect(row, file).toContain(`${limit.toLocaleString('en-US')} bytes`);
     }
+  });
+
+  it('has the runtime read orchestration.md after every compaction and says so in both tables', () => {
+    expect(DIRECTIVE_REQUIRED_READS).toContain('orchestration.md');
+    const structure = read('references/structure.md');
+    const rows = structure
+      .split('\n')
+      .filter((line) => line.startsWith('| `orchestration.md` '));
+    expect(rows).toHaveLength(2);
+    for (const row of rows) expect(row).toContain('after every compaction');
+  });
+
+  it('states the extension document limits and the total (16,384 and 65,536 bytes)', () => {
+    const structure = read('references/structure.md');
+    expect(structure).toContain(
+      `at most ${DIRECTIVE_EXTENSION_LIMIT.toLocaleString('en-US')} bytes`,
+    );
+    expect(structure).toContain(
+      `at most ${DIRECTIVE_EXTENSION_TOTAL_LIMIT.toLocaleString('en-US')} bytes`,
+    );
+  });
+
+  it('frees space by merging, then generalizing, then removing the least valuable rule', () => {
+    const maintenance = read('references/maintenance.md');
+    expect(maintenance).toContain(
+      'merge rules that overlap, generalize rules that differ only in an example, and only then remove the rule of least value',
+    );
+    expect(maintenance).not.toContain('promote knowledge that outlives');
   });
 
   it('starts every entry document with the four maintenance rules', () => {

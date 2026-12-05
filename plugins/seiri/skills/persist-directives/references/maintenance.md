@@ -38,16 +38,19 @@ Hold one when a unit of work ends, one full round from planning through review, 
 - A rule that a later one replaces is deleted, not kept beside it. Two rules that contradict each other are a defect in the document, not a record of its history.
 - The later user instruction wins. When two user instructions conflict and you cannot tell which is in force, ask the user; do not keep both and do not pick one.
 - A `rewrite` document carries no history: no dates, no "previously", no account of how a rule arose. That belongs in the history, or nowhere.
+- Write one rule per line. In `principles.md` each rule is a list item that starts with `[user] ` or `[agent] `, so that a retrospective can tell the rules the user set from the ones the agent derived. When a rule is merged or generalized, keep `[user] ` if any rule it absorbs carries it.
+- Prohibitions that apply to every task go in `principles.md` only. Procedure tied to one stage goes in an extension document that the stage in `orchestration.md` names.
 - State each rule as a present fact, one rule per sentence. An item of experience names the failure it prevents or the result that showed it works.
 - After rewriting, reread the whole document once: the same term for the same thing, no rule stated twice, each section still saying what its heading promises.
 
 ## When a document outgrows its limit
 
 - `index.md`: keep one line per principle and move the detail to `principles.md`.
-- `principles.md`: merge sentences that overlap, move procedure to `orchestration.md` or an extension document, promote knowledge that outlives the workflow to the repository's documents, and delete rules about work that is finished.
+- `principles.md`: merge sentences that overlap, move procedure to `orchestration.md` or an extension document, and delete rules about work that is finished.
 - `dashboard.md`: drop finished items; the history has them if they were worth keeping.
 
-Never make a document fit by deleting a rule that is still in force.
+- An extension document over its limit, or the extension documents together: drop what is finished and merge documents that overlap.
+- Free space in this order: merge rules that overlap, generalize rules that differ only in an example, and only then remove the rule of least value. Remove a rule only when merging and generalizing cannot make the document fit, and never delete a `[user]` rule without asking the user.
 
 ## When the workflow ends
 

@@ -8,6 +8,7 @@ import {
 import type { DirectiveSetSummary } from '../../../types/directives.js';
 
 import { directiveDirectory } from './directiveDirectory.js';
+import { findLimitViolations } from './inspection/findLimitViolations.js';
 import { listDirectiveFiles } from './listDirectiveFiles.js';
 
 /**
@@ -18,6 +19,7 @@ import { listDirectiveFiles } from './listDirectiveFiles.js';
  * @param measure Host length metric, using characters when omitted.
  * @returns Inline bodies when they fit and no entry document is over its limit, or set directory paths and a read instruction.
  * A structured set (one with an entry document) inlines only that document and names the required documents to read.
+ * A structured set with documents over their limits, other than the entry document, gets a line counting them after its required-reads line or its path line.
  * A set with a document that cannot be read is rendered as a pointer with a line naming that file, in both modes, and the other sets render normally.
  */
 export function renderDirectives(
@@ -63,6 +65,14 @@ export function renderDirectives(
     if ((sizes.get(DIRECTIVE_INDEX_FILE) ?? 0) > limit) {
       oversized = true;
       pointer.push(`${DIRECTIVE_INDEX_FILE} exceeds ${limit} bytes; split it.`);
+    }
+    const over = findLimitViolations(current).filter(
+      ({ file }) => file !== DIRECTIVE_INDEX_FILE,
+    ).length;
+    if (over) {
+      const note = `Documents over their limits: ${over}; hold a retrospective first.`;
+      inline.push(note);
+      pointer.push(note);
     }
   }
   if (!oversized && (measure(inline.join('\n')) <= budget || !pointer.length))
