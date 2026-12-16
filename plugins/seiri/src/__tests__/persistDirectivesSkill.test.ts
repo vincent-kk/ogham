@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { portableDirname, portableJoin } from '@ogham/cross-platform';
 import { describe, expect, it } from 'vitest';
 
+import { PERSIST_DIRECTIVES_MAX_BYTES } from '../constants/budgets.js';
 import {
   DIRECTIVE_DOCUMENT_LIMITS,
   DIRECTIVE_EXTENSION_LIMIT,
@@ -42,6 +43,13 @@ function read(name: string): string {
 }
 
 describe('persist-directives skill documents', () => {
+  it('keeps the entry file and its references within one byte budget', () => {
+    const bytes = persistDirectivesFiles()
+      .map((name) => Buffer.byteLength(read(name), 'utf8'))
+      .reduce((total, size) => total + size, 0);
+    expect(bytes).toBeLessThanOrEqual(PERSIST_DIRECTIVES_MAX_BYTES);
+  });
+
   it('routes the entry file to both references and to the append operation', () => {
     const entry = read('SKILL.md');
     expect(entry).toContain('](references/structure.md)');
