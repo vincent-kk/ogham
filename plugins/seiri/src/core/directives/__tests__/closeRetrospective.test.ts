@@ -44,7 +44,7 @@ function noteAt(at: string, text = 'note'): string {
   return JSON.stringify({ at, text });
 }
 
-/** `count` history lines of exactly 511 bytes (512 with the line break); `kindOf` picks each line's kind. */
+/** `count` history lines of exactly 255 bytes (256 with the line break); `kindOf` picks each line's kind. */
 function historyLines(
   count: number,
   kindOf: (index: number) => string | undefined,
@@ -54,7 +54,7 @@ function historyLines(
     const base = JSON.stringify({ kind, text: '' }).length;
     const text = String(index)
       .padStart(3, '0')
-      .padEnd(511 - base, 'x');
+      .padEnd(255 - base, 'x');
     return JSON.stringify({ kind, text });
   });
 }
@@ -131,7 +131,7 @@ it('does not rewrite a file when nothing is removed and drops blank lines when i
   expect(readFileSync(notepad, 'utf8')).toBe(`${noteAt(after)}\n`);
 });
 
-it('leaves a history of exactly 32,768 bytes untouched', () => {
+it('leaves a history of exactly 16,384 bytes untouched', () => {
   const lines = historyLines(64, () => 'event');
   writeLines(history, lines);
   expect(closeRetrospective(root, 'flow', through)).toMatchObject({
@@ -140,21 +140,21 @@ it('leaves a history of exactly 32,768 bytes untouched', () => {
   expect(readLines(history)).toEqual(lines);
 });
 
-it('cuts a history one line over 32,768 bytes down to 16,384 bytes, oldest first', () => {
+it('cuts a history one line over 16,384 bytes down to 8,192 bytes, oldest first', () => {
   const lines = historyLines(65, () => 'event');
   writeLines(history, lines);
   expect(closeRetrospective(root, 'flow', through)).toMatchObject({
     droppedHistoryLines: 33,
   });
   expect(readLines(history)).toEqual(lines.slice(33));
-  expect(Buffer.byteLength(readFileSync(history, 'utf8'))).toBe(16384);
+  expect(Buffer.byteLength(readFileSync(history, 'utf8'))).toBe(8192);
 });
 
 it('drops events, missing and unknown kinds and non-JSON lines before decisions, and keeps order', () => {
   const lines = historyLines(65, () => 'decision');
   lines[10] = historyLines(65, () => 'note')[10] ?? '';
   lines[20] = historyLines(65, () => undefined)[20] ?? '';
-  lines[30] = 'z'.repeat(511);
+  lines[30] = 'z'.repeat(255);
   lines[40] = historyLines(65, () => 'event')[40] ?? '';
   writeLines(history, lines);
   closeRetrospective(root, 'flow', through);

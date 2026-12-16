@@ -116,18 +116,24 @@ it('rejects bind when the set name is invalid, missing or empty', () => {
   ).toThrow(/empty/i);
 });
 
-it('appends a notepad entry of exactly 4096 characters', () => {
+it('appends a notepad entry of exactly 1024 three-byte characters within the notepad limit', () => {
+  writeFileSync(join(directory, 'index.md'), '`focus.md` `notepad.jsonl`');
   expect(
     handleRuntime(
       {
         ...request,
         directives_op: 'append',
         log: 'notepad',
-        text: 'x'.repeat(4096),
+        text: '가'.repeat(1024),
       },
       now,
     ),
-  ).toMatchObject({ status: 'ok', op: 'append', notepadLines: 1 });
+  ).toMatchObject({
+    status: 'ok',
+    op: 'append',
+    notepadLines: 1,
+    violations: [],
+  });
 });
 
 it('rejects an over-long append with its length, the limit and how to retry', () => {
@@ -137,12 +143,12 @@ it('rejects an over-long append with its length, the limit and how to retry', ()
         ...request,
         directives_op: 'append',
         log: 'notepad',
-        text: 'x'.repeat(4097),
+        text: 'x'.repeat(1025),
       },
       now,
     ),
   ).toThrow(
-    'append text is 4097 characters; the limit is 4096. Shorten it to the essentials or split it into several entries, then call append again. Never write the log file directly.',
+    'append text is 1025 characters; the limit is 1024. Shorten it to the essentials or split it into several entries, then call append again. Never write the log file directly.',
   );
   expect(existsSync(join(directory, 'notepad.jsonl'))).toBe(false);
 });

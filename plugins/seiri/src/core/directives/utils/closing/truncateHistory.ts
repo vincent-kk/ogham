@@ -8,7 +8,7 @@ import { isLowValueHistoryLine } from './utils/isLowValueHistoryLine.js';
 /**
  * Cut a history down to its target size by dropping the least valuable lines.
  * @param lines Nonblank history lines in file order, oldest first.
- * @returns The lines unchanged when the final content is at most 32,768 UTF-8 bytes; otherwise the survivors in their original order once the content fits 16,384 bytes. The content counts the kept lines joined by line feeds plus a trailing one. Lines that are `event`, lack a kind, have an unknown kind or are not JSON go first, oldest first, then the rest oldest first.
+ * @returns The lines unchanged when the final content is at most 16,384 UTF-8 bytes; otherwise the survivors in their original order once the content fits 8,192 bytes. The content counts the kept lines joined by line feeds plus a trailing one. Lines that are `event`, lack a kind, have an unknown kind or are not JSON go first, oldest first, then the rest oldest first.
  */
 export function truncateHistory(lines: string[]): string[] {
   const entries = lines.map((line, index) => ({

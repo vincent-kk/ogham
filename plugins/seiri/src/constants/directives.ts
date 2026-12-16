@@ -16,19 +16,19 @@ export const DIRECTIVE_INDEX_FILE = 'index.md';
 
 /** Maximum UTF-8 bytes of each size-limited document, identical on every host. */
 export const DIRECTIVE_DOCUMENT_LIMITS = {
-  'index.md': 4096,
-  'principles.md': 16384,
-  'dashboard.md': 4096,
-  'orchestration.md': 8192,
-  'notepad.jsonl': 8192,
-  'history.jsonl': 32768,
+  'index.md': 2048,
+  'principles.md': 4096,
+  'dashboard.md': 2048,
+  'orchestration.md': 2048,
+  'notepad.jsonl': 4096,
+  'history.jsonl': 16384,
 } as const;
 
 /** Maximum UTF-8 bytes of each extension document, a file that is not one of the standard documents. */
-export const DIRECTIVE_EXTENSION_LIMIT = 16384;
+export const DIRECTIVE_EXTENSION_LIMIT = 8192;
 
 /** Maximum UTF-8 bytes of all extension documents of a set together. */
-export const DIRECTIVE_EXTENSION_TOTAL_LIMIT = 65536;
+export const DIRECTIVE_EXTENSION_TOTAL_LIMIT = 32768;
 
 /** Maximum Unicode code points of a Markdown line outside fenced code blocks. */
 export const DIRECTIVE_LINE_LIMIT = 400;
@@ -36,8 +36,8 @@ export const DIRECTIVE_LINE_LIMIT = 400;
 /** Name prefix of the snapshot directories a set keeps; they are not documents of the set. */
 export const DIRECTIVE_SNAPSHOT_DIR = '.snapshot';
 
-/** Notepad size in UTF-8 bytes from which a retrospective is due. */
-export const DIRECTIVE_NOTEPAD_DUE_BYTES = 6144;
+/** Notepad size in UTF-8 bytes from which a retrospective is due; below the notepad's limit, so the signal comes first. */
+export const DIRECTIVE_NOTEPAD_DUE_BYTES = 3072;
 
 /** Documents a structured set asks the agent to read right after compaction. */
 export const DIRECTIVE_REQUIRED_READS = [
@@ -75,8 +75,9 @@ export const DIRECTIVE_HISTORY_KINDS = [
 /** Sources a notepad line can carry. */
 export const DIRECTIVE_ORIGINS = ['user', 'agent'] as const;
 
-/** Size in UTF-8 bytes above which a close truncates the history. */
-export const DIRECTIVE_HISTORY_TRIM_ABOVE = 32768;
+/** Size in UTF-8 bytes above which a close truncates the history: the history's own limit. */
+export const DIRECTIVE_HISTORY_TRIM_ABOVE =
+  DIRECTIVE_DOCUMENT_LIMITS['history.jsonl'];
 
 /** Size in UTF-8 bytes a truncated history fits within. */
-export const DIRECTIVE_HISTORY_TRIM_TO = 16384;
+export const DIRECTIVE_HISTORY_TRIM_TO = 8192;

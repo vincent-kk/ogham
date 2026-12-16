@@ -43,7 +43,7 @@ export interface RuntimeInput {
   scope?: DirectiveScope;
   /** Record that `append` extends. */
   log?: DirectiveLog;
-  /** Entry content for `append`; nonblank, at most 4,096 characters. */
+  /** Entry content for `append`; nonblank, at most 1,024 characters. */
   text?: string;
   /** Kind of a history line; required when `append` extends the history, rejected for the notepad. */
   kind?: DirectiveHistoryKind;

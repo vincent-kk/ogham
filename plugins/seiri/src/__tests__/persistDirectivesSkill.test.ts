@@ -20,10 +20,8 @@ const skill = portableJoin(
 
 /** The maintenance rules every new `index.md` starts with, pinned verbatim so the template cannot drift from the contract. */
 const MAINTENANCE_RULES = [
-  'While working, append one line to `notepad.jsonl` for anything that must not be lost.',
-  "When a unit of work ends (a full round from planning through rework), hold a retrospective: distill the notepad into the documents above, append what happened to `history.jsonl`, refresh `dashboard.md`, then close the retrospective with the runtime's close operation.",
-  'A `rewrite` document is never appended to: read it whole, rewrite the sentence that already covers the matter, and delete a rule that a later one replaces.',
-  'Keep this file within its size limit; what does not fit moves to `principles.md`.',
+  'Append at once to `notepad.jsonl`, through the runtime, anything that must not be lost.',
+  'When a unit of work ends, hold a retrospective with the persist-directives skill.',
 ];
 
 /** Paths, relative to the skill directory, of every Markdown file of the skill. */
@@ -65,17 +63,19 @@ describe('persist-directives skill documents', () => {
     }
   });
 
-  it('has the runtime read orchestration.md after every compaction and says so in both tables', () => {
-    expect(DIRECTIVE_REQUIRED_READS).toContain('orchestration.md');
-    const structure = read('references/structure.md');
-    const rows = structure
-      .split('\n')
-      .filter((line) => line.startsWith('| `orchestration.md` '));
-    expect(rows).toHaveLength(2);
-    for (const row of rows) expect(row).toContain('after every compaction');
+  it('says in the document table and in the entry template what the runtime has read after every compaction', () => {
+    const lines = read('references/structure.md').split('\n');
+    const template = lines.find((line) =>
+      line.startsWith('- After every compaction, read '),
+    );
+    for (const file of DIRECTIVE_REQUIRED_READS) {
+      const row = lines.find((line) => line.startsWith(`| \`${file}\` `));
+      expect(row, file).toContain('after every compaction');
+      expect(template, file).toContain(`\`${file}\``);
+    }
   });
 
-  it('states the extension document limits and the total (16,384 and 65,536 bytes)', () => {
+  it('states the extension document limits and the total (8,192 and 32,768 bytes)', () => {
     const structure = read('references/structure.md');
     expect(structure).toContain(
       `at most ${DIRECTIVE_EXTENSION_LIMIT.toLocaleString('en-US')} bytes`,
@@ -93,7 +93,7 @@ describe('persist-directives skill documents', () => {
     expect(maintenance).not.toContain('promote knowledge that outlives');
   });
 
-  it('starts every entry document with the four maintenance rules', () => {
+  it('starts every entry document with the maintenance rules', () => {
     const structure = read('references/structure.md');
     for (const rule of MAINTENANCE_RULES)
       expect(structure).toContain(`- ${rule}`);
@@ -101,7 +101,7 @@ describe('persist-directives skill documents', () => {
 
   it('tells the maintainer to replace rules rather than accumulate them', () => {
     const maintenance = read('references/maintenance.md');
-    expect(maintenance).toContain('A `rewrite` document is never appended to.');
+    expect(maintenance).toContain('A Markdown document is never appended to.');
     expect(maintenance).toContain('The later user instruction wins.');
     expect(maintenance).toContain('is deleted, not kept beside it');
   });

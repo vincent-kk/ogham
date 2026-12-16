@@ -50,9 +50,9 @@ const INDEX =
 
 describe('limits of the standard documents', () => {
   it.each([
-    ['orchestration.md', 8192, wrapped(8193)],
-    ['notepad.jsonl', 8192, bigRecord(8193)],
-    ['history.jsonl', 32768, bigRecord(32769)],
+    ['orchestration.md', 2048, wrapped(2049)],
+    ['notepad.jsonl', 4096, bigRecord(4097)],
+    ['history.jsonl', 16384, bigRecord(16385)],
   ])('reports %s over its %i-byte limit', (file, limit, body) => {
     seedSet({ 'index.md': INDEX, [file]: body });
     expect(violationsOf()).toEqual([
@@ -67,9 +67,9 @@ describe('limits of the standard documents', () => {
   it('accepts each of those documents at exactly its limit', () => {
     seedSet({
       'index.md': INDEX,
-      'orchestration.md': wrapped(8192),
-      'notepad.jsonl': bigRecord(8192),
-      'history.jsonl': bigRecord(32768),
+      'orchestration.md': wrapped(2048),
+      'notepad.jsonl': bigRecord(4096),
+      'history.jsonl': bigRecord(16384),
     });
     expect(violationsOf()).toEqual([]);
   });
@@ -79,20 +79,20 @@ describe('extension documents', () => {
   it('limits each extension document, including ones in a subdirectory', () => {
     seedSet({
       'index.md': '`stage.md` `notes/deep.md` `small.md`',
-      'stage.md': wrapped(16385),
-      'notes/deep.md': wrapped(16385),
-      'small.md': wrapped(16384),
+      'stage.md': wrapped(8193),
+      'notes/deep.md': wrapped(8193),
+      'small.md': wrapped(8192),
     });
     expect(violationsOf()).toEqual([
       {
         file: 'notes/deep.md',
         problem: 'over_limit',
-        detail: '16385 bytes; limit 16384',
+        detail: '8193 bytes; limit 8192',
       },
       {
         file: 'stage.md',
         problem: 'over_limit',
-        detail: '16385 bytes; limit 16384',
+        detail: '8193 bytes; limit 8192',
       },
     ]);
   });
@@ -100,10 +100,10 @@ describe('extension documents', () => {
   it('accepts extension documents that add up to exactly the total limit', () => {
     seedSet({
       'index.md': '`a.md` `b.md` `c.md` `d.md`',
-      'a.md': wrapped(16384),
-      'b.md': wrapped(16384),
-      'c.md': wrapped(16384),
-      'd.md': wrapped(16384),
+      'a.md': wrapped(8192),
+      'b.md': wrapped(8192),
+      'c.md': wrapped(8192),
+      'd.md': wrapped(8192),
     });
     expect(violationsOf()).toEqual([]);
   });
@@ -111,28 +111,28 @@ describe('extension documents', () => {
   it('reports the total under the file "*" after every per-file violation', () => {
     seedSet({
       'index.md': '`principles.md` `a.md` `b.md` `c.md` `d.md` `zz.md`',
-      'a.md': wrapped(16384),
-      'b.md': wrapped(16384),
-      'c.md': wrapped(16384),
-      'd.md': wrapped(16384),
-      'zz.md': wrapped(16385),
-      'principles.md': wrapped(16385),
+      'a.md': wrapped(8192),
+      'b.md': wrapped(8192),
+      'c.md': wrapped(8192),
+      'd.md': wrapped(8192),
+      'zz.md': wrapped(8193),
+      'principles.md': wrapped(4097),
     });
     expect(violationsOf()).toEqual([
       {
         file: 'principles.md',
         problem: 'over_limit',
-        detail: '16385 bytes; limit 16384',
+        detail: '4097 bytes; limit 4096',
       },
       {
         file: 'zz.md',
         problem: 'over_limit',
-        detail: '16385 bytes; limit 16384',
+        detail: '8193 bytes; limit 8192',
       },
       {
         file: '*',
         problem: 'over_limit',
-        detail: '81921 bytes; limit 65536',
+        detail: '40961 bytes; limit 32768',
       },
     ]);
   });
@@ -140,12 +140,12 @@ describe('extension documents', () => {
   it('does not count standard documents toward the extension total', () => {
     seedSet({
       'index.md': `${INDEX} \`a.md\` \`b.md\` \`c.md\` \`d.md\``,
-      'a.md': wrapped(16384),
-      'b.md': wrapped(16384),
-      'c.md': wrapped(16384),
-      'd.md': wrapped(16384),
-      'history.jsonl': bigRecord(32768),
-      'principles.md': wrapped(16384),
+      'a.md': wrapped(8192),
+      'b.md': wrapped(8192),
+      'c.md': wrapped(8192),
+      'd.md': wrapped(8192),
+      'history.jsonl': bigRecord(16384),
+      'principles.md': wrapped(4096),
     });
     expect(violationsOf()).toEqual([]);
   });

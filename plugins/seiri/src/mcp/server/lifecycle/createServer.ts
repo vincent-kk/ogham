@@ -176,7 +176,7 @@ export function createServer(): McpServer {
           .string()
           .optional()
           .describe(
-            'Entry for append; nonblank, at most 4096 characters; shorten or split a longer one.',
+            'Entry for append; nonblank, at most 1024 characters; shorten or split a longer one.',
           ),
         kind: z
           .enum(DIRECTIVE_HISTORY_KINDS)

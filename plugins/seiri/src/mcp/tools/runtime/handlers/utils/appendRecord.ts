@@ -17,8 +17,8 @@ import type {
   DirectivesResult,
 } from '../../../../../types/directives.js';
 
-/** Longest accepted entry text, in characters; notepad and history entries are short notes. */
-const MAX_TEXT_LENGTH = 4096;
+/** Longest accepted entry text, in characters; an entry of three-byte characters this long still fits the notepad's limit. */
+const MAX_TEXT_LENGTH = 1024;
 
 /**
  * Inspect the set after the line is written; the write already succeeded, so a failing inspection must not turn the append into an error.
@@ -39,10 +39,10 @@ function inspectAfterAppend(root: string, set: string): DirectiveViolation[] {
  * @param root Checkout that owns the set.
  * @param set Existing set name.
  * @param log Requested record, which must be `notepad` or `history`.
- * @param text Entry content; nonblank after trimming and at most 4,096 characters.
+ * @param text Entry content; nonblank after trimming and at most 1,024 characters.
  * @param now Clock value in epoch milliseconds, stamped by the core append.
  * @param fields `kind`, required for history and rejected for the notepad; `origin`, optional for the notepad and rejected for history.
- * @returns The set summary after the write with the notepad line and byte counts, the structure violations (empty when the inspection itself fails after the write), and whether a retrospective is due: the notepad has reached 6,144 bytes or a document is over its limit.
+ * @returns The set summary after the write with the notepad line and byte counts, the structure violations (empty when the inspection itself fails after the write), and whether a retrospective is due: the notepad has reached 3,072 bytes or a document is over its limit.
  * @throws When `log` or `text` is invalid, or `kind` or `origin` is missing, unknown or not allowed for the record; an over-long `text` is reported with its length and how to retry. Also when the set cannot be written because it is gone, unwritable or locked.
  */
 export function appendRecord(

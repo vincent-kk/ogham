@@ -75,7 +75,7 @@ it('asks for orchestration.md among the required reads, between the dashboard an
 it('adds the over-limit line after the required reads when a document is over its limit', () => {
   seedSet({
     'index.md': 'entry',
-    'orchestration.md': wrapped(8193),
+    'orchestration.md': wrapped(2049),
   });
   expect(render()).toEqual([
     '[seiri] Directives flow',
@@ -90,12 +90,12 @@ it('adds the over-limit line after the required reads when a document is over it
 it('counts the extension total as one document alongside one over-limit orchestration document', () => {
   seedSet({
     'index.md': 'entry',
-    'orchestration.md': wrapped(8193),
-    'a.md': wrapped(14000),
-    'b.md': wrapped(14000),
-    'c.md': wrapped(14000),
-    'd.md': wrapped(14000),
-    'e.md': wrapped(14000),
+    'orchestration.md': wrapped(2049),
+    'a.md': wrapped(7000),
+    'b.md': wrapped(7000),
+    'c.md': wrapped(7000),
+    'd.md': wrapped(7000),
+    'e.md': wrapped(7000),
   });
   expect(render().at(-1)).toBe(OVER_LINE(2));
 });
@@ -103,7 +103,7 @@ it('counts the extension total as one document alongside one over-limit orchestr
 it('adds the over-limit line after the path line when the block is rendered as pointers', () => {
   seedSet({
     'index.md': 'entry',
-    'orchestration.md': wrapped(8193),
+    'orchestration.md': wrapped(2049),
   });
   expect(render(1)).toEqual([
     '[seiri] Directives flow',
@@ -115,30 +115,30 @@ it('adds the over-limit line after the path line when the block is rendered as p
 
 it('keeps the entry document line first and does not count the entry document in pointer mode', () => {
   seedSet({
-    'index.md': wrapped(4097),
-    'dashboard.md': wrapped(4097),
+    'index.md': wrapped(2049),
+    'dashboard.md': wrapped(2049),
   });
   expect(render()).toEqual([
     '[seiri] Directives flow',
     directory,
-    'index.md exceeds 4096 bytes; split it.',
+    'index.md exceeds 2048 bytes; split it.',
     OVER_LINE(1),
     FALLBACK,
   ]);
 });
 
 it('adds no over-limit line when only the entry document is over its limit', () => {
-  seedSet({ 'index.md': wrapped(4097) });
+  seedSet({ 'index.md': wrapped(2049) });
   expect(render()).toEqual([
     '[seiri] Directives flow',
     directory,
-    'index.md exceeds 4096 bytes; split it.',
+    'index.md exceeds 2048 bytes; split it.',
     FALLBACK,
   ]);
 });
 
 it('adds no over-limit line when nothing is over', () => {
-  seedSet({ 'index.md': 'entry', 'orchestration.md': wrapped(8192) });
+  seedSet({ 'index.md': 'entry', 'orchestration.md': wrapped(2048) });
   expect(render()).toEqual([
     '[seiri] Directives flow',
     directory,
@@ -171,7 +171,7 @@ it('names orchestration.md in the required reads and the over-limit line through
   ensureDirectorySync(directory);
   seedSet({
     'index.md': 'entry',
-    'principles.md': wrapped(16385),
+    'principles.md': wrapped(4097),
     'orchestration.md': 'o',
   });
   updateDirectiveBinding(identity.root, 'flow', () => ({

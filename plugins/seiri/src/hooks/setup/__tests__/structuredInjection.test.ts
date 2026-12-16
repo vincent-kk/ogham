@@ -23,7 +23,7 @@ import { workflowIdentity } from '../../shared/workflowHost/workflowIdentity.js'
 import { processSessionStart } from '../setup.js';
 
 const NOW = 1_700_000_000_000;
-const INDEX_BODY = `${'한'.repeat(1365)}a`;
+const INDEX_BODY = `${'한'.repeat(682)}ab`;
 
 const roots: string[] = [];
 afterEach(() => {
@@ -108,9 +108,9 @@ it.each([
   ['claude', WORKFLOW_ADAPTER, 8192, (text: string) => text.length],
   ['codex', CODEX_WORKFLOW_ADAPTER, 8192, Buffer.byteLength],
 ] as const)(
-  'injects a 4096-byte entry document on %s beside every fixed line',
+  'injects a 2048-byte entry document on %s beside every fixed line',
   (_host, adapter, limit, measure) => {
-    expect(Buffer.byteLength(INDEX_BODY)).toBe(4096);
+    expect(Buffer.byteLength(INDEX_BODY)).toBe(2048);
     const { input } = seedStructured(adapter);
     const context =
       processSessionStart(input, adapter, NOW).hookSpecificOutput

@@ -61,19 +61,19 @@ it('reports the notepad size, no retrospective, and no violations for a clean se
   });
 });
 
-it('is not yet due one byte below 6,144 notepad bytes', () => {
-  seedNotepadToReach(6143);
+it('is not yet due one byte below 3,072 notepad bytes', () => {
+  seedNotepadToReach(3071);
   expect(handleRuntime(request, now)).toMatchObject({
-    notepadBytes: 6143,
+    notepadBytes: 3071,
     retrospectiveDue: false,
     violations: [],
   });
 });
 
-it('is due at exactly 6,144 notepad bytes', () => {
-  seedNotepadToReach(6144);
+it('is due at exactly 3,072 notepad bytes', () => {
+  seedNotepadToReach(3072);
   expect(handleRuntime(request, now)).toMatchObject({
-    notepadBytes: 6144,
+    notepadBytes: 3072,
     retrospectiveDue: true,
     violations: [],
   });
@@ -86,7 +86,7 @@ it('is due when a document is over its limit and lists that violation', () => {
   );
   writeFileSync(
     join(directory, 'orchestration.md'),
-    `${`${'o'.repeat(99)}\n`.repeat(82)}`,
+    `${`${'o'.repeat(99)}\n`.repeat(21)}`,
   );
   expect(handleRuntime(request, now)).toMatchObject({
     notepadBytes: APPENDED_BYTES,
@@ -95,22 +95,22 @@ it('is due when a document is over its limit and lists that violation', () => {
       {
         file: 'orchestration.md',
         problem: 'over_limit',
-        detail: '8200 bytes; limit 8192',
+        detail: '2100 bytes; limit 2048',
       },
     ],
   });
 });
 
 it('is due for a notepad that grows past its own limit', () => {
-  seedNotepadToReach(8193);
+  seedNotepadToReach(4097);
   expect(handleRuntime(request, now)).toMatchObject({
-    notepadBytes: 8193,
+    notepadBytes: 4097,
     retrospectiveDue: true,
     violations: [
       {
         file: 'notepad.jsonl',
         problem: 'over_limit',
-        detail: '8193 bytes; limit 8192',
+        detail: '4097 bytes; limit 4096',
       },
     ],
   });
@@ -131,9 +131,9 @@ it('reports the notepad size, zero when there is none, for a history append', ()
 it('reports no violations for an unstructured set but still signals a full notepad', () => {
   rmSync(join(directory, 'index.md'));
   writeFileSync(join(directory, 'focus.md'), 'f'.repeat(30000));
-  seedNotepadToReach(6144);
+  seedNotepadToReach(3072);
   expect(handleRuntime(request, now)).toMatchObject({
-    notepadBytes: 6144,
+    notepadBytes: 3072,
     retrospectiveDue: true,
     violations: [],
   });
