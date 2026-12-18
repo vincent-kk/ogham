@@ -38,7 +38,9 @@ export async function handleGetViewer(
   }
   const config = await context.loadConfig();
   const feedback = await readFeedback(sessionId);
-  const render = renderMarkdown(markdown);
+  const render = renderMarkdown(markdown, {
+    imageRewrite: { sessionId, token: context.token },
+  });
   const overrides = meta.options;
   const state = {
     session_id: sessionId,

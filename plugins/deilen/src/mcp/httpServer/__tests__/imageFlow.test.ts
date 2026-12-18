@@ -56,6 +56,20 @@ describe("local image serving (/api/image)", () => {
     expect(Buffer.from(await res.arrayBuffer()).equals(PNG)).toBe(true);
   });
 
+  it("links the viewer page's local image to a servable route", async () => {
+    const sid = await renderWith(`![plot](${fileUrl("page.png", PNG)})`);
+    const page = await fetch(`${baseUrl}/r/${sid}?token=${token}`);
+    const source = /\/api\/image\/[\w-]+\/\d+\?token=[\w%.~-]+/.exec(
+      await page.text(),
+    )?.[0];
+    expect(source).toBe(
+      `/api/image/${sid}/0?token=${encodeURIComponent(token)}`,
+    );
+    const image = await fetch(`${baseUrl}${source}`);
+    expect(image.status).toBe(200);
+    expect(Buffer.from(await image.arrayBuffer()).equals(PNG)).toBe(true);
+  });
+
   it("serves an svg with the svg mime type", async () => {
     const sid = await renderWith(`![c](${fileUrl("curve.svg", SVG)})`);
     const res = await fetch(`${baseUrl}/api/image/${sid}/0?token=${token}`);
