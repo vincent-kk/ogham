@@ -15,6 +15,9 @@
 - `loadPolicySource(pluginRoot)` — 매니페스트와 문구를 읽어 `PolicySource`를 돌려준다. 호출마다 다시 읽으므로 템플릿 수정이 바로 보인다.
 - `resolveSelection(manifest, raw)` — 던지지 않고 `{ config, warnings }`를 돌려준다. 취향은 매니페스트 순서로 정렬되고 중복이 없다.
 - `composePolicy(source, config)` — 합성한 규칙 파일 본문을 돌려주는 순수 함수다.
+- `getPolicyStatus(projectRoot, scope, composed)` — 고른 범위의 배포 대상, 배포 여부, 합성 본문과의 일치 여부, 배포된 본문을 돌려준다. 호스트가 지원되지 않아 대상이 없으면 모두 거짓과 null이다. 읽기만 한다.
+- `planPolicy(projectRoot, source, scope, config)` — 아무것도 쓰지 않고 결과와 식별값을 돌려준다. 다른 범위에 배포본이 있으면 `otherScope`로 알린다. 지원되지 않는 호스트는 `unsupported` 결과와 `applied: false`를 돌려준다.
+- `applyPolicy(projectRoot, source, scope, config, revision)` — 식별값이 지금 계획과 같을 때만 쓰고, 쓰기가 반영되면 다른 범위를 회수한다. 식별값이 null이거나 낡았으면 아무것도 쓰지 않고 모든 결과를 `conflict`로 돌려준다. 선택에 경고가 있으면 던진다.
 
 ## Acceptance Criteria
 
