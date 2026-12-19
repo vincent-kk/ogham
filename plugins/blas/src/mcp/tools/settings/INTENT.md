@@ -8,7 +8,7 @@ The one MCP surface for choosing the writing policy. The `action` field routes t
 
 - `action` is one of `open`, `status`, `manifest`, `plan`, `sync`, and every response carries the same `action` value as the input.
 - `open` uses a 127.0.0.1-only server and a bounded long-poll that propagates `extra.signal`.
-- A module-level server singleton resumes a `pending` re-call, opens the browser again after a `saved` one, and is replaced by a request for another project.
+- A module-level server singleton resumes a `pending` re-call, opens the browser again after any applied save, and is replaced by a request for another project.
 - The module body (`settings.ts`) assembles its child `webServer` and hands it to the open handler as a parameter; helper folders never import it.
 - Rule-line text is read again inside every server callback, so a template edit shows on the next page refresh.
 

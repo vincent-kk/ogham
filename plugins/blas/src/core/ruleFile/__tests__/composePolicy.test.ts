@@ -13,8 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { RULE_FILE_MAX_CHARS } from '../../../constants/budgets.js';
 import { LEVELS } from '../../../constants/levels.js';
+import { RULE_LINE_MAX_CHARS } from '../../../constants/policy.js';
 import type { BlasConfig } from '../../../types/config.js';
 import type { RuleLine } from '../../../types/manifest.js';
 import { composePolicy } from '../compose/composePolicy.js';
@@ -253,6 +253,6 @@ describe('template loading', () => {
       .sort();
     expect(files).toEqual(source.manifest.lines.map((line) => line.key).sort());
     for (const text of source.texts.values())
-      expect(text.length).toBeLessThan(RULE_FILE_MAX_CHARS);
+      expect(text.length).toBeLessThan(RULE_LINE_MAX_CHARS);
   });
 });

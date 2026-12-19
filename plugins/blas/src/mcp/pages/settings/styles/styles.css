@@ -44,15 +44,6 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-code {
-  font-family: inherit;
-  background: var(--muted);
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-size: 12px;
-  color: var(--fg);
-}
-
 .shell {
   max-width: 720px;
   margin: 0 auto;
@@ -89,10 +80,6 @@ code {
   color: var(--fg-muted);
   font-size: 13px;
   line-height: 1.6;
-}
-
-.lede code {
-  overflow-wrap: anywhere;
 }
 
 .root {

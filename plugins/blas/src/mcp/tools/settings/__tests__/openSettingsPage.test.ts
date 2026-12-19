@@ -96,11 +96,17 @@ beforeEach(() => {
   });
   mkdirSync(join(pluginDir, 'public'));
   writeFileSync(join(pluginDir, 'public', 'settings.html'), '<html></html>');
-  for (const name of ['first', 'second']) mkdirSync(join(workspace, name));
+  for (const name of ['first', 'second', 'state'])
+    mkdirSync(join(workspace, name));
   vi.stubEnv('CLAUDE_PLUGIN_ROOT', pluginDir);
   vi.stubEnv('CLAUDE_CONFIG_DIR', join(workspace, 'state'));
   vi.stubEnv('CODEX_HOME', join(workspace, 'codex'));
-  vi.stubEnv('OGHAM_HOST', 'claude');
+  for (const key of [
+    'OGHAM_HOST',
+    'PLUGIN_DATA',
+    'ANTIGRAVITY_CONVERSATION_ID',
+  ])
+    vi.stubEnv(key, undefined);
   events = [];
   waits = [];
   instances = [];
@@ -144,12 +150,19 @@ describe('open session', () => {
     expect(openBrowser).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the page again when a saved session is opened once more', async () => {
-    events = [SAVED];
-    await open(join(workspace, 'first'));
-    await open(join(workspace, 'first'));
+  it.each([
+    { when: 'while a call waits', settled: [SAVED] },
+    { when: 'after the call returned pending', settled: [] },
+  ])('shows the page again after a save made $when', async ({ settled }) => {
+    const project = join(workspace, 'first');
+    events = [...settled];
+    await open(project);
+    const revision = lastOptions?.planSave(BODY).revision;
+    const summary = lastOptions?.persistSave({ ...BODY, revision });
+    expect(summary?.policy.outcomes).toMatchObject([{ action: 'copy' }]);
+    await open(project);
     expect(openBrowser).toHaveBeenCalledTimes(2);
-    await open(join(workspace, 'first'));
+    await open(project);
     expect(openBrowser).toHaveBeenCalledTimes(2);
   });
 

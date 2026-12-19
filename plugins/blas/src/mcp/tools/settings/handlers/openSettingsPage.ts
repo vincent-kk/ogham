@@ -20,7 +20,7 @@ import { planSave } from '../utils/planSave.js';
 
 interface ActiveServer extends SettingsServerInstance {
   projectRoot: string;
-  /** True once a save ended the session; the next open call shows the page again. */
+  /** True once a save applied, whether or not a call was waiting for it; the next open call shows the page again. */
   saved: boolean;
 }
 
@@ -32,9 +32,9 @@ let currentServer: ActiveServer | null = null;
  * elapses.
  *
  * `pending` keeps the server alive so a repeat call resumes the same
- * session. A saved session keeps its server too, so the open tab still
- * works, but the next call opens the browser again because the user may have
- * closed that tab. The module keeps one server; a request for another project
+ * session. A save keeps the server too, so the open tab still works, but the
+ * next call opens the browser again because the user may have closed that
+ * tab. The module keeps one server; a request for another project
  * replaces it.
  *
  * @param input - Tool input; `project_root` picks the workspace and
@@ -66,7 +66,11 @@ export async function openSettingsPage(
       settingsHtml: loadSettingsHtml(),
       loadState: () => buildSettingsState(root, loadPolicySource(plugin)),
       planSave: (body) => planSave(root, loadPolicySource(plugin), body),
-      persistSave: (body) => persistSave(root, loadPolicySource(plugin), body),
+      persistSave: (body) => {
+        const summary = persistSave(root, loadPolicySource(plugin), body);
+        if (currentServer && summary.policy.applied) currentServer.saved = true;
+        return summary;
+      },
       onClose: () => {
         currentServer = null;
       },
@@ -88,8 +92,7 @@ export async function openSettingsPage(
   );
   const event = await server.awaitSettled(wait, extra?.signal);
 
-  if (event.kind === 'saved') {
-    server.saved = true;
+  if (event.kind === 'saved')
     return {
       action: 'open',
       status: 'saved',
@@ -97,7 +100,6 @@ export async function openSettingsPage(
       summary: event.summary,
       message: 'Settings saved. Continue with the persisted configuration.',
     };
-  }
 
   if (event.kind === 'closed')
     return {

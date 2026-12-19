@@ -21,7 +21,7 @@
 
 ## Acceptance Criteria
 
-설정 페이지의 계약은 `settingsPage.test.ts`와 `e2e/settings.spec.ts`가 모두 고정하므로 별도 인수 그룹을 선언하지 않는다.
+설정 페이지의 계약은 `settingsPage.test.ts`와 플러그인의 브라우저 시험이 모두 고정하므로 별도 인수 그룹을 선언하지 않는다.
 
 ## Last Updated
 
