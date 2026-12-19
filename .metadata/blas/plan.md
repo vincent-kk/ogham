@@ -935,7 +935,7 @@ Deploys one rule file, `blas_writing-policy.md`, to the user or the project rule
 **Do not commit:** `bridge/`, `public/`, `dist/`.
 
 **Gates:**
-- CHECK: `yarn workspace @ogham/blas build && yarn node -e "console.log('BLAS_BUILD_OK')"` / EXPECT: `BLAS_BUILD_OK`
+- CHECK: `yarn workspace @ogham/blas build` / EXPECT: `✓ sync:` (the last step of the build chain prints this line only when every earlier step succeeded; joined to a second command this build runs inside the sandbox, which refuses to replace the bundle files)
 - CHECK: `yarn plugin:adapters:check && yarn node -e "console.log('ADAPTERS_OK')"` / EXPECT: `ADAPTERS_OK`
 - CHECK: `yarn workspace @ogham/blas test:run && yarn node -e "console.log('BLAS_UNIT_OK')"` / EXPECT: `BLAS_UNIT_OK`
 - CHECK: `yarn typecheck && yarn node -e "console.log('ALL_TYPECHECK_OK')"` / EXPECT: `ALL_TYPECHECK_OK` (the build config excludes test files and vitest does not type-check, so this is the only check that covers tests written after Stage 4)
