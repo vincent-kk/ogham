@@ -29,18 +29,15 @@ export function resolveSelection(
     const line = manifest.lines.find(
       (l) => l.kind === 'taste' && l.key === entry,
     );
-    if (!line) {
-      warnings.push(`unknown taste "${String(entry)}" ignored`);
-    } else if (
+    if (!line) warnings.push(`unknown taste "${String(entry)}" ignored`);
+    else if (
       line.minLevel !== undefined &&
       LEVELS.indexOf(line.minLevel) > LEVELS.indexOf(level)
-    ) {
+    )
       warnings.push(
         `taste "${line.key}" is not available at level "${level}" (needs "${line.minLevel}" or higher)`,
       );
-    } else {
-      chosen.add(line.key);
-    }
+    else chosen.add(line.key);
   }
   const tastes = manifest.lines
     .filter((l) => chosen.has(l.key))
