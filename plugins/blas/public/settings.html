@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>blas — settings</title>
+    <style>:root{color-scheme:dark;--bg: #0a0a0b;--panel: #131316;--muted: #1c1c20;--muted-hi: #24242a;--border: #26262c;--border-hi: #3a3a42;--fg: #f5f5f7;--fg-muted: #9a9aa3;--fg-faint: #5a5a63;--accent: #f5f5f7;--accent-soft: rgba(245, 245, 247, .08);--accent-ring: rgba(245, 245, 247, .24);--danger: #d97070;--mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;--radius: 8px;--radius-lg: 12px;--transition: .16s ease}*{box-sizing:border-box}::selection{background:var(--accent-ring)}html,body{margin:0;padding:0;background:var(--bg);color:var(--fg)}body{font:14px/1.55 var(--mono);min-height:100dvh;padding:48px 24px 80px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shell{max-width:720px;margin:0 auto}.masthead{border-bottom:1px solid var(--border);padding-bottom:24px;margin-bottom:32px}.brand{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.brand-name{font-size:22px;font-weight:500;letter-spacing:-.02em}.brand-tag{color:var(--fg-muted);font-size:14px}.lede{margin:0;color:var(--fg-muted);font-size:13px;line-height:1.6}.root{color:var(--fg-faint);font-size:12px;margin:12px 0 0;overflow-wrap:anywhere}.section{padding:24px 0;border-bottom:1px solid var(--border)}.section:last-of-type{border-bottom:none}.section-title{font-size:14px;font-weight:500;margin:0 0 6px}.section-help{margin:0 0 16px;color:var(--fg-muted);font-size:12px;line-height:1.6}.tastes{display:flex;flex-direction:column;gap:8px}.taste{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;transition:border-color var(--transition)}.taste:focus-within{border-color:var(--border-hi)}.taste-main{display:flex;gap:12px;align-items:flex-start}.taste input[type=checkbox]{appearance:none;flex:0 0 auto;width:16px;height:16px;margin-top:3px;border:1px solid var(--border-hi);border-radius:4px;background:var(--muted);cursor:pointer;transition:background var(--transition),border-color var(--transition)}.taste input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}.taste input[type=checkbox]:checked:after{content:"";display:block;width:4px;height:8px;margin:1px 0 0 5px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}.taste input[type=checkbox]:focus-visible{outline:2px solid var(--accent-ring);outline-offset:2px}.taste-text{min-width:0}.taste-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;font-weight:500;cursor:pointer}.taste-desc{color:var(--fg-muted);font-size:12px;margin:4px 0 0}.level{display:flex;flex-direction:column;gap:8px}.level-option{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;cursor:pointer;transition:border-color var(--transition),background var(--transition)}.level-option:hover{border-color:var(--border-hi)}.level-option.is-selected{border-color:var(--accent-ring);background:var(--accent-soft)}.level-option input[type=radio]{appearance:none;flex:0 0 auto;width:16px;height:16px;margin-top:3px;border:1px solid var(--border-hi);border-radius:50%;background:var(--muted);cursor:pointer}.level-option input[type=radio]:checked{border-color:var(--accent);background:radial-gradient(circle at center,var(--accent) 0 4px,transparent 5px)}.level-option input[type=radio]:focus-visible{outline:2px solid var(--accent-ring);outline-offset:2px}.level-name{font-weight:500}.level-desc{color:var(--fg-muted);font-size:12px;margin:4px 0 0}.preview-body{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;font-size:12px;color:var(--fg-muted)}.diff{margin:0;display:flex;flex-direction:column;gap:6px}.diff-row{display:flex;gap:10px;align-items:baseline}.diff-mark{flex:0 0 auto;width:1ch;text-align:center;color:var(--fg-faint)}.diff-row[data-action=add] .diff-mark{color:var(--fg)}.diff-row[data-action=remove] .diff-mark{color:var(--danger)}.empty{color:var(--fg-faint)}.warnings{margin-top:24px;border-left:2px solid var(--danger);padding-left:12px;color:var(--fg-muted);word-break:break-word}.warnings p{margin:0 0 4px}.scope-move{border-left:2px solid var(--border-hi);padding-left:12px;margin-bottom:14px}.scope-move-head{margin:0 0 4px;color:var(--fg);font-weight:500}.scope-move-path{margin:0 0 10px;color:var(--fg-faint);word-break:break-all}.actions{display:flex;justify-content:flex-end;gap:12px;margin-top:32px;flex-wrap:wrap}.btn{font:inherit;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border:1px solid var(--border);border-radius:var(--radius);background:var(--muted);color:var(--fg);cursor:pointer;transition:background var(--transition),border-color var(--transition),opacity var(--transition);min-height:44px}.btn:hover{border-color:var(--border-hi);background:var(--muted-hi)}.btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring)}.btn:active:not(:disabled){transform:translateY(1px)}.btn-primary{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:500}.btn-primary:hover{background:#fff;border-color:#fff}.btn-ghost{background:transparent;border-color:transparent;color:var(--fg-muted)}.btn-ghost:hover{background:var(--muted);border-color:var(--border);color:var(--fg)}.btn:disabled{opacity:.4;cursor:not-allowed}.status{margin-top:24px;min-height:20px;font-size:12px;font-weight:500;color:var(--fg-muted);white-space:pre-line;line-height:1.7}.status[data-kind=ok]{color:var(--fg)}.status[data-kind=error]{color:var(--danger)}@media (prefers-reduced-motion: reduce){*,*:before,*:after{transition:none!important;animation-duration:.01ms!important}}@media (max-width: 560px){body{padding:24px 16px 64px}}.scope-crumb{display:inline-flex;align-items:baseline;gap:12px}.scope-option{cursor:pointer;font-size:14px;color:var(--fg-muted);padding:11px 4px;margin:-11px 0;transition:color var(--transition)}.scope-option input{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.scope-option>span{border-bottom:1px solid transparent;padding-bottom:2px;transition:border-color var(--transition)}.scope-option:hover{color:var(--fg)}.scope-option input:checked+span{color:var(--fg);border-bottom-color:var(--fg)}.scope-option input:focus-visible+span{outline:2px solid var(--accent-ring);outline-offset:4px;border-radius:2px}.scope-hint{display:flex;flex-direction:column;gap:2px;margin:10px 0 0;font-size:.78rem;opacity:.72}.scope-hint__path{word-break:break-all}.taste.is-disabled{opacity:.6}.taste.is-disabled .taste-title,.taste.is-disabled input[type=checkbox]{cursor:not-allowed}.taste-reason{color:var(--fg-faint);font-size:11px;margin:6px 0 0}.preview-file{margin:0 0 14px;padding:10px 12px;background:var(--muted);border-radius:var(--radius);color:var(--fg);font-family:inherit;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}.diff-text{color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere}</style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <div class="brand">
+          <span class="brand-name">blas</span>
+          <span class="brand-tag">/ settings /</span>
+          <div
+            id="config_scope"
+            class="scope-crumb"
+            role="radiogroup"
+            aria-label="Which layer holds the choices and the rule file"
+          ></div>
+        </div>
+        <p class="lede">
+          Your choices are written to the active host rule channel, which the
+          host loads at the start of every session. The layer above decides
+          which channel that is, and nothing is written until you save.
+        </p>
+        <p id="scope_hint" class="scope-hint"></p>
+        <p class="root" id="project-root"></p>
+      </header>
+
+      <div id="warnings" class="warnings" role="alert" hidden></div>
+
+      <section class="section" aria-labelledby="levels-heading">
+        <h2 class="section-title" id="levels-heading">Revision level</h2>
+        <p class="section-help">
+          How much a revision may change. The level applies when a document is
+          revised, not when one is written.
+        </p>
+        <div
+          id="levels"
+          class="level"
+          role="radiogroup"
+          aria-labelledby="levels-heading"
+        ></div>
+      </section>
+
+      <section class="section" aria-labelledby="tastes-heading">
+        <h2 class="section-title" id="tastes-heading">Tastes</h2>
+        <p class="section-help">
+          Every taste is opt-in. A taste that needs a higher level is disabled
+          until you choose that level.
+        </p>
+        <div id="tastes" class="tastes"></div>
+      </section>
+
+      <section class="section" aria-labelledby="preview-heading">
+        <h2 class="section-title" id="preview-heading">Pending changes</h2>
+        <p class="section-help">
+          The file saving would deploy, and how it differs from the file there
+          now.
+        </p>
+        <div class="preview-body">
+          <div id="preview-move"></div>
+          <pre id="preview-file" class="preview-file"></pre>
+          <div id="preview-diff"></div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" id="close" class="btn btn-ghost">Close</button>
+        <button type="button" id="save" class="btn btn-primary">Save</button>
+        <button type="button" id="save-close" class="btn">
+          Save &amp; close
+        </button>
+      </div>
+      <div
+        id="status"
+        class="status"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></div>
+    </main>
+
+    <script>
+      window.__BLAS_STATE__ = '__BLAS_STATE__';
+    </script>
+    <script>(function(){"use strict";var C={PLAN:"/plan",SAVE:"/save",CLOSE:"/close"},k="token",F="application/json",x="unsupported host rule channel",L="Save",U="Save & move",q={add:"+",remove:"\u2212"},c=window.__BLAS_STATE__;if(!c||typeof c!="object")return;var H=new URLSearchParams(window.location.search).get(k)||"",v=c.initialScope,g=c.options,u="",p=[],s=null,i={root:document.getElementById("project-root"),warnings:document.getElementById("warnings"),levels:document.getElementById("levels"),tastes:document.getElementById("tastes"),scopeCrumb:document.getElementById("config_scope"),scopeHint:document.getElementById("scope_hint"),previewMove:document.getElementById("preview-move"),previewFile:document.getElementById("preview-file"),previewDiff:document.getElementById("preview-diff"),status:document.getElementById("status"),save:document.getElementById("save"),saveClose:document.getElementById("save-close"),close:document.getElementById("close")};function o(e,t,n){var r=document.createElement(e);return t&&(r.className=t),n!==void 0&&(r.textContent=n),r}function f(e,t){i.status.hidden=!1,i.status.setAttribute("data-kind",e),i.status.textContent=t||""}function V(){c.warnings.length!==0&&(i.warnings.appendChild(o("p","","Some stored choices could not be used when this page opened. Saving a scope replaces its stored choices with the ones shown here.")),c.warnings.forEach(function(e){i.warnings.appendChild(o("p","",e))}),i.warnings.hidden=!1)}function E(e){return g.levels.findIndex(function(t){return t.value===e})}function T(e){return g.levels[E(e)].title}function S(e){return e.minLevel!==null&&E(e.minLevel)>E(u)}function O(e){return g.tastes.map(function(t){return t.key}).filter(function(t){return e.indexOf(t)!==-1})}function A(){var e=g.tastes.filter(function(t){return!S(t)}).map(function(t){return t.key});p=O(p.filter(function(t){return e.indexOf(t)!==-1}))}function _(){var e=c.layers[v].config;u=e.level,p=e.tastes.slice(),A()}function B(){return{scope:v,config:{level:u,tastes:p},revision:s}}function y(e,t){return fetch(e+"?"+k+"="+encodeURIComponent(H),{method:"POST",headers:{"Content-Type":F},body:JSON.stringify(t)}).then(function(n){return n.json().then(function(r){if(!n.ok||r.success===!1)throw new Error(r.message||"Request failed");return r})})}function I(){var e=i.levels.querySelectorAll(".level-option"),t;for(t=0;t<e.length;t+=1){var n=e[t].querySelector("input");e[t].classList.toggle("is-selected",n.value===u)}}function P(){i.levels.textContent="",g.levels.forEach(function(e){var t=o("label","level-option"),n=document.createElement("input");n.type="radio",n.name="level",n.value=e.value,n.checked=e.value===u,n.addEventListener("change",function(){u=e.value,A(),I(),b(),s=null,h()});var r=o("div","level-text");r.appendChild(o("div","level-name",e.title)),r.appendChild(o("p","level-desc",e.description)),t.appendChild(n),t.appendChild(r),i.levels.appendChild(t)}),I()}function b(){i.tastes.textContent="",g.tastes.forEach(function(e){var t=S(e),n=o("div",t?"taste is-disabled":"taste"),r=o("div","taste-main"),a=document.createElement("input");a.type="checkbox",a.id="taste-"+e.key,a.disabled=t,a.checked=!t&&p.indexOf(e.key)!==-1,a.addEventListener("change",function(){var M=p.filter(function(Z){return Z!==e.key});p=O(a.checked?M.concat([e.key]):M),s=null,h()});var l=o("div","taste-text"),d=o("label","taste-title",e.title);d.htmlFor=a.id,l.appendChild(d),l.appendChild(o("p","taste-desc",e.description)),t&&l.appendChild(o("p","taste-reason","Not available at "+T(u)+": needs "+T(e.minLevel)+" or higher.")),r.appendChild(a),r.appendChild(l),n.appendChild(r),i.tastes.appendChild(n)})}var R=[["user","User","Applies to every repository you open."],["project","Project","Applies to this repository only and is committed with it; the copy in your user rules is removed."]];function N(){var e=i.scopeCrumb.contains(document.activeElement);i.scopeCrumb.textContent="",R.forEach(function(r){var a=o("label","scope-option"),l=document.createElement("input");l.type="radio",l.name="config_scope",l.value=r[0],l.checked=r[0]===v,l.addEventListener("change",function(){v=r[0],K(),N()}),a.appendChild(l),a.appendChild(o("span",null,r[1])),i.scopeCrumb.appendChild(a)});var t=R.filter(function(r){return r[0]===v})[0];if(i.scopeHint.textContent="",i.scopeHint.appendChild(o("span","scope-hint__meaning",t[2])),i.scopeHint.appendChild(o("span","scope-hint__path",c.layers[v].target||x)),!!e){var n=i.scopeCrumb.querySelector("input:checked");n&&n.focus()}}function K(){_(),P(),b(),s=null,h()}function j(e){var t=e===null?"":e.trimEnd();return t===""?[]:t.split(`
+`)}function J(e,t){var n=j(e),r=j(t),a=n.filter(function(d){return r.indexOf(d)===-1}),l=r.filter(function(d){return n.indexOf(d)===-1});return a.map(function(d){return{action:"remove",text:d}}).concat(l.map(function(d){return{action:"add",text:d}}))}function W(e){if(i.previewMove.textContent="",!!e){var t=o("div","scope-move");t.appendChild(o("p","scope-move-head",e.removed?"Removed from the "+e.scope+" scope.":"The "+e.scope+" scope still holds a copy of this file. Saving removes it there.")),t.appendChild(o("p","scope-move-path",e.target)),i.previewMove.appendChild(t)}}function Y(e){if(i.previewDiff.textContent="",e.target===null){i.previewDiff.appendChild(o("p","empty","This host has no rule channel to write to."));return}var t=J(e.deployed,e.composed);if(t.length===0){i.previewDiff.appendChild(o("p","empty","Nothing would change."));return}var n=o("div","diff");t.forEach(function(r){var a=o("div","diff-row");a.setAttribute("data-action",r.action),a.appendChild(o("span","diff-mark",q[r.action])),a.appendChild(o("span","diff-text",r.text)),n.appendChild(a)}),i.previewDiff.appendChild(n)}function G(e){var t=e.policy;s=typeof e.policy.revision=="string"?e.policy.revision:null,i.previewFile.textContent=t.composed,W(t.otherScope),Y(t),i.save.textContent=t.otherScope?U:L}var w=0;function h(){var e=++w;return y(C.PLAN,B()).then(function(t){e===w&&G(t)}).catch(function(t){e===w&&(s=null,i.previewMove.textContent="",i.previewFile.textContent="",i.previewDiff.textContent="",i.save.textContent=L,i.previewDiff.appendChild(o("p","empty","Preview unavailable: "+t.message)))})}function m(e){[i.save,i.saveClose,i.close].forEach(function(t){t.disabled=e}),[i.levels,i.scopeCrumb].forEach(function(t){t.querySelectorAll("input").forEach(function(n){n.disabled=e})}),g.tastes.forEach(function(t){var n=document.getElementById("taste-"+t.key);n&&(n.disabled=e||S(t))})}function z(e){return"applied: "+e.applied.join(", ")+"; failed: "+e.failed.target+" ("+e.failed.error+"); not attempted: "+e.notAttempted.join(", ")+"; backups: "+e.backupPaths.join(", ")}function Q(e){var t=e.outcomes.filter(function(n){return n.action!=="conflict"});return t.length===0?"The preview changed. Review it and save again.":"Nothing was saved. "+t.map(function(n){return(n.target||x)+": "+(n.reason||n.action)}).join("; ")}function D(e){w+=1,m(!0),f("info","Saving\u2026"),y(C.SAVE,B()).then(function(t){var n=t.policy,r=(n.partialFailures||[]).concat(n.otherScope&&n.otherScope.partialFailures||[]);if(r.length){s=null,f("error","Partial rule application \u2014 "+r.map(z).join("; ")),m(!1);return}return n.landed&&!n.applied?(s=null,c.layers[v].config={level:u,tastes:p.slice()},f("error","Saved to "+n.target+", but the copy at "+n.otherScope.target+" could not be removed. Remove it, then save again."),h().then(function(){m(!1)})):n.landed?(c.layers[v].config={level:u,tastes:p.slice()},f("ok","Saved. You can return to the session."),e?y(C.CLOSE,{}).then(X):h().then(function(){m(!1)})):(s=null,f("error",Q(n)),h().then(function(){m(!1)}))}).catch(function(t){return s=null,f("error",t.message),h().then(function(){m(!1)})})}function X(){f("ok","Saved. This tab can be closed."),window.close()}i.save.addEventListener("click",function(){D(!1)}),i.saveClose.addEventListener("click",function(){D(!0)}),i.close.addEventListener("click",function(){m(!0),f("info","Closing\u2026"),y(C.CLOSE,{}).then(function(){window.close()}).catch(function(e){f("error",e.message),m(!1)})}),i.root.textContent=c.projectRoot,V(),_(),P(),b(),N(),h()})();</script>
+  </body>
+</html>
