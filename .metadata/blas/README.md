@@ -43,7 +43,9 @@ humanizer를 한국어 글에 쓰면 없는 것보다 낫지만, 세 가지 문�
 
 | 문서 | 내용 |
 |---|---|
-| [blueprint.md](./blueprint.md) | 플러그인의 구조와 데이터 구성을 적은 초안이다. |
+| [blueprint.md](./blueprint.md) | 플러그인의 구조와 데이터 구성을 적었다. |
+| [plan.md](./plan.md) | 구현 계획이다. 진행 방식, 파일 단위 명세, 단계별 검사를 적었다. |
+| [adr.md](./adr.md) | 구현 계획을 세우며 내린 구조 결정과 그 까닭을 적었다. |
 | [rules.md](./rules.md) | 배포하는 규칙의 문구다. 규칙 파일 하나의 꼴, 기본 네 줄, 퇴고 수준 네 단계, 취향 여섯 줄을 적었다. |
 | [research/experiment-1.md](./research/experiment-1.md) | 규칙의 형식과 humanizer를 비교한 첫 실험의 기록이다. |
 | [research/rule-fragments.md](./research/rule-fragments.md) | 조각 규칙 27개의 출처, 실험 근거, 글 종류 적합성, 충돌 관계를 조사한 보고서다. |

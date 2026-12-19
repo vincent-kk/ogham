@@ -1,6 +1,6 @@
-# blas — 블루프린트 (초안)
+# blas — 블루프린트
 
-> 이 문서는 blas 플러그인의 구조와 데이터 구성을 적는다. 정해진 것은 그대로 적고, 제안과 정하지 않은 것은 그렇게 표시했다. 규칙의 문구는 [rules.md](./rules.md)에, 근거는 [research/](./research/)에, 배경은 [README.md](./README.md)에 있다.
+> 이 문서는 blas 플러그인의 구조와 데이터 구성을 적는다. 정해진 것은 그대로 적고, 제안과 정하지 않은 것은 그렇게 표시했다. 규칙의 문구는 [rules.md](./rules.md)에, 구현 순서는 [plan.md](./plan.md)에, 구현하며 내린 구조 결정은 [adr.md](./adr.md)에, 근거는 [research/](./research/)에, 배경은 [README.md](./README.md)에 있다.
 
 ## 1. 개요
 
@@ -89,6 +89,7 @@ plugins/blas/
 │   ├── constants/                   # 파일 이름, 경로 조각, 상한, 도구 이름
 │   ├── types/                       # 규칙 목록, 설정 타입
 │   ├── core/
+│   │   ├── utils/                   # 저장소의 뿌리 찾기
 │   │   ├── ruleFile/                # 규칙 파일 짜기, 배포, 변경 감지
 │   │   └── config/                  # 사용자와 저장소의 설정 층
 │   └── mcp/
@@ -96,7 +97,7 @@ plugins/blas/
 │       ├── serverEntry/             # 실행 진입점
 │       ├── tools/
 │       │   └── settings/            # 설정 화면 열기, 상태, 계획, 적용
-│       ├── webServer/               # 설정 화면을 내는 로컬 서버
+│       │       └── webServer/       # 설정 화면을 내는 로컬 서버
 │       └── pages/
 │           └── settings/            # 설정 화면 원본 (HTML, CSS, JS)
 │
@@ -115,7 +116,8 @@ plugins/blas/
 - `bridge/`, `public/`, 루트 `plugin.json`, `mcp_config.json`, `.codex-plugin/`은 생성물이라 손으로 고치지 않는다.
 - 스킬은 도구를 `mcp__plugin_blas_tools__<도구>` 전체 이름으로 가리킨다.
 - 공유 패키지는 패키지 루트에서만 가져온다.
-- `src/core/` 아래 두 폴더는 각각 계약을 가진 하위 모듈이므로, 저마다 `INTENT.md`와 진입점을 둔다.
+- `src/core/` 아래의 `ruleFile`과 `config`는 각각 계약을 가진 하위 모듈이므로, 저마다 `INTENT.md`와 진입점을 둔다.
+- 설정 화면을 내는 로컬 서버는 `settings` 도구 아래에 둔다. 도구와 서버를 형제로 두면 서로를 가져오는 순환이 생긴다.
 - 훅이 없으므로 `hooks/`, `libs/`, 훅 빌드 스크립트를 두지 않는다.
 
 ## 4. 층별 구성
@@ -254,15 +256,17 @@ seiri의 설정 화면이 만들어지고 뜨는 방식을 그대로 따른다.
 | 일 | 패키지 | 내보낸 이름 |
 |---|---|---|
 | 규칙 파일을 Claude의 규칙 경로와 Codex의 `AGENTS.md` 구역에 쓰기 | `@ogham/agent-artifacts` | `createRuleDocumentManager`, `inspectRuleDocumentStatus` |
-| 사용자와 저장소의 설정 층 | `@ogham/cross-platform` | `resolveConfigLayers`, `readConfigLayers`, `writeConfigLayer`, `mergeConfigLayers`, `buildConfigScopeState`, `resolveInitialConfigScope` |
-| 경로 | `@ogham/cross-platform` | `pluginCache`, `hostStateRoot`, `projectRoot`, `tryProjectRoot`, `pluginRoot`, `resolveContainedPath` |
-| 파일 쓰기와 잠금 | `@ogham/cross-platform` | `writeFileAtomicallySync`, `ensureDirectorySync`, `removeFileIfExistsSync`, `withFileLockSync` |
+| 사용자와 저장소의 설정 층 | `@ogham/cross-platform` | `resolveConfigLayers`, `writeConfigLayer`, `buildConfigScopeState`, `resolveInitialConfigScope` |
+| 경로 | `@ogham/cross-platform` | `projectRoot`, `pluginRoot`, `resolveContainedPath` |
+| 규칙 파일 읽기 | `@ogham/cross-platform` | `readUtf8FileIfExistsSync`, `readSection`, `sectionMarkers` |
 | 브라우저 열기 | `@ogham/cross-platform` | `openBrowser`, `NO_BROWSER_ENV` |
 | 요청 검사와 응답 | `@ogham/http-kit` | `generateToken`, `inspectRequest`, `parseBody`, `sendJson`, `escapeJsonForHtml` |
-| 도구 서버 종료 | `@ogham/session-finalizer` | `registerShutdownFinalizer` |
 
 - 서버를 여는 일은 공용 패키지에 없다. seiri와 deilen 모두 `node:http`를 직접 쓴다.
-- 규칙 파일을 쓰고 잠그는 일은 기존 함수로 된다. 새로 짜야 하는 것은 규칙 목록과 고른 내용으로 파일 본문을 짜는 일이다.
+- 파일을 쓰고 잠그는 일과 상태 폴더의 경로는 위의 함수들이 안에서 처리한다. blas가 그 낮은 함수들을 직접 부르지 않는다.
+- 새로 짜야 하는 것은 규칙 목록과 고른 내용으로 파일 본문을 짜는 일이다.
+- `@ogham/session-finalizer`는 쓰지 않는다. 설정 화면의 서버는 5분 동안 요청이 없으면 스스로 닫힌다.
+- 처음 설정할 때 사용자 영역이 골라지도록, `resolveInitialConfigScope`에 기본 위치를 받는 선택 인자를 더한다.
 - deilen은 파일 쓰기를 자체 함수로 한다. blas는 공용 패키지의 함수를 쓴다.
 
 ## 6. 데이터 구성
@@ -275,7 +279,7 @@ seiri의 설정 화면이 만들어지고 뜨는 방식을 그대로 따른다.
 | 규칙 파일 (Claude, 사용자 영역) | `~/.claude/rules/blas_writing-policy.md` | 해당 없다. | `settings` 도구 |
 | 규칙 파일 (Claude, 저장소 영역) | `<저장소>/.claude/rules/blas_writing-policy.md` | 커밋한다. | `settings` 도구 |
 | 규칙 파일 (Codex) | `AGENTS.md`의 표시된 구역. 사용자 영역은 `~/.codex/` 아래다. | 저장소 영역이면 커밋한다. | `settings` 도구 |
-| 사용자 설정 | `~/.claude/plugins/blas/config.json` | 해당 없다. | `settings` 도구 |
+| 사용자 설정 | Claude에서는 `~/.claude/plugins/blas/config.json`, Codex에서는 `~/.codex/plugins/blas/config.json` | 해당 없다. | `settings` 도구 |
 | 저장소 설정 | `<저장소>/.blas/config.json` | 커밋한다. | `settings` 도구 |
 
 - 경로는 직접 조립하지 않고 공용 패키지로 얻는다. `~/.claude`는 환경 변수에 따라 다른 곳일 수 있다.
@@ -319,6 +323,7 @@ seiri의 설정 화면이 만들어지고 뜨는 방식을 그대로 따른다.
 - 배포 위치의 기본값은 사용자 영역이다. 이때 고른 내용은 사용자 설정에 적히고, 규칙 파일은 사용자의 규칙 경로에 쓰인다.
 - 저장소 영역을 고르면 고른 내용은 `.blas/config.json`에 적히고, 규칙 파일은 저장소의 규칙 경로에 쓰인다.
 - seiri의 코드는 처음에 저장소 영역을 고른다. blas는 이 점에서 seiri와 다르다.
+- 설정 화면이 처음 고르는 위치는 규칙 파일이 실제로 놓인 곳이다. 놓인 곳이 없을 때만 설정 파일의 유무를 본다. 배포 위치를 옮겨도 이전 위치의 설정 파일은 남기 때문이다.
 - 배포 위치를 바꾸면 규칙 파일을 복사하지 않고 옮긴다. 두 영역의 규칙 파일이 함께 실리면 서로 다른 퇴고 수준이 한 세션에 들어올 수 있다.
 
 ### 6.5 두지 않는 것
@@ -373,7 +378,7 @@ seiri의 설정 화면이 만들어지고 뜨는 방식을 그대로 따른다.
 - 스킬 설명만으로 맞는 스킬이 불리는지 재야 한다.
 - output style이 켜진 세션에서 퇴고한 글이 output style의 모양을 따라가지 않는지 재야 한다.
 - 같은 실험을 Codex에서 돌려야 한다.
-- `plugin-compiler.json`이 blas에 필요한지 확인해야 한다. seiri에는 있다.
+- `plugin-compiler.json`은 blas에 필요 없다. 그 파일의 유일한 항목이 훅 실행 방식이다.
 
 ## 10. 새 플러그인 등록
 
