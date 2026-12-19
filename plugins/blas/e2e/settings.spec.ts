@@ -26,7 +26,16 @@ const PLAN_TASTES = ['full-terms'];
 
 let projectDir: string;
 let stateDir: string;
+let codexDir: string;
 let activeUrl: string | null = null;
+const HOST_ENV_KEYS = [
+  'CLAUDE_CONFIG_DIR',
+  'CODEX_HOME',
+  'OGHAM_HOST',
+  'PLUGIN_DATA',
+  'ANTIGRAVITY_CONVERSATION_ID',
+] as const;
+const savedEnv = new Map<string, string | undefined>();
 
 function readRuleText(key: string): string {
   return readFileSync(
@@ -123,13 +132,25 @@ async function closeActiveServer(): Promise<void> {
 test.beforeEach(() => {
   projectDir = realpathSync(mkdtempSync(join(tmpdir(), 'blas-e2e-')));
   stateDir = realpathSync(mkdtempSync(join(tmpdir(), 'blas-e2e-state-')));
+  codexDir = realpathSync(mkdtempSync(join(tmpdir(), 'blas-e2e-codex-')));
+  for (const key of HOST_ENV_KEYS) savedEnv.set(key, process.env[key]);
   process.env.CLAUDE_CONFIG_DIR = stateDir;
+  process.env.CODEX_HOME = codexDir;
+  delete process.env.OGHAM_HOST;
+  delete process.env.PLUGIN_DATA;
+  delete process.env.ANTIGRAVITY_CONVERSATION_ID;
 });
 
 test.afterEach(async () => {
   await closeActiveServer();
   rmSync(projectDir, { recursive: true, force: true });
   rmSync(stateDir, { recursive: true, force: true });
+  rmSync(codexDir, { recursive: true, force: true });
+  for (const key of HOST_ENV_KEYS) {
+    const value = savedEnv.get(key);
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
 });
 
 test('serves the built page with state and rejects a missing token', async ({
@@ -281,6 +302,24 @@ test('a stale save replans without writing or settling the session', async ({
   await page.locator('#save').click();
   await expect(finalWait).resolves.toMatchObject({ status: 'saved' });
   expect(readFileSync(userFile(), 'utf8')).not.toBe('# Newer edit\n');
+});
+
+test('the saved choices come back when the scope is toggled away and back', async ({
+  page,
+}) => {
+  const url = await openSession(projectDir);
+  await page.goto(url);
+  await expect(page.locator('#preview-file')).toContainText('Grice');
+
+  await chooseScope(page, 'Project');
+  await page.locator('#taste-full-terms').check();
+  await page.locator('#save').click();
+  await expect(page.locator('#status')).toContainText('Saved');
+
+  await chooseScope(page, 'User');
+  await chooseScope(page, 'Project');
+
+  await expect(page.locator('#taste-full-terms')).toBeChecked();
 });
 
 test('close without saving resolves closed and writes no config', async ({

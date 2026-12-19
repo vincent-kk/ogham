@@ -89,6 +89,7 @@ describe('policy landing', () => {
       chmodSync(rulesDir, 0o555);
       try {
         const result = deploy('project');
+        expect(result.landed).toBe(true);
         expect(result.applied).toBe(false);
         expect(result.otherScope?.removed).toBe(false);
         expect(existsSync(projectFile())).toBe(true);
@@ -132,6 +133,22 @@ describe('policy landing', () => {
       expect(existsSync(projectFile())).toBe(true);
     },
   );
+
+  it('reports landed false for a plan and a stale revision, true for a normal apply', () => {
+    const plan = planPolicy(repo, source, 'user', CONFIG);
+    expect(plan.landed).toBe(false);
+    const stale = applyPolicy(repo, source, 'user', CONFIG, 'stale');
+    expect(stale.landed).toBe(false);
+    const result = applyPolicy(
+      repo,
+      source,
+      'user',
+      CONFIG,
+      plan.revision ?? null,
+    );
+    expect(result.landed).toBe(true);
+    expect(result.applied).toBe(true);
+  });
 
   it('refuses a save when a copy appeared at the other scope after the preview', () => {
     const plan = planPolicy(repo, source, 'project', CONFIG);

@@ -36,5 +36,5 @@ This skill governs the text of the document. The reply around it follows the ses
 
 1. List the premises, the steps and the conclusion. For each step, note what it rests on.
 2. Write or revise in the form above.
-3. Walk the chain once: each step follows from what it names, and a revision has the same steps as its source.
+3. Walk the chain once: each step follows from what it names, and a revision keeps the order of the steps it keeps.
 4. Return the document alone, with no preface and no summary of edits. Write to a file only when asked to. Report a step that does not follow after the document, never inside it.

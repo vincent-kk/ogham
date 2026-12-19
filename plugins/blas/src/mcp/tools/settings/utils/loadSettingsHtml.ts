@@ -11,6 +11,8 @@ import {
 import { PUBLIC_DIR, SETTINGS_HTML } from '../../../../constants/files.js';
 import { LOG_PREFIX } from '../../../../constants/plugin.js';
 
+let cached: string | null = null;
+
 /**
  * Read the built settings UI (`public/settings.html`).
  *
@@ -19,9 +21,10 @@ import { LOG_PREFIX } from '../../../../constants/plugin.js';
  * host-supplied plugin root first, then walks up from this module, so the
  * same code works from the esbuild bundle and from the TypeScript sources
  * under vitest.
+ *
+ * @returns The page text, cached after the first read.
+ * @throws Error when no `public/settings.html` is found on any searched path.
  */
-let cached: string | null = null;
-
 export function loadSettingsHtml(): string {
   if (cached === null) {
     const path = resolveSettingsHtml();

@@ -39,7 +39,7 @@ function hasLanded(applied: ArtifactApplyResult): boolean {
  * @param scope - Scope to deploy to.
  * @param config - Selection to compose.
  * @param revision - Revision from the preview the user approved; null never matches.
- * @returns `applied` true only when the new copy landed and no copy remains at the other scope.
+ * @returns `landed` true when the new copy was written; `applied` true only when, in addition, no copy remains at the other scope.
  * @throws Error when the selection carries a warning (see `requireSelection`).
  */
 export function applyPolicy(
@@ -71,6 +71,7 @@ export function applyPolicy(
   if (revision !== current)
     return {
       ...base,
+      landed: false,
       applied: false,
       outcomes: plan.outcomes.map((outcome) => ({
         id: outcome.id,
@@ -85,6 +86,7 @@ export function applyPolicy(
   if (!hasLanded(applied))
     return {
       ...base,
+      landed: false,
       applied: false,
       outcomes: applied.outcomes,
       ...(applied.partialFailures === undefined
@@ -95,6 +97,7 @@ export function applyPolicy(
   const otherScope = retireOtherScope(projectRoot, scope);
   return {
     ...base,
+    landed: true,
     applied:
       otherScope === null ||
       (otherScope.removed && !otherScope.partialFailures?.length),

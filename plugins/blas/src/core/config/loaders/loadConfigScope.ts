@@ -38,6 +38,7 @@ export function loadConfigScope(
   const state = buildConfigScopeState(configLayers(projectRoot));
   const user = resolveSelection(manifest, state.layers.user ?? {});
   const project = resolveSelection(manifest, state.effective);
+  const projectOwn = resolveSelection(manifest, state.layers.project ?? {});
   return {
     paths: state.paths,
     exists: {
@@ -52,7 +53,11 @@ export function loadConfigScope(
       ...(state.layers.project === null
         ? []
         : project.warnings
-            .filter((warning) => !user.warnings.includes(warning))
+            .filter(
+              (warning) =>
+                !user.warnings.includes(warning) ||
+                projectOwn.warnings.includes(warning),
+            )
             .map((warning) => `project: ${warning}`)),
     ],
   };

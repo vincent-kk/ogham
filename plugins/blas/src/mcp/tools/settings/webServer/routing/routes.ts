@@ -26,10 +26,16 @@ export function createRouteHandler(
   return (req, res) => {
     ctx.resetTimer();
 
-    const url = new URL(
-      req.url ?? Route.ROOT,
-      `http://${req.headers.host ?? LOOPBACK_HOST}`,
-    );
+    let url: URL;
+    try {
+      url = new URL(
+        req.url ?? Route.ROOT,
+        `http://${req.headers.host ?? LOOPBACK_HOST}`,
+      );
+    } catch {
+      sendJson(res, 400, { success: false, message: 'Bad request' });
+      return;
+    }
     const path = url.pathname;
 
     // Shared guard, same order everywhere: loopback Host (rebinding) →

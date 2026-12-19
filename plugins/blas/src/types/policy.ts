@@ -30,7 +30,9 @@ export interface PolicyScopeReport {
 
 /** Outcome of planning or applying one policy deployment. */
 export interface PolicySyncResult {
-  /** True only when the chosen scope holds the composed text and no copy remains at the other scope. */
+  /** True when the chosen scope holds the composed text after the run; false for a plan, a stale revision and a failed write. */
+  landed: boolean;
+  /** True only when the run landed and no copy remains at the other scope. */
   applied: boolean;
   /** Per-artifact outcomes reported by the writer. */
   outcomes: readonly ArtifactOutcome[];

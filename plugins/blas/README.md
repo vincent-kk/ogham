@@ -54,7 +54,7 @@ When revising a document:
 - **Revision level** is one of proofread, copyedit, line edit and rewrite. The default is copyedit. The level decides how much a revision may change, including whether it may add facts or grow longer.
 - **Tastes** are six optional lines. The three that change wording need copyedit or higher, because a proofread changes typos and notation only.
 
-The file goes to your user rules by default, so it applies in every repository. You can deploy it to one repository instead. Choosing the other location moves the file; two copies never load together. Saving replaces the whole file, so edits made by hand to the deployed file are overwritten.
+The file goes to your user rules by default, so it applies in every repository. You can deploy it to one repository instead. Choosing the other location moves the file. A copy the plugin cannot remove is reported, and you must remove it by hand. Saving replaces the whole file, so edits made by hand to the deployed file are overwritten.
 
 On Claude Code the file is `~/.claude/rules/blas_writing-policy.md` or `<repository>/.claude/rules/blas_writing-policy.md`. On Codex it is a marked section of `AGENTS.md`.
 

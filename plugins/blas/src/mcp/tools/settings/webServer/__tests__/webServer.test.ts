@@ -1,10 +1,12 @@
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   realpathSync,
   rmSync,
 } from 'node:fs';
+import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -53,6 +55,8 @@ function body(overrides: Partial<SaveBody> = {}): SaveBody {
 }
 
 const userFile = (): string => join(stateDir, 'rules', POLICY_FILENAME);
+const projectFile = (): string =>
+  join(repo, '.claude', 'rules', POLICY_FILENAME);
 
 function userConfigFile(): string {
   const path = buildSettingsState(repo, source).layers.user.configPath;
@@ -76,6 +80,21 @@ function post(
       Origin: origin ?? `http://127.0.0.1:${server.port}`,
     },
     body: JSON.stringify(payload),
+  });
+}
+
+/** Sends raw bytes to the server and resolves with the response status line. */
+function rawRequest(request: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const socket = connect(server.port, '127.0.0.1', () =>
+      socket.write(request),
+    );
+    let received = '';
+    socket.on('data', (chunk) => {
+      received += chunk.toString();
+    });
+    socket.on('end', () => resolve(received.split('\r\n')[0] ?? ''));
+    socket.on('error', reject);
   });
 }
 
@@ -162,6 +181,41 @@ describe('settings web server', () => {
     expect(existsSync(userFile())).toBe(false);
     expect(existsSync(userConfigFile())).toBe(false);
     await expect(settled).resolves.toEqual({ kind: 'pending' });
+  });
+
+  it.skipIf(process.getuid?.() === 0 || process.platform === 'win32')(
+    'answers Other scope not retired when the other copy cannot be removed',
+    async () => {
+      const first = await planned(body());
+      await post('/save', body({ revision: first.revision }));
+      const rulesDir = join(stateDir, 'rules');
+      chmodSync(rulesDir, 0o555);
+      try {
+        const projectBody = body({ scope: 'project' });
+        const policy = await planned(projectBody);
+        const settled = server.awaitSettled(0.05);
+        const response = await post(
+          '/save',
+          body({ scope: 'project', revision: policy.revision }),
+        );
+        const reply = (await response.json()) as { message: string };
+        expect(reply.message).toBe('Other scope not retired');
+        expect(existsSync(projectFile())).toBe(true);
+        expect(existsSync(userFile())).toBe(true);
+        await expect(settled).resolves.toEqual({ kind: 'pending' });
+      } finally {
+        chmodSync(rulesDir, 0o755);
+      }
+    },
+  );
+
+  it('answers 400 to a malformed Host header and keeps serving', async () => {
+    const status = await rawRequest(
+      `GET /?token=${server.token} HTTP/1.1\r\nHost: [\r\nConnection: close\r\n\r\n`,
+    );
+    expect(status).toContain(' 400 ');
+    const response = await fetch(url('/'));
+    expect(response.status).toBe(200);
   });
 
   it('writes nothing when a save carries no revision', async () => {

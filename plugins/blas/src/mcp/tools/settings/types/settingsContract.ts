@@ -108,7 +108,7 @@ export interface StartSettingsServerOptions {
   loadState: () => SettingsPageState;
   /** Dry-runs a body; writes nothing. */
   planSave: (body: SaveBody) => PolicySyncResult;
-  /** Persists a body: policy first, configuration only when the policy applied. */
+  /** Persists a body: policy first, configuration only when the new copy landed. */
   persistSave: (body: SaveBody) => SaveSummary;
   /** Idle milliseconds before the server closes itself; the declared default when absent. */
   idleMs?: number;

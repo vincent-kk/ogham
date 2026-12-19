@@ -18,7 +18,7 @@ This skill governs the text of the document. The reply around it follows the ses
 - A document serves one purpose. Each section opens with what it specifies, then gives the conditions.
 - One requirement per item. One action per step.
 - Parallel content goes in a list or a table.
-- Write requirement levels as RFC 2119 and RFC 8174 define them. A requirement keyword keeps its word and its case.
+- Write requirement levels as RFC 2119 and RFC 8174 define them. A requirement keyword stays exactly as written.
 - A defined term is repeated in the same words every time. No synonym stands in for it.
 - A step is an imperative. Its condition comes before the action, and a warning comes before the step it guards.
 - Commands, code, identifiers, values and units stay exactly as written.
@@ -37,5 +37,5 @@ This skill governs the text of the document. The reply around it follows the ses
 
 1. Sort each block: requirement, reference entry, procedure or explanation. An explanatory passage is prose; it follows the writing policy alone.
 2. Write or revise block by block in the form above.
-3. Compare with the source: the same items in the same order, the same keywords, and the same number of requirements, steps and rows.
+3. Compare with the source: the requirements, steps and rows that remain keep their order and their keywords.
 4. Return the document alone, with no preface and no summary of edits. Write to a file only when asked to.

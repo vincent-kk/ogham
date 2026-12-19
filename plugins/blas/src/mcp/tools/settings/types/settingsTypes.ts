@@ -29,7 +29,7 @@ export interface SaveSummary {
   scope: ConfigScope;
   /** Choices that were composed. */
   config: BlasConfig;
-  /** True only when the policy was applied and the configuration file written. */
+  /** True only when the new policy copy landed and the configuration file was written. */
   configWritten: boolean;
   /** Result of the policy deployment. */
   policy: PolicySyncResult;

@@ -415,15 +415,32 @@
         elements.previewMove.textContent = '';
         elements.previewFile.textContent = '';
         elements.previewDiff.textContent = '';
+        elements.save.textContent = SAVE_LABEL;
         elements.previewDiff.appendChild(
           element('p', 'empty', 'Preview unavailable: ' + err.message),
         );
       });
   }
 
+  /**
+   * Lock or unlock every control. The choices are locked with the buttons so
+   * a save never reports "Saved" next to choices it did not carry; a taste
+   * the chosen level rules out stays disabled when the lock lifts.
+   *
+   * @param {boolean} busy True while a request is in flight.
+   */
   function setBusy(busy) {
     [elements.save, elements.saveClose, elements.close].forEach(function (btn) {
       btn.disabled = busy;
+    });
+    [elements.levels, elements.scopeCrumb].forEach(function (group) {
+      group.querySelectorAll('input').forEach(function (input) {
+        input.disabled = busy;
+      });
+    });
+    options.tastes.forEach(function (taste) {
+      var checkbox = document.getElementById('taste-' + taste.key);
+      if (checkbox) checkbox.disabled = busy || isDisabled(taste);
     });
   }
 
@@ -462,6 +479,21 @@
           setBusy(false);
           return undefined;
         }
+        if (policy.landed && !policy.applied) {
+          previewRevision = null;
+          state.layers[scope].config = { level: level, tastes: tastes.slice() };
+          setStatus(
+            'error',
+            'Saved to ' +
+              policy.target +
+              ', but the copy at ' +
+              policy.otherScope.target +
+              ' could not be removed. Remove it, then save again.',
+          );
+          return refreshPreview().then(function () {
+            setBusy(false);
+          });
+        }
         if (policy.applied === false) {
           previewRevision = null;
           setStatus('error', 'The preview changed. Review it and save again.');
@@ -469,6 +501,7 @@
             setBusy(false);
           });
         }
+        state.layers[scope].config = { level: level, tastes: tastes.slice() };
         setStatus('ok', 'Saved. You can return to the session.');
         if (thenClose) return post(ROUTE.CLOSE, {}).then(closeWindow);
         return refreshPreview().then(function () {

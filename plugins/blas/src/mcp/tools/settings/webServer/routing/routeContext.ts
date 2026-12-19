@@ -12,7 +12,7 @@ export interface RouteContext {
   loadState: () => SettingsPageState;
   /** Dry-runs the body. Nothing is written. */
   planSave: (body: SaveBody) => PolicySyncResult;
-  /** Persists one save: policy first, configuration only when applied. */
+  /** Persists one save: policy first, configuration only when the new copy landed. */
   persistSave: (body: SaveBody) => SaveSummary;
   /** Resolves pending waiters with a saved event. */
   settleSaved: (summary: SaveSummary) => void;

@@ -18,8 +18,7 @@ This skill governs the text of the document. The reply around it follows the ses
 - Keep anecdotes and odd, specific details. They are what a generic text lacks.
 - Keep deliberate rhythm: a fragment, a repetition, a long sentence that earns its length.
 - In a letter, name what the other person did or went through. Use "I" and "you" where the relationship calls for it.
-- Informal writing stays informal: lowercase, slang, emphatic stops.
-- When the author supplies a sample of their writing, take its rhythm, vocabulary and punctuation, and nothing that happened in it.
+- Informal writing stays informal: slang, fragments, emphatic stops.
 
 ## Leave out
 

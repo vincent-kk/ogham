@@ -4,11 +4,13 @@ import type { SaveBody, SaveSummary } from '../types/settingsTypes.js';
 
 /**
  * Persist one save: deploy the policy against the preview revision, then
- * write the configuration only when the policy was applied.
+ * write the configuration only when the new copy landed.
  *
  * This is the one place the browser save and the headless `sync` both reach;
  * both start from an explicit user action. A stale preview leaves the
  * configuration untouched so the page and the deployed file cannot disagree.
+ * A copy that could not be removed from the other scope still leaves the
+ * chosen scope's file and configuration matching, and two copies on disk.
  *
  * @param projectRoot - Anchor for the project layer and channel.
  * @param source - Manifest and rule-line texts.
@@ -28,11 +30,11 @@ export function persistSave(
     body.config,
     body.revision ?? null,
   );
-  if (policy.applied) writeConfig(projectRoot, body.scope, body.config);
+  if (policy.landed) writeConfig(projectRoot, body.scope, body.config);
   return {
     scope: body.scope,
     config: body.config,
-    configWritten: policy.applied,
+    configWritten: policy.landed,
     policy,
   };
 }

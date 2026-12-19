@@ -114,6 +114,17 @@ describe('config layers', () => {
     expect(warnings.filter((w) => w.startsWith('project:'))).toHaveLength(0);
   });
 
+  it('reports a project warning too when the project layer holds the same bad value', () => {
+    writeLayer(configLayers(repo).user, '{"tastes":["no-such-taste"]}');
+    writeLayer(
+      configLayers(repo).project ?? '',
+      '{"tastes":["no-such-taste"]}',
+    );
+    const { warnings } = loadConfigScope(repo, manifest);
+    expect(warnings.filter((w) => w.startsWith('user:'))).toHaveLength(1);
+    expect(warnings.filter((w) => w.startsWith('project:'))).toHaveLength(1);
+  });
+
   it('writes the project layer without a gitignore', () => {
     const written = writeConfig(repo, 'project', {
       level: 'rewrite',

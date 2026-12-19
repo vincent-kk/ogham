@@ -39,6 +39,7 @@ export function planPolicy(
   const manager = createRuleManager(projectRoot, scope);
   if (manager === null)
     return {
+      landed: false,
       applied: false,
       outcomes: [
         {
@@ -57,6 +58,7 @@ export function planPolicy(
   const status = getPolicyStatus(projectRoot, scope, composed);
   const otherScope = inspectOtherScope(projectRoot, scope);
   return {
+    landed: false,
     applied: false,
     outcomes: plan.outcomes,
     composed,
