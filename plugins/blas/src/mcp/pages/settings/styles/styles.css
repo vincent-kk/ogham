@@ -1,0 +1,560 @@
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0b;
+  --panel: #131316;
+  --muted: #1c1c20;
+  --muted-hi: #24242a;
+  --border: #26262c;
+  --border-hi: #3a3a42;
+  --fg: #f5f5f7;
+  --fg-muted: #9a9aa3;
+  --fg-faint: #5a5a63;
+  --accent: #f5f5f7;
+  --accent-soft: rgba(245, 245, 247, 0.08);
+  --accent-ring: rgba(245, 245, 247, 0.24);
+  --danger: #d97070;
+  --mono:
+    'JetBrains Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --transition: 160ms ease;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: var(--accent-ring);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  font: 14px/1.55 var(--mono);
+  min-height: 100dvh;
+  padding: 48px 24px 80px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: inherit;
+  background: var(--muted);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--fg);
+}
+
+.shell {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* masthead */
+
+.masthead {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.brand-name {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.brand-tag {
+  color: var(--fg-muted);
+  font-size: 14px;
+}
+
+.lede {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.lede code {
+  overflow-wrap: anywhere;
+}
+
+.root {
+  color: var(--fg-faint);
+  font-size: 12px;
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* sections */
+
+.section {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.section:last-of-type {
+  border-bottom: none;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+
+.section-help {
+  margin: 0 0 16px;
+  color: var(--fg-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* tastes */
+
+.tastes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.taste {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  transition: border-color var(--transition);
+}
+
+.taste:focus-within {
+  border-color: var(--border-hi);
+}
+
+.taste-main {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.taste input[type='checkbox'] {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  border: 1px solid var(--border-hi);
+  border-radius: 4px;
+  background: var(--muted);
+  cursor: pointer;
+  transition:
+    background var(--transition),
+    border-color var(--transition);
+}
+
+.taste input[type='checkbox']:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.taste input[type='checkbox']:checked::after {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 8px;
+  margin: 1px 0 0 5px;
+  border: solid var(--bg);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.taste input[type='checkbox']:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 2px;
+}
+
+.taste-text {
+  min-width: 0;
+}
+
+.taste-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.taste-desc {
+  color: var(--fg-muted);
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+
+/* level */
+
+.level {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.level-option {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  cursor: pointer;
+  transition:
+    border-color var(--transition),
+    background var(--transition);
+}
+
+.level-option:hover {
+  border-color: var(--border-hi);
+}
+
+.level-option.is-selected {
+  border-color: var(--accent-ring);
+  background: var(--accent-soft);
+}
+
+.level-option input[type='radio'] {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  border: 1px solid var(--border-hi);
+  border-radius: 50%;
+  background: var(--muted);
+  cursor: pointer;
+}
+
+.level-option input[type='radio']:checked {
+  border-color: var(--accent);
+  background: radial-gradient(
+    circle at center,
+    var(--accent) 0 4px,
+    transparent 5px
+  );
+}
+
+.level-option input[type='radio']:focus-visible {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 2px;
+}
+
+.level-name {
+  font-weight: 500;
+}
+
+.level-desc {
+  color: var(--fg-muted);
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+
+/* preview */
+
+.preview-body {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.diff {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.diff-row {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.diff-mark {
+  flex: 0 0 auto;
+  width: 1ch;
+  text-align: center;
+  color: var(--fg-faint);
+}
+
+.diff-row[data-action='add'] .diff-mark {
+  color: var(--fg);
+}
+
+.diff-row[data-action='remove'] .diff-mark {
+  color: var(--danger);
+}
+
+.diff-file {
+  color: var(--fg);
+}
+
+.diff-note {
+  color: var(--fg-faint);
+}
+
+.empty {
+  color: var(--fg-faint);
+}
+
+/* Withdrawal from the layer that was not chosen. It sits above the diff
+   because it is the consequence a reader is least expecting: a save here
+   empties another channel, and the user layer it may empty is shared by
+   every project. Marked by a rule and weight rather than a colour — the
+   page distinguishes by treatment, not by hue. */
+
+.scope-move {
+  border-left: 2px solid var(--border-hi);
+  padding-left: 12px;
+  margin-bottom: 14px;
+}
+
+.scope-move-head {
+  margin: 0 0 4px;
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.scope-move-path {
+  margin: 0 0 10px;
+  color: var(--fg-faint);
+  word-break: break-all;
+}
+
+/* actions & status */
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 32px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  font: inherit;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--muted);
+  color: var(--fg);
+  cursor: pointer;
+  transition:
+    background var(--transition),
+    border-color var(--transition),
+    opacity var(--transition);
+  min-height: 44px;
+}
+
+.btn:hover {
+  border-color: var(--border-hi);
+  background: var(--muted-hi);
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+  font-weight: 500;
+}
+
+.btn-primary:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--fg-muted);
+}
+
+.btn-ghost:hover {
+  background: var(--muted);
+  border-color: var(--border);
+  color: var(--fg);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.status {
+  margin-top: 24px;
+  min-height: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  white-space: pre-line;
+  line-height: 1.7;
+}
+
+.status[data-kind='ok'] {
+  color: var(--fg);
+}
+
+.status[data-kind='error'] {
+  color: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 560px) {
+  body {
+    padding: 24px 16px 64px;
+  }
+}
+
+/* Scope crumb — the masthead's third breadcrumb names the layer being edited.
+   Contract: cross-platform DETAIL.md "설정 페이지 계약". The layer decides two
+   things here: which file holds the choices, and which channel the rule file
+   is deployed to — so it belongs to the page rather than to one section.
+   The radio inputs stay in the DOM and are only clipped from view: arrow-key
+   navigation and the radiogroup semantics come from them. */
+
+.scope-crumb {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.scope-option {
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--fg-muted);
+  /* Vertical padding lifts the pointer target to 44px; the negative margin
+     cancels it so the crumb still sits on the brand baseline. */
+  padding: 11px 4px;
+  margin: -11px 0;
+  transition: color var(--transition);
+}
+
+.scope-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.scope-option > span {
+  border-bottom: 1px solid transparent;
+  padding-bottom: 2px;
+  transition: border-color var(--transition);
+}
+
+.scope-option:hover {
+  color: var(--fg);
+}
+
+.scope-option input:checked + span {
+  color: var(--fg);
+  border-bottom-color: var(--fg);
+}
+
+.scope-option input:focus-visible + span {
+  outline: 2px solid var(--accent-ring);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* Two lines rather than a row: an absolute path is long enough that setting it
+   beside the sentence wraps it anyway, and a wrapped right-aligned path reads
+   worse than a plain second line. */
+.scope-hint {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 10px 0 0;
+  font-size: 0.78rem;
+  opacity: 0.72;
+}
+
+.scope-hint__path {
+  word-break: break-all;
+}
+.taste.is-disabled {
+  opacity: 0.6;
+}
+
+.taste.is-disabled .taste-title,
+.taste.is-disabled input[type='checkbox'] {
+  cursor: not-allowed;
+}
+
+.taste-reason {
+  color: var(--fg-faint);
+  font-size: 11px;
+  margin: 6px 0 0;
+}
+
+.preview-file {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  background: var(--muted);
+  border-radius: var(--radius);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.diff-text {
+  color: var(--fg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
