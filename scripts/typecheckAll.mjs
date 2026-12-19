@@ -58,6 +58,7 @@ const CONSUMERS = [
   "@ogham/filid",
   "@ogham/imbas",
   "@ogham/atlassian",
+  "@ogham/blas",
   "@ogham/seiri",
   "@ogham/plugin-compiler",
 ];

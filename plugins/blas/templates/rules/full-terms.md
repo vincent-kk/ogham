@@ -1,0 +1,1 @@
+Write terms in full.

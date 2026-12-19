@@ -1,0 +1,20 @@
+{
+  "name": "blas",
+  "version": "0.0.1",
+  "description": "Revise documents for their purpose: deployed writing basics and tastes, plus purpose skills",
+  "author": {
+    "name": "Vincent K. Kelvin"
+  },
+  "repository": "https://github.com/vincent-kk/ogham",
+  "homepage": "https://github.com/vincent-kk/ogham/tree/main/plugins/blas",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "plugin",
+    "writing",
+    "revision",
+    "rules"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

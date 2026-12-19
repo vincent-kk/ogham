@@ -16,7 +16,8 @@
         "**/plugins/filid/hooks",
         "**/plugins/filid/templates",
         "**/plugins/cennad/hooks",
-        "**/plugins/seiri/templates"
+        "**/plugins/seiri/templates",
+        "**/plugins/blas/templates"
       ]
     }
   },

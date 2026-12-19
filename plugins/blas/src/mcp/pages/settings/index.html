@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>blas — settings</title>
+    <link rel="stylesheet" href="./styles/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <div class="brand">
+          <span class="brand-name">blas</span>
+          <span class="brand-tag">/ settings /</span>
+          <div
+            id="config_scope"
+            class="scope-crumb"
+            role="radiogroup"
+            aria-label="Which layer holds the choices and the rule file"
+          ></div>
+        </div>
+        <p class="lede">
+          Your choices are written to the active host rule channel, which the
+          host loads at the start of every session. The layer above decides
+          which channel that is, and nothing is written until you save.
+        </p>
+        <p id="scope_hint" class="scope-hint"></p>
+        <p class="root" id="project-root"></p>
+      </header>
+
+      <div id="warnings" class="warnings" role="alert" hidden></div>
+
+      <section class="section" aria-labelledby="levels-heading">
+        <h2 class="section-title" id="levels-heading">Revision level</h2>
+        <p class="section-help">
+          How much a revision may change. The level applies when a document is
+          revised, not when one is written.
+        </p>
+        <div
+          id="levels"
+          class="level"
+          role="radiogroup"
+          aria-labelledby="levels-heading"
+        ></div>
+      </section>
+
+      <section class="section" aria-labelledby="tastes-heading">
+        <h2 class="section-title" id="tastes-heading">Tastes</h2>
+        <p class="section-help">
+          Every taste is opt-in. A taste that needs a higher level is disabled
+          until you choose that level.
+        </p>
+        <div id="tastes" class="tastes"></div>
+      </section>
+
+      <section class="section" aria-labelledby="preview-heading">
+        <h2 class="section-title" id="preview-heading">Pending changes</h2>
+        <p class="section-help">
+          The file saving would deploy, and how it differs from the file there
+          now.
+        </p>
+        <div class="preview-body">
+          <div id="preview-move"></div>
+          <pre id="preview-file" class="preview-file"></pre>
+          <div id="preview-diff"></div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" id="close" class="btn btn-ghost">Close</button>
+        <button type="button" id="save" class="btn btn-primary">Save</button>
+        <button type="button" id="save-close" class="btn">
+          Save &amp; close
+        </button>
+      </div>
+      <div
+        id="status"
+        class="status"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></div>
+    </main>
+
+    <script>
+      window.__BLAS_STATE__ = '__BLAS_STATE__';
+    </script>
+    <script src="./scripts/app.js"></script>
+  </body>
+</html>

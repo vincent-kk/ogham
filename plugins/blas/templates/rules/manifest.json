@@ -1,0 +1,120 @@
+{
+  "version": "1.0",
+  "lines": [
+    {
+      "key": "maxims",
+      "kind": "basic",
+      "scope": "both",
+      "title": "Grice's maxims",
+      "description": "Say what you have grounds for, as much as needed, only what is relevant, in a clear order.",
+      "grounding": "Grice, \"Logic and Conversation\" (1975): the cooperative principle and its maxims of quantity, quality, relation and manner."
+    },
+    {
+      "key": "concision",
+      "kind": "basic",
+      "scope": "both",
+      "title": "Concision",
+      "description": "Remove words that carry no meaning.",
+      "grounding": "Strunk, The Elements of Style: \"Omit needless words.\""
+    },
+    {
+      "key": "full-terms",
+      "kind": "taste",
+      "scope": "both",
+      "title": "Full terms",
+      "description": "Write terms out instead of abbreviating them.",
+      "grounding": "Plain-language practice: an abbreviation costs the reader a lookup that the full term does not.",
+      "minLevel": "copyedit"
+    },
+    {
+      "key": "positive-form",
+      "kind": "taste",
+      "scope": "both",
+      "title": "Positive form",
+      "description": "State what is, instead of what is not.",
+      "grounding": "Strunk, The Elements of Style: \"Put statements in positive form.\"",
+      "minLevel": "copyedit"
+    },
+    {
+      "key": "concrete-language",
+      "kind": "taste",
+      "scope": "both",
+      "title": "Concrete language",
+      "description": "Prefer specific words and figures to intensifiers.",
+      "grounding": "Strunk, The Elements of Style: \"Use definite, specific, concrete language.\"",
+      "minLevel": "copyedit"
+    },
+    {
+      "key": "operation-contract",
+      "kind": "taste",
+      "scope": "write",
+      "title": "Operation contract",
+      "description": "Explain an operation by its precondition, action and result.",
+      "grounding": "Hoare logic and design by contract: an operation is specified by its precondition, its action and its postcondition."
+    },
+    {
+      "key": "stated-premises",
+      "kind": "taste",
+      "scope": "write",
+      "title": "Stated premises",
+      "description": "Begin an argument from stated definitions and premises.",
+      "grounding": "Deductive argument: a conclusion follows only from definitions and premises the reader can see."
+    },
+    {
+      "key": "outside-reader",
+      "kind": "taste",
+      "scope": "write",
+      "title": "Outside reader",
+      "description": "Write for a reader who does not share your context.",
+      "grounding": "The curse of knowledge: a writer assumes context that the reader does not have."
+    },
+    {
+      "key": "level-proofread",
+      "kind": "level",
+      "scope": "revise",
+      "title": "Proofread",
+      "description": "Change only typos and notation.",
+      "grounding": "Editorial practice separates proofreading, copyediting, line editing and rewriting by how much each may change."
+    },
+    {
+      "key": "level-copyedit",
+      "kind": "level",
+      "scope": "revise",
+      "title": "Copyedit",
+      "description": "Refine words and sentences; keep meaning, facts, structure and length.",
+      "grounding": "Editorial practice separates proofreading, copyediting, line editing and rewriting by how much each may change."
+    },
+    {
+      "key": "level-line-edit",
+      "kind": "level",
+      "scope": "revise",
+      "title": "Line edit",
+      "description": "Merge, split and reorder sentences; keep meaning and facts.",
+      "grounding": "Editorial practice separates proofreading, copyediting, line editing and rewriting by how much each may change."
+    },
+    {
+      "key": "level-rewrite",
+      "kind": "level",
+      "scope": "revise",
+      "title": "Rewrite",
+      "description": "May change structure and add facts.",
+      "grounding": "Editorial practice separates proofreading, copyediting, line editing and rewriting by how much each may change."
+    },
+    {
+      "key": "keep-claims",
+      "kind": "basic",
+      "scope": "revise",
+      "title": "Keep claims",
+      "description": "Leave each claim as strong as the source states it.",
+      "grounding": "Studies of model rewriting report that certainty drifts in 30 to 49 percent of rewrites, and that an explicit instruction to preserve certainty balances it (arXiv 2606.07951)."
+    },
+    {
+      "key": "keep-facts",
+      "kind": "basic",
+      "scope": "revise",
+      "title": "Keep facts",
+      "description": "Leave numbers, names, dates, quotations, code and identifiers as written.",
+      "grounding": "An audit of rewriting tools found a number, name or quotation altered in 35 to 65 percent of documents (arXiv 2611.00359)."
+    }
+  ]
+}

@@ -5,6 +5,7 @@ export default defineConfig({
     projects: [
       "./mcp-servers/yt-dlp-mcp",
       "./plugins/atlassian",
+      "./plugins/blas",
       "./plugins/cennad",
       "./plugins/deilen",
       "./plugins/entrez",

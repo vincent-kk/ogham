@@ -1,0 +1,81 @@
+{
+  "name": "@ogham/blas",
+  "version": "0.0.1",
+  "description": "Revise documents for their purpose: deployed writing basics and tastes, plus purpose skills",
+  "keywords": [
+    "claude-code",
+    "plugin",
+    "writing",
+    "revision",
+    "rules"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vincent-kk/ogham.git",
+    "directory": "plugins/blas"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Vincent K. Kelvin",
+    "email": "lunox273@gmail.com"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "bridge",
+    "skills",
+    "templates",
+    "public",
+    ".claude-plugin",
+    ".mcp.json",
+    "plugin.json",
+    ".codex-plugin/",
+    "mcp_config.json",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "yarn clean && yarn version:sync && yarn build:pages && yarn build:compile && yarn build:mcp && yarn build:compile-plugin",
+    "build:compile": "tsc -p tsconfig.build.json",
+    "build:compile-plugin": "node --import tsx ../../tools/plugin-compiler/src/main.ts sync .",
+    "build:mcp": "node scripts/build-mcp-server.mjs",
+    "build:pages": "node scripts/build-settings-html.mjs",
+    "build:plugin": "yarn build:pages && yarn build:mcp",
+    "clean": "rm -rf bridge",
+    "dev": "tsc --watch",
+    "format": "prettier --write \"src/**/*.ts\" \"*.{json,mjs,md}\"",
+    "test": "vitest",
+    "test:e2e": "node scripts/build-settings-html.mjs && playwright test",
+    "test:run": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "version:major": "yarn version major",
+    "version:minor": "yarn version minor",
+    "version:patch": "yarn version patch",
+    "version:sync": "node ../../scripts/injectVersion.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "~1.22.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@ogham/agent-artifacts": "workspace:^",
+    "@ogham/cross-platform": "workspace:^",
+    "@ogham/http-kit": "workspace:^",
+    "@playwright/test": "^1.61.0",
+    "@types/node": "^20.11.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.2",
+    "vitest": "^4.1.10"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

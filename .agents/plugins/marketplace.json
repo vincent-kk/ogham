@@ -17,6 +17,18 @@
       "category": "Productivity"
     },
     {
+      "name": "blas",
+      "source": {
+        "source": "local",
+        "path": "./plugins/blas"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
       "name": "cennad",
       "source": {
         "source": "local",

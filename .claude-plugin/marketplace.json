@@ -16,6 +16,12 @@
       "tags": ["jira", "confluence", "integration"]
     },
     {
+      "name": "blas",
+      "source": "./plugins/blas",
+      "category": "productivity",
+      "tags": ["writing", "revision", "rules"]
+    },
+    {
       "name": "cennad",
       "source": "./plugins/cennad",
       "category": "productivity",

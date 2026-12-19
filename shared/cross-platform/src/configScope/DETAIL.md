@@ -16,7 +16,7 @@
 
 ## API Contracts
 
-- 초기 설정 범위는 `resolveInitialConfigScope`가 project 존재 → user 존재 → 최초 project 순으로 결정한다. 서버는 결과를 `initialScope`로 주입하며, 페이지별 판단 분기는 두지 않는다.
+- 초기 설정 범위는 `resolveInitialConfigScope`가 project 존재 → user 존재 → 호출부가 넘긴 최초 범위(기본값 project) 순으로 결정한다. 서버는 결과를 `initialScope`로 주입하며, 페이지별 판단 분기는 두지 않는다.
 
 외부 소비자는 `@ogham/cross-platform` 패키지 루트 하나에서 이 fractal의 공개
 심볼을 가져온다. 중간 배럴은 패키지 내부 조직과 루트 재노출을 위한 것이며 별도 공개 주소가 아니다.
@@ -25,7 +25,7 @@
 병합과 저장이 이미 적용하는 단계를 외부 소비자가 따로 조립하게 하면 정화
 경계가 분산되므로 루트 공개 계약에 포함하지 않는다.
 
-`ConfigScopeState` 는 설정 페이지 7곳의 wire 계약이다. 필드를 바꾸면 그 7곳을
+`ConfigScopeState` 는 설정 페이지 8곳의 wire 계약이다. 필드를 바꾸면 그 8곳을
 함께 본다. 형태별 허용 범위는 `shared/cross-platform/DETAIL.md` 의 "설정 페이지
 계약" 절이 정본이다.
 
