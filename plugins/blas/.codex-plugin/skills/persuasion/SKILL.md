@@ -26,6 +26,7 @@ This skill governs the text of the document. The reply around it follows the ses
 
 ## Leave out
 
+- A fact the material does not state, even one that a given figure seems to imply: how time was spent, what people do or feel, what something costs. Where the argument needs it, leave a marked blank that names what is missing, such as `[number of attendees]`. Leave no blank for a detail the text stands without, such as a start date, a reply deadline or a signature.
 - An objection nobody holds, raised to be knocked down.
 - An appeal to unnamed authority, to a trend or to importance, standing in for a ground.
 - The author's praise of their own proposal, and enthusiasm beyond what the grounds carry.
@@ -34,7 +35,7 @@ This skill governs the text of the document. The reply around it follows the ses
 
 ## Steps
 
-1. Find the claim, the grounds, the warrant, the qualifiers and the rebuttal in the material. When writing and a part is missing, ask for it or mark the gap. Do not invent evidence.
+1. Find the claim, the grounds, the warrant, the qualifiers and the rebuttal in the material. When writing and a part is missing, ask for it or leave a marked blank. Do not invent evidence.
 2. Order the text: claim, grounds with their warrants, objection and answer, what follows.
-3. Check that every ground still sits with its claim and every qualifier with its statement.
+3. Check that every ground still sits with its claim and every qualifier with its statement. Check each statement of fact against the material: one that is not there is removed, replaced by a marked blank, or worded as the author's judgement or proposal.
 4. Return the document alone, with no preface and no summary of edits. Write to a file only when asked to.
