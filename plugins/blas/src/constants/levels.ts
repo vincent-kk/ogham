@@ -1,5 +1,10 @@
 /** Revision levels in ascending rank; the index is the rank. */
-export const LEVELS = ['proofread', 'copyedit', 'line-edit', 'rewrite'] as const;
+export const LEVELS = [
+  'proofread',
+  'copyedit',
+  'line-edit',
+  'rewrite',
+] as const;
 
 /** Level a fresh configuration starts on. */
 export const DEFAULT_LEVEL = 'copyedit';
