@@ -80,4 +80,4 @@ Call a skill by the kind of document. The agent can also pick one from its descr
 
 ## License
 
-MIT. The pattern list in `skills/essay/patterns.md` is adapted from [blader/humanizer](https://github.com/blader/humanizer); its license is reproduced in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+MIT. The pattern list in `skills/essay/patterns.md` is adapted from [blader/humanizer](https://github.com/blader/humanizer); its license is reproduced in [skills/essay/NOTICE.md](./skills/essay/NOTICE.md).

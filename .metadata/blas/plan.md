@@ -913,7 +913,7 @@ Deploys one rule file, `blas_writing-policy.md`, to the user or the project rule
 
 **Purpose:** a user can find and understand the plugin.
 
-**Create:** `plugins/blas/README.md` in English with seiri's headings (What it does, Install, Design, Skills, License), `README-ko_kr.md` in Korean, and `plugins/blas/THIRD_PARTY_NOTICES.md` holding the MIT licence text of blader/humanizer, because `skills/essay/patterns.md` is adapted from it. Add `THIRD_PARTY_NOTICES.md` to `files` in `package.json`.
+**Create:** `plugins/blas/README.md` in English with seiri's headings (What it does, Install, Design, Skills, License), `README-ko_kr.md` in Korean, and `plugins/blas/skills/essay/NOTICE.md` holding the MIT licence text of blader/humanizer, because `patterns.md` beside it is adapted from it. The notice sits with the file it covers; a plugin root holds only its documents and entry points.
 
 **Edit:** `.claude-plugin/marketplace.json` (2.2).
 

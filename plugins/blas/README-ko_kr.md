@@ -80,4 +80,4 @@ Claude Code에서는 `~/.claude/rules/blas_writing-policy.md`나 `<저장소>/.c
 
 ## 라이선스
 
-MIT. `skills/essay/patterns.md`의 패턴 목록은 [blader/humanizer](https://github.com/blader/humanizer)를 바탕으로 고쳐 썼으며, 그 라이선스는 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)에 실었다.
+MIT. `skills/essay/patterns.md`의 패턴 목록은 [blader/humanizer](https://github.com/blader/humanizer)를 바탕으로 고쳐 썼으며, 그 라이선스는 [skills/essay/NOTICE.md](./skills/essay/NOTICE.md)에 실었다.

@@ -2,7 +2,7 @@
 
 ## blader/humanizer
 
-`skills/essay/patterns.md` is adapted from the pattern list of [blader/humanizer](https://github.com/blader/humanizer), version 5.0.0.
+`patterns.md` in this folder is adapted from the pattern list of [blader/humanizer](https://github.com/blader/humanizer), version 5.0.0.
 
 ```text
 MIT License
