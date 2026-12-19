@@ -103,7 +103,8 @@ describe('config layers', () => {
     writeLayer(configLayers(repo).user, '{not json');
     const snapshot = loadConfigScope(repo, manifest);
     expect(snapshot.configByScope.user).toEqual(DEFAULTS);
-    expect(snapshot.warnings.length).toBeGreaterThan(0);
+    expect(snapshot.warnings).toHaveLength(1);
+    expect(snapshot.warnings[0]).toContain(configLayers(repo).user);
   });
 
   it('reports a user-layer warning once, not again under the project layer', () => {
@@ -123,6 +124,32 @@ describe('config layers', () => {
     const { warnings } = loadConfigScope(repo, manifest);
     expect(warnings.filter((w) => w.startsWith('user:'))).toHaveLength(1);
     expect(warnings.filter((w) => w.startsWith('project:'))).toHaveLength(1);
+  });
+
+  it('reports the project layer too when the inherited level rules out its own taste', () => {
+    writeLayer(
+      configLayers(repo).user,
+      '{"level":"proofread","tastes":["full-terms"]}',
+    );
+    writeLayer(configLayers(repo).project ?? '', '{"tastes":["full-terms"]}');
+    const { warnings } = loadConfigScope(repo, manifest);
+    expect(warnings.filter((w) => w.startsWith('user:'))).toHaveLength(1);
+    expect(warnings.filter((w) => w.startsWith('project:'))).toHaveLength(1);
+  });
+
+  it('reads and writes the root project file from a nested directory', () => {
+    const nested = join(repo, 'packages', 'app');
+    mkdirSync(nested, { recursive: true });
+    writeLayer(join(repo, '.blas', 'config.json'), '{"level":"proofread"}');
+    expect(loadConfigScope(nested, manifest).configByScope.project.level).toBe(
+      'proofread',
+    );
+    const written = writeConfig(nested, 'project', {
+      level: 'rewrite',
+      tastes: [],
+    });
+    expect(written).toBe(join(repo, '.blas', 'config.json'));
+    expect(existsSync(join(nested, '.blas'))).toBe(false);
   });
 
   it('writes the project layer without a gitignore', () => {

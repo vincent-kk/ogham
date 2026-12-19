@@ -13,8 +13,10 @@ import { fileURLToPath } from 'node:url';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { RULE_FILE_MAX_CHARS } from '../../../constants/budgets.js';
 import { LEVELS } from '../../../constants/levels.js';
 import type { BlasConfig } from '../../../types/config.js';
+import type { RuleLine } from '../../../types/manifest.js';
 import { composePolicy } from '../compose/composePolicy.js';
 import { requireSelection } from '../compose/requireSelection.js';
 import { resolveSelection } from '../compose/resolveSelection.js';
@@ -66,6 +68,14 @@ const NONE = [
 ].join('\n');
 
 const fixtures: string[] = [];
+
+/** The shipped manifest as JSON text, with its lines changed. */
+function manifestWith(change: (lines: RuleLine[]) => RuleLine[]): string {
+  return JSON.stringify({
+    ...source.manifest,
+    lines: change([...source.manifest.lines]),
+  });
+}
 
 function makeFixtureRules(files: Record<string, string>): string {
   const root = mkdtempSync(join(tmpdir(), 'blas-fixture-'));
@@ -156,6 +166,15 @@ describe('selection', () => {
     });
   });
 
+  it('selects no taste and warns once when tastes is not an array', () => {
+    expect(resolveSelection(source.manifest, { tastes: 'full-terms' })).toEqual(
+      {
+        config: { level: 'copyedit', tastes: [] },
+        warnings: ['tastes must be an array; none selected'],
+      },
+    );
+  });
+
   it('returns manifest order for shuffled and duplicated input', () => {
     const { config } = resolveSelection(source.manifest, {
       level: 'rewrite',
@@ -194,6 +213,31 @@ describe('template loading', () => {
     expect(() => loadManifest(root)).toThrow('level-rewrite');
   });
 
+  it('loadManifest throws on a level line for an undeclared level', () => {
+    const root = makeFixtureRules({
+      'manifest.json': manifestWith((lines) => [
+        ...lines,
+        { ...lines[lines.length - 1], key: 'level-shout', kind: 'level' },
+      ]),
+    });
+    expect(() => loadManifest(root)).toThrow(
+      '"level-shout" outside the declared revise levels',
+    );
+  });
+
+  it('loadManifest throws on a level line outside the revise scope', () => {
+    const root = makeFixtureRules({
+      'manifest.json': manifestWith((lines) =>
+        lines.map((line) =>
+          line.key === 'level-rewrite' ? { ...line, scope: 'both' } : line,
+        ),
+      ),
+    });
+    expect(() => loadManifest(root)).toThrow(
+      '"level-rewrite" outside the declared revise levels',
+    );
+  });
+
   it('loadRuleTexts throws on a two-line template', () => {
     const [first] = source.manifest.lines;
     const root = makeFixtureRules({ [`${first.key}.md`]: 'One.\nTwo.\n' });
@@ -209,6 +253,6 @@ describe('template loading', () => {
       .sort();
     expect(files).toEqual(source.manifest.lines.map((line) => line.key).sort());
     for (const text of source.texts.values())
-      expect(text.length).toBeLessThan(1000);
+      expect(text.length).toBeLessThan(RULE_FILE_MAX_CHARS);
   });
 });

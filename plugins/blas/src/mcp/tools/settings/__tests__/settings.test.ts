@@ -1,12 +1,15 @@
+// filid:contract AC-headless
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   realpathSync,
   rmSync,
+  writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -183,6 +186,25 @@ describe('settings tool', () => {
     expect(output.layers.user.deployed).toBe(true);
     expect(output.layers.project.deployed).toBe(false);
     expect(output.layers.project.configExists).toBe(true);
+  });
+
+  it('opens on the project scope when both scopes hold a copy', async () => {
+    await deploy('user');
+    const projectFile = join(repo, '.claude', 'rules', POLICY_FILENAME);
+    mkdirSync(dirname(projectFile), { recursive: true });
+    copyFileSync(userFile(), projectFile);
+    const output = await status();
+    expect(output.layers.user.deployed).toBe(true);
+    expect(output.layers.project.deployed).toBe(true);
+    expect(output.scope).toBe('project');
+  });
+
+  it('passes the messages of an unreadable layer through unchanged', async () => {
+    mkdirSync(dirname(projectConfig()), { recursive: true });
+    writeFileSync(projectConfig(), '{not json');
+    const { warnings } = await status();
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain(projectConfig());
   });
 
   it('lists four levels and six tastes with a minimum level on three', () => {

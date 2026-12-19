@@ -38,7 +38,16 @@ export function loadConfigScope(
   const state = buildConfigScopeState(configLayers(projectRoot));
   const user = resolveSelection(manifest, state.layers.user ?? {});
   const project = resolveSelection(manifest, state.effective);
-  const projectOwn = resolveSelection(manifest, state.layers.project ?? {});
+  const projectLayer = state.layers.project ?? {};
+  // The project's own tastes are judged at the level in effect, which it may
+  // inherit; its own level is judged by the value it states.
+  const projectOwn = [
+    ...resolveSelection(manifest, { level: projectLayer.level }).warnings,
+    ...resolveSelection(manifest, {
+      level: project.config.level,
+      tastes: projectLayer.tastes,
+    }).warnings,
+  ];
   return {
     paths: state.paths,
     exists: {
@@ -56,7 +65,7 @@ export function loadConfigScope(
             .filter(
               (warning) =>
                 !user.warnings.includes(warning) ||
-                projectOwn.warnings.includes(warning),
+                projectOwn.includes(warning),
             )
             .map((warning) => `project: ${warning}`)),
     ],

@@ -313,16 +313,23 @@ code {
   color: var(--danger);
 }
 
-.diff-file {
-  color: var(--fg);
-}
-
-.diff-note {
-  color: var(--fg-faint);
-}
-
 .empty {
   color: var(--fg-faint);
+}
+
+/* Stored values the server could not use. Shown above the form because a save
+   replaces the file they came from. */
+
+.warnings {
+  margin-top: 24px;
+  border-left: 2px solid var(--danger);
+  padding-left: 12px;
+  color: var(--fg-muted);
+  word-break: break-word;
+}
+
+.warnings p {
+  margin: 0 0 4px;
 }
 
 /* Withdrawal from the layer that was not chosen. It sits above the diff

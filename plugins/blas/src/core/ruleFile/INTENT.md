@@ -26,4 +26,4 @@ Compose the single deployed rule file `blas_writing-policy.md` from the manifest
 
 - Merge a hand-edited deployed file into the composed text; a save overwrites it.
 - Retire a location that resolves to the same path as the one just written.
-- Write a rule file from a hook or from the settings page.
+- Write a rule file outside an explicit user save: a hook, opening the page, a preview and a status read never write one.

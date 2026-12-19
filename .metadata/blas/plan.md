@@ -321,7 +321,7 @@ export interface PolicySource { manifest: RuleManifest; texts: ReadonlyMap<strin
 export interface PolicyLayerStatus { target: string | null; deployed: boolean; inSync: boolean; deployedText: string | null }
 export interface PolicyScopeReport { scope: ConfigScope; target: string; removed: boolean;
   partialFailures?: readonly ArtifactPartialFailure[] }
-export interface PolicySyncResult { applied: boolean; outcomes: readonly ArtifactOutcome[];
+export interface PolicySyncResult { landed: boolean; applied: boolean; outcomes: readonly ArtifactOutcome[];
   composed: string; deployed: string | null; target: string | null; revision?: string;
   otherScope?: PolicyScopeReport; partialFailures?: readonly ArtifactPartialFailure[] }
 ```
@@ -380,16 +380,16 @@ applyPolicy(projectRoot: string, source: PolicySource, scope: ConfigScope, confi
 
 **`planPolicy`**
 1. `composed = composePolicy(source, requireSelection(...))`.
-2. `manager = createRuleManager(projectRoot, scope)`. When null, return `{ applied: false, outcomes: [{ id: POLICY_ID, action: 'unsupported', target: '', reason: 'runtime host is unsupported for rule document deployment' }], composed, deployed: null, target: null }`.
+2. `manager = createRuleManager(projectRoot, scope)`. When null, return `{ landed: false, applied: false, outcomes: [{ id: POLICY_ID, action: 'unsupported', target: '', reason: 'runtime host is unsupported for rule document deployment' }], composed, deployed: null, target: null }`.
 3. `plan = manager.plan(createPolicyRequest(composed))`, where `desired` and `replaceDrift` both hold `POLICY_ID`.
-4. Return `{ applied: false, outcomes: plan.outcomes, composed, deployed, target, revision: createPlanRevision(plan) }`, plus `otherScope` when `inspectOtherScope` is not null. `deployed` and `target` come from `getPolicyStatus`.
+4. Return `{ landed: false, applied: false, outcomes: plan.outcomes, composed, deployed, target, revision: createPlanRevision(plan) }`, plus `otherScope` when `inspectOtherScope` is not null. `deployed` and `target` come from `getPolicyStatus`.
 
 **`applyPolicy`** runs steps 1 to 3 of `planPolicy`, then:
-1. When `revision !== createPlanRevision(plan)`, return `applied: false` with every plan outcome rewritten to `action: 'conflict'`, `reason: 'preview is stale; refresh before saving'`, plus the fresh revision. A null revision always lands here.
+1. When `revision !== createPlanRevision(plan)`, return `landed: false` and `applied: false` with every plan outcome rewritten to `action: 'conflict'`, `reason: 'preview is stale; refresh before saving'`, plus the fresh revision. A null revision always lands here.
 2. `applied = manager.apply(plan)`.
-3. `landed` = no `partialFailures`, and the outcome whose `id === POLICY_ID` has action `copy`, `update` or `unchanged`.
-4. When not landed, return `applied: false` with the outcomes and `partialFailures`. The other scope is not touched.
-5. When landed, call `retireOtherScope(projectRoot, scope)`. Return `applied: !otherScope?.partialFailures?.length`, with `otherScope` and the revision of a fresh plan.
+3. `landed` = no `partialFailures`, and the outcome whose `id === POLICY_ID` has action `copy`, `update`, `unchanged` or `relocate`.
+4. When not landed, return `landed: false` and `applied: false` with the outcomes and `partialFailures`. The other scope is not touched.
+5. When landed, call `retireOtherScope(projectRoot, scope)`. Return `landed: true`, and `applied` true only when no copy remains at the other scope (none was found, or it was removed without a partial failure), with `otherScope` and the revision of a fresh plan.
 
 The new location is written first and the other scope retired second, as in seiri `applyRuleDocs.ts:83-88`.
 
@@ -466,7 +466,7 @@ interface SaveSummary { scope: ConfigScope; config: BlasConfig; configWritten: b
 - `plan` returns `planPolicy(...)` with `configWritten: false`.
 - `sync` runs `persistSave`, the same function the browser save uses.
 
-**`persistSave(root, source, body)`**: `policy = applyPolicy(root, source, body.scope, body.config, body.revision ?? null)`. When `policy.applied`, call `writeConfig` and set `configWritten: true`. Otherwise `configWritten: false`.
+**`persistSave(root, source, body)`**: `policy = applyPolicy(root, source, body.scope, body.config, body.revision ?? null)`. When `policy.landed`, call `writeConfig` and set `configWritten: true`. Otherwise `configWritten: false`.
 
 **Tool description:** `Unified blas settings surface. action: open opens the browser page and waits for saved | closed | pending; prefer open when a browser is available. status, manifest, plan and sync are the headless fallback. plan previews the rule file sync would write; sync requires the revision plan returned.`
 
@@ -488,7 +488,7 @@ export type SettleEvent = { kind: 'saved'; summary: SaveSummary } | { kind: 'clo
 |---|---|---|---|
 | `GET /?token=` | none | HTML with the state slot replaced via `escapeJsonForHtml` | 401 without the token |
 | `POST /plan` | `SaveBody` | `{ success: true, policy: PolicySyncResult }` | 400 schema; 500 `{ success: false, message }` when `requireSelection` throws |
-| `POST /save` | `SaveBody` | `{ success: true, message: 'Saved' \| 'Preview changed', policy }`; settles `saved` only when `policy.applied` | 400 schema; 500 with `Failed to save settings: …` |
+| `POST /save` | `SaveBody` | `{ success: true, message: 'Saved' \| 'Other scope not retired' \| 'Preview changed', policy }`; not landed answers `Preview changed`, landed but not applied answers `Other scope not retired`, and only `policy.applied` settles `saved` | 400 schema; 500 with `Failed to save settings: …` |
 | `POST /close` | `{}` | `{ success: true, message: 'Closing' }`; settles `closed` | none |
 
 ### 4.6 Page state
@@ -714,7 +714,7 @@ One commit per stage. In each stage write the documents first, then the code. Ev
   - Messages are otherwise unchanged.
 - `webServer.ts`: `SETTINGS_SERVER_IDLE_MS` is imported; `planSave` returns `PolicySyncResult`.
 - `handlePlan.ts`: replies `{ success: true, policy }`.
-- `handleSave.ts`: reads `summary.policy.applied` and replies with the key `policy`.
+- `handleSave.ts`: reads `summary.policy.landed` and `summary.policy.applied` and replies with the key `policy`.
 - `readSaveBody.ts`, `handleClose.ts`, `handleGetRoot.ts`, `routes.ts`, `routeContext.ts`: only type names and the placeholder change.
 
 **Tests in `webServer/__tests__/webServer.test.ts`** (real server, stub `settingsHtml` containing `'__BLAS_STATE__'`, real `planSave` and `persistSave` on a tmp repo):
@@ -917,7 +917,7 @@ Deploys one rule file, `blas_writing-policy.md`, to the user or the project rule
 
 **Edit:** `.claude-plugin/marketplace.json` (2.2).
 
-**Commit:** those three files.
+**Commit:** those four files: both READMEs, `NOTICE.md` and `.claude-plugin/marketplace.json`.
 
 **Gates:**
 - CHECK: `node scripts/formatMarkdown.mjs plugins/blas --check && echo BLAS_MD_OK` / EXPECT: `BLAS_MD_OK`

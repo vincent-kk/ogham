@@ -20,6 +20,8 @@ import { planSave } from '../utils/planSave.js';
 
 interface ActiveServer extends SettingsServerInstance {
   projectRoot: string;
+  /** True once a save ended the session; the next open call shows the page again. */
+  saved: boolean;
 }
 
 let currentServer: ActiveServer | null = null;
@@ -30,7 +32,9 @@ let currentServer: ActiveServer | null = null;
  * elapses.
  *
  * `pending` keeps the server alive so a repeat call resumes the same
- * session. The module keeps one server; a request for another project
+ * session. A saved session keeps its server too, so the open tab still
+ * works, but the next call opens the browser again because the user may have
+ * closed that tab. The module keeps one server; a request for another project
  * replaces it.
  *
  * @param input - Tool input; `project_root` picks the workspace and
@@ -67,8 +71,11 @@ export async function openSettingsPage(
         currentServer = null;
       },
     });
-    currentServer = { ...handle, projectRoot: root };
+    currentServer = { ...handle, projectRoot: root, saved: false };
     openBrowser(handle.url);
+  } else if (currentServer.saved) {
+    currentServer.saved = false;
+    openBrowser(currentServer.url);
   }
 
   const server = currentServer;
@@ -81,7 +88,8 @@ export async function openSettingsPage(
   );
   const event = await server.awaitSettled(wait, extra?.signal);
 
-  if (event.kind === 'saved')
+  if (event.kind === 'saved') {
+    server.saved = true;
     return {
       action: 'open',
       status: 'saved',
@@ -89,6 +97,7 @@ export async function openSettingsPage(
       summary: event.summary,
       message: 'Settings saved. Continue with the persisted configuration.',
     };
+  }
 
   if (event.kind === 'closed')
     return {

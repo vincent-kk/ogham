@@ -9,9 +9,10 @@ import {
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POLICY_FILENAME } from '../../../../../constants/policy.js';
 import { composePolicy, loadPolicySource } from '../../../../../core/index.js';
@@ -20,6 +21,7 @@ import type { PolicySyncResult } from '../../../../../types/policy.js';
 import type {
   SettingsPageState,
   SettingsServerInstance,
+  StartSettingsServerOptions,
 } from '../../types/settingsContract.js';
 import type { SaveBody } from '../../types/settingsTypes.js';
 import { buildSettingsState } from '../../utils/buildSettingsState.js';
@@ -112,6 +114,26 @@ function injectedState(html: string): SettingsPageState {
   return JSON.parse(slot[1] ?? '') as SettingsPageState;
 }
 
+function start(
+  overrides: Partial<StartSettingsServerOptions> = {},
+): Promise<SettingsServerInstance> {
+  return startSettingsServer({
+    settingsHtml: '<html><body>"__BLAS_STATE__"</body></html>',
+    loadState: () => buildSettingsState(repo, source),
+    planSave: (payload) => planSave(repo, source, payload),
+    persistSave: (payload) => persistSave(repo, source, payload),
+    ...overrides,
+  });
+}
+
+/** Swaps the default server for one with its own lifecycle options. */
+async function restart(
+  overrides: Partial<StartSettingsServerOptions>,
+): Promise<void> {
+  await server.close();
+  server = await start(overrides);
+}
+
 beforeEach(async () => {
   for (const key of ENV_KEYS) saved.set(key, process.env[key]);
   repo = realpathSync(mkdtempSync(join(tmpdir(), 'blas-web-repo-')));
@@ -123,12 +145,7 @@ beforeEach(async () => {
   delete process.env.OGHAM_HOST;
   delete process.env.PLUGIN_DATA;
   delete process.env.ANTIGRAVITY_CONVERSATION_ID;
-  server = await startSettingsServer({
-    settingsHtml: '<html><body>"__BLAS_STATE__"</body></html>',
-    loadState: () => buildSettingsState(repo, source),
-    planSave: (payload) => planSave(repo, source, payload),
-    persistSave: (payload) => persistSave(repo, source, payload),
-  });
+  server = await start();
 });
 
 afterEach(async () => {
@@ -256,6 +273,30 @@ describe('settings web server', () => {
     await expect(server.awaitSettled(0.02)).resolves.toEqual({
       kind: 'pending',
     });
+  });
+
+  it('keeps serving a full idle period after a wait ends pending, then closes', async () => {
+    const onClose = vi.fn();
+    await restart({ idleMs: 600, onClose });
+    const waiting = server.awaitSettled(0.6);
+    await sleep(100);
+    await fetch(url('/'));
+    await expect(waiting).resolves.toEqual({ kind: 'pending' });
+    await sleep(250);
+    expect(onClose).not.toHaveBeenCalled();
+    expect((await fetch(url('/'))).status).toBe(200);
+    await vi.waitFor(() => expect(onClose).toHaveBeenCalledTimes(1), 5000);
+    await expect(server.awaitSettled(1)).resolves.toEqual({ kind: 'closed' });
+  });
+
+  it('stays open past the idle period while a wait is pending', async () => {
+    const onClose = vi.fn();
+    await restart({ idleMs: 50, onClose });
+    const waiting = server.awaitSettled(5);
+    await sleep(300);
+    expect(onClose).not.toHaveBeenCalled();
+    await post('/close', {});
+    await expect(waiting).resolves.toEqual({ kind: 'closed' });
   });
 
   it('rejects a POST that carries a foreign Origin', async () => {

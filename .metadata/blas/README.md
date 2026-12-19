@@ -2,7 +2,7 @@
 
 > **blas** (아일랜드어, "맛" 그리고 "말씨에 밴 억양") — 글의 종류와 글쓴이에 맞게 말씨를 조절하는 Claude Code 플러그인. 읽을 때는 "블라스"라고 읽는다.
 
-`.metadata/blas/`는 blas의 조사와 설계 문서를 두는 곳이다. 지금은 설계 전 조사 단계이며, 구현체는 아직 없다.
+`.metadata/blas/`는 blas의 조사와 설계 문서를 두는 곳이다. 구현체는 [`plugins/blas`](../../plugins/blas/README-ko_kr.md)에 있다.
 
 ## 출발점
 

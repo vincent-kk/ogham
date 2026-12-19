@@ -25,7 +25,7 @@ project가 user를 재정의한 단일 병합 결과를 준다.
 
 ### Ask first
 
-- `ConfigScopeState` 필드 변경. 설정 페이지 7곳의 wire 계약이다.
+- `ConfigScopeState` 필드 변경. 설정 페이지 8곳의 wire 계약이다.
 - 레이어를 셋 이상으로 늘리기.
 
 ### Never do

@@ -16,7 +16,7 @@ Read and write the writer's level and taste choices across the user and project 
 ### Always do
 
 - Anchor the project layer at the repository root so one file serves every subdirectory.
-- Prefix a warning with the layer it came from.
+- Let every warning name its layer: a rejected value carries the `user:` or `project:` prefix, and a file that could not be read is named by its path.
 
 ### Ask first
 

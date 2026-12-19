@@ -26,9 +26,9 @@ export const ContentType = {
  *
  * Three artifacts have to agree on this string: the page markup that
  * declares the slot, the handler that substitutes it, and the build
- * script that verifies it survived minification. Those last two cannot
- * import this file — one is a browser script, one is a build script — so
- * the wiring test is what holds them together.
+ * script that verifies it survived minification. The handler imports this
+ * constant. The markup and the build script cannot, so each repeats the
+ * string and the wiring test is what holds them to it.
  */
 export const STATE_PLACEHOLDER = '__BLAS_STATE__';
 

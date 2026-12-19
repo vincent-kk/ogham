@@ -31,6 +31,7 @@
 
   var elements = {
     root: document.getElementById('project-root'),
+    warnings: document.getElementById('warnings'),
     levels: document.getElementById('levels'),
     tastes: document.getElementById('tastes'),
     scopeCrumb: document.getElementById('config_scope'),
@@ -55,6 +56,26 @@
     elements.status.hidden = false;
     elements.status.setAttribute('data-kind', kind);
     elements.status.textContent = message || '';
+  }
+
+  /**
+   * Name the stored values the server could not use. The form opens on the
+   * defaults in their place, so saving without this notice would replace a
+   * file the user could still have repaired.
+   */
+  function renderWarnings() {
+    if (state.warnings.length === 0) return;
+    elements.warnings.appendChild(
+      element(
+        'p',
+        '',
+        'Some stored choices could not be used when this page opened. Saving a scope replaces its stored choices with the ones shown here.',
+      ),
+    );
+    state.warnings.forEach(function (warning) {
+      elements.warnings.appendChild(element('p', '', warning));
+    });
+    elements.warnings.hidden = false;
   }
 
   function levelRank(value) {
@@ -459,6 +480,34 @@
     );
   }
 
+  /**
+   * Say why a save left the chosen scope unchanged. Only a `conflict` means
+   * the preview went stale; any other action is a write that failed, and
+   * saving again would fail the same way until its reason is dealt with.
+   *
+   * @param {{outcomes: {action: string, target: string, reason?: string}[]}} policy Result of a save that did not land.
+   * @returns {string} The status text.
+   */
+  function describeRefusal(policy) {
+    var failed = policy.outcomes.filter(function (outcome) {
+      return outcome.action !== 'conflict';
+    });
+    if (failed.length === 0)
+      return 'The preview changed. Review it and save again.';
+    return (
+      'Nothing was saved. ' +
+      failed
+        .map(function (outcome) {
+          return (
+            (outcome.target || UNSUPPORTED_TARGET) +
+            ': ' +
+            (outcome.reason || outcome.action)
+          );
+        })
+        .join('; ')
+    );
+  }
+
   function save(thenClose) {
     previewToken += 1;
     setBusy(true);
@@ -494,9 +543,9 @@
             setBusy(false);
           });
         }
-        if (policy.applied === false) {
+        if (!policy.landed) {
           previewRevision = null;
-          setStatus('error', 'The preview changed. Review it and save again.');
+          setStatus('error', describeRefusal(policy));
           return refreshPreview().then(function () {
             setBusy(false);
           });
@@ -542,6 +591,7 @@
   });
 
   elements.root.textContent = state.projectRoot;
+  renderWarnings();
   seatLayer();
   renderLevels();
   renderTastes();
