@@ -29,7 +29,7 @@ Planning method: seiri:write-plan의 기본 방식 (사용자가 지정한 절�
 - 사람 눈에 가까운 무거운 검토는 두 번이다. 구현 전에 계획을, 구현 뒤에 브랜치 전체를 본다. 단계 사이에는 그 단계의 차이만 가볍게 본다.
 - 단계 하나가 끝나고 검사가 통과하면 커밋한다. 버전은 모든 단계에서 0.0.1이다. 이 저장소에서 버전을 올리는 커밋은 배포를 뜻하고, 그때만 묶음 파일을 커밋하기 때문이다.
 - 같은 단계의 수정이 세 번째에 들어가면 멈추고 그 단계를 다시 설계한다.
-- 사용자가 정해야 하는 것은 하나뿐이며 작업을 막지 않는다. `plugins/blas/.mcp.json`은 샌드박스가 읽기를 막는 이름이라, 쓰기도 막히면 사용자가 세 줄짜리 파일을 직접 만들어야 한다.
+- 사용자가 해 주어야 하는 일이 하나 있다. `plugins/blas/.mcp.json`은 샌드박스가 읽기와 쓰기를 모두 막는 이름이라 에이전트가 만들 수 없다. 확인해 보니 쓰기가 거부됐다. 사용자가 명세 2.2의 내용으로 이 파일을 만들어야 하며, 이 파일이 없으면 단계 5의 연결 시험과 단계 8의 빌드와 어댑터 검사가 통과하지 못한다. 단계 0에서 4까지와 단계 6, 7은 이 파일 없이 진행한다.
 
 | 단계 | 커밋에 들어가는 것 | 예상 시간 |
 |---|---|---|
@@ -45,6 +45,24 @@ Planning method: seiri:write-plan의 기본 방식 (사용자가 지정한 절�
 | 7 | 사용 안내 문서와 마켓플레이스 등록 | 10분 |
 | 8 | 어댑터 생성물 (빌드 커밋) | 10분 |
 | 검증과 검토 | 지적 반영 | 25분 |
+
+## 계획 검토
+
+판정은 `rework-required`였고, 지적을 모두 반영했다. 검증 담당 에이전트가 계획과 검사 장부를 저장소의 코드와 대조했다. 지적을 반영한 부분은 범위를 좁혀 다시 확인했으며, 전체를 다시 검토하지는 않았다.
+
+| 지적 | 반영 |
+|---|---|
+| `.mcp.json`이 없으면 단계 5의 연결 시험과 단계 8의 빌드, 어댑터 검사가 실패한다. 계획은 작업을 막지 않는다고 적었다. | 사용자가 만들어야 하는 파일로 고쳐 적었고, 그 파일 없이 갈 수 있는 단계를 밝혔다. |
+| 단계 2가 시험을 돌리는데 패키지의 시험 설정은 단계 3에서 만든다. | 시험 설정 두 파일을 단계 2로 옮겼다. |
+| 단계 4 뒤에 쓴 시험 파일을 타입 검사하는 단계가 없다. | 마지막 검사에 전체 타입 검사와 저장소 스크립트 시험을 더했다. |
+| seiri 파일을 그대로 옮기면 blas에 없는 상수와 타입을 가져온다. | 단계 4에 바꿀 이름을 적었다. |
+| 도구의 보조 폴더가 자식 모듈을 가져온다. | 도구 본체가 서버 여는 함수를 넘겨주도록 했다. |
+| 미리 보기의 차이에 빈 줄이 잘못 나올 수 있다. | 끝의 공백을 떼고 줄을 나누도록 했다. |
+| 쓰는 곳이 없는 타입을 진입점이 내보낸다. | 쓰는 곳이 생기는 단계에서만 내보내도록 했다. |
+| 한 파일이 함수 둘을 내보낸다. | 파일을 둘로 나눴다. |
+| 스킬 본문의 재료와 내용 검사가 적혀 있지 않다. | 재료를 적고, 스킬 설명이 맡는 글을 밝히는지 보는 시험을 더했다. |
+| 사용자 영역과 저장소 영역의 규칙 경로가 같을 수 있다. | 두 경로가 같으면 다른 위치를 지우지 않도록 했다. |
+| 같은 검사가 두 시험 파일에 있다. | 한 곳에만 두었다. |
 
 ## 블루프린트와 달라지는 점
 
@@ -90,7 +108,7 @@ All paths are under `/Users/Vincent/Workspace/ogham`. The gate ledger at `.seiri
 | User config path | `pluginCache('blas')/config.json` = `<stateRoot of the running host>/plugins/blas/config.json`. | `paths/state/pluginCache.ts`, `stateRoot.ts` |
 | `@ogham/session-finalizer` | No consumer. seiri declares it in `package.json` but imports it nowhere under `src/` or `scripts/`; deilen does not declare it. Only cennad, maencof and filid call `registerShutdownFinalizer`. **Leave it out.** | grep over `plugins/*/src` |
 
-**Starting on user scope:** Stage 0 adds an optional second parameter to the shared function, `resolveInitialConfigScope(layers, fresh: ConfigScope = "project")`, and blas calls it with `'user'`. The seven existing callers are unchanged. The function is not forked.
+**Starting on user scope:** Stage 0 adds an optional second parameter to the shared function, `resolveInitialConfigScope(layers, fresh: ConfigScope = "project")`, and blas calls it with `'user'`. The eight existing call sites in seven plugins are unchanged. The function is not forked.
 
 ### 2.2 Registration (brief item 4)
 
@@ -205,7 +223,7 @@ plugins/blas/                         F  entry: package.json exports
         ├── server/                   F  INTENT.md index.ts
         │   ├── lifecycle/createServer.ts      seiri, one tool
         │   ├── lifecycle/startServer.ts       seiri without bootSweep
-        │   └── serialization/toolResult.ts wrapHandler.ts   verbatim seiri
+        │   └── serialization/toolResult.ts toolError.ts wrapHandler.ts   seiri, one function per file
         ├── serverEntry/              F  INTENT.md index.ts(export {}) serverEntry.ts   verbatim seiri
         ├── tools/                    F  INTENT.md index.ts
         │   └── settings/             F  INTENT.md DETAIL.md index.ts settings.ts
@@ -360,6 +378,7 @@ The new location is written first and the other scope retired second, as in seir
 - `inspectOtherScope` returns null when the other scope has no target or holds no deployed policy.
 - `retireOtherScope` plans `{ documents: [document with content null], desired: empty, replaceDrift: empty }` on the other scope's manager and applies it.
 - `removed` is true when an outcome for `POLICY_ID` has action `remove`.
+- Both return null when the two scopes resolve to the same target path (`samePath` from `@ogham/cross-platform`), for example a repository root that is also the directory holding the host state folder. Retiring there would delete the file just written.
 
 **`resolveRuleTarget`**
 - Host: `resolveArtifactHost()` maps `claude` and `agy` to `'claude'`, `codex` to `'codex'`, anything else to null.
@@ -519,7 +538,7 @@ One commit per stage. In each stage write the documents first, then the code. Ev
 - `.claude-plugin/plugin.json`, `.mcp.json`.
 - `src/version.ts` with the generated header from `scripts/injectVersion.mjs` and `VERSION = '0.0.1'`.
 - `src/constants/*` and `src/types/*` from 4.1.
-- `src/index.ts` exporting `VERSION` and the three type files' public types by name.
+- `src/index.ts` exporting `VERSION` only. An export needs a consumer; Stage 5 adds `handleSettings` and its input and output types for the end-to-end test.
 
 **`package.json`:**
 - Identity as seiri, with name `@ogham/blas`, version `0.0.1`, description `Revise documents for their purpose: deployed writing basics and tastes, plus purpose skills`.
@@ -564,6 +583,8 @@ One commit per stage. In each stage write the documents first, then the code. Ev
 **Purpose:** the policy text is produced correctly from manifest, templates and a selection.
 
 **Create:** `templates/INTENT.md`, `templates/DETAIL.md`, `templates/rules/manifest.json`, fourteen `templates/rules/<key>.md`, `src/core/INTENT.md`, `src/core/ruleFile/INTENT.md`, `DETAIL.md`, the three loaders, the three `compose/` files, a partial `ruleFile/index.ts`, and `__tests__/composePolicy.test.ts`.
+
+**Create as well:** `plugins/blas/vitest.config.ts` and `vitest.setup.ts`. Vitest searches upward for a config, so without the package config the run would load the root one; the package config and its root registration arrive together.
 
 **Edit:** root `vitest.config.ts` (2.2).
 
@@ -613,7 +634,6 @@ One commit per stage. In each stage write the documents first, then the code. Ev
 **Purpose:** plan, apply, status and scope move work on both hosts.
 
 **Create:**
-- `vitest.config.ts`, `vitest.setup.ts`.
 - `src/core/utils/findRepoRoot.ts`.
 - `src/core/config/**`.
 - The remaining `src/core/ruleFile/{utils,status,sync}/**`.
@@ -662,6 +682,9 @@ One commit per stage. In each stage write the documents first, then the code. Ev
 - `scripts/build-mcp-server.mjs`.
 
 **Differences from the seiri files named in section 3:**
+- In every file copied from seiri, replace `INJECTION_PREFIX` with `LOG_PREFIX`, `RuleDocSyncResult` with `PolicySyncResult`, and `__SEIRI_STATE__` with `__BLAS_STATE__` (including the regex in `build-settings-html.mjs`). seiri's `constants/plugin.ts` imports hook types and is not copied. `loadSettingsHtml.ts` is verbatim apart from that substitution.
+- `settings.ts` imports `startSettingsServer` from `./webServer/index.js` and passes it to `openSettingsPage` as a parameter. A helper folder does not import its owner's child module (`.claude/rules/filid_fractal-boundaries.md` section 5); only the module body assembles its children.
+- `serialization/`: `toolResult.ts` exports `toolResult` and `toolError.ts` exports `toolError`, one function per file.
 - `createServer.ts`: one `registerTool` with the 4.4 schema and description. No gates or runtime tools.
 - `startServer.ts`: only `await createServer().connect(new StdioServerTransport())`.
 - `serverEntry.ts`: uses `LOG_PREFIX`.
@@ -744,7 +767,7 @@ One commit per stage. In each stage write the documents first, then the code. Ev
   - `diffLines(policy.deployed, policy.composed)` in `#preview-diff`;
   - the `otherScope` note in `#preview-move`;
   - the save label `Save & move` when `otherScope` is present.
-- `diffLines`: lines of `composed` absent from `deployed` are `add`; lines of `deployed` absent from `composed` are `remove`. When both sets are empty, show `Nothing would change.`
+- `diffLines`: both texts are split after `trimEnd()`, so a missing final newline never shows as a row. Lines of `composed` absent from `deployed` are `add`; lines of `deployed` absent from `composed` are `remove`. When both sets are empty, show `Nothing would change.`
 - `save()` and close as seiri, reading `data.policy`.
 
 **`build-settings-html.mjs`:** seiri's file with the placeholder regex for `__BLAS_STATE__`.
@@ -791,7 +814,14 @@ The bundle wiring case depends on the first gate's output, so the second gate ca
 
 **Purpose:** six skills within budget, with the setup contract fixed.
 
-**Create:** `skills/{essay,changelog,persuasion,logic,specification}/SKILL.md` (bodies by the main agent), `skills/setup/SKILL.md` (below), `src/__tests__/size.test.ts`.
+**Create:** `skills/{essay,changelog,persuasion,logic,specification}/SKILL.md` (bodies by the main agent), `skills/essay/patterns.md`, `skills/setup/SKILL.md` (below), `src/__tests__/size.test.ts`.
+
+**Inputs for the five purpose-skill bodies:**
+- Blueprint section 4.5: the form each skill keeps, and that a body holds only what is specific to its purpose. Revision depth, added facts and length belong to the rule file, with one exception the blueprint states: `changelog` never grows longer than its source.
+- `rules.md`, section "목적 스킬로 옮긴 것": the material F01, F11, F12, F15, F18, F19, F21, F23, F24, F26 and the skill each goes to.
+- `research/genre-constraints.md`, section E.1: the forms to keep and the harmful edits per family.
+- Blueprint section 6.6: `essay` keeps its pattern list in `patterns.md`, read on demand. The list is rewritten from humanizer's 26 patterns to describe each habit without tying it to one language, and carries the source and licence line.
+- Each body states that it governs the document text while the session's output style governs the reply around it, and that the skill and the rule file decide inside the document.
 
 **Frontmatter for the five purpose skills**, keys in this order (`scripts/formatSkillFrontmatter.mjs`):
 - `name`
@@ -851,7 +881,7 @@ Deploys one rule file, `blas_writing-policy.md`, to the user or the project rule
 **Tests in `size.test.ts`** (`// filid:contract AC-standing-size`):
 1. Every `skills/*/SKILL.md` is at most `SKILL_MAX_BYTES`.
 2. The sorted skill directory list equals `SHIPPED_SKILLS`.
-3. Every template text is shorter than `RULE_LINE_MAX_CHARS`.
+3. Every purpose skill's `description` begins with `Write or revise` and contains `Use when`, so a model choosing by description can tell which documents the skill is for.
 
 **Commit:** the files above.
 
@@ -864,7 +894,7 @@ Deploys one rule file, `blas_writing-policy.md`, to the user or the project rule
 
 **Purpose:** a user can find and understand the plugin.
 
-**Create:** `plugins/blas/README.md` in English with seiri's headings (What it does, Install, Design, Skills, License), and `README-ko_kr.md` in Korean.
+**Create:** `plugins/blas/README.md` in English with seiri's headings (What it does, Install, Design, Skills, License), `README-ko_kr.md` in Korean, and `plugins/blas/THIRD_PARTY_NOTICES.md` holding the MIT licence text of blader/humanizer, because `skills/essay/patterns.md` is adapted from it. Add `THIRD_PARTY_NOTICES.md` to `files` in `package.json`.
 
 **Edit:** `.claude-plugin/marketplace.json` (2.2).
 
@@ -889,6 +919,10 @@ Deploys one rule file, `blas_writing-policy.md`, to the user or the project rule
 - CHECK: `yarn workspace @ogham/blas build && yarn node -e "console.log('BLAS_BUILD_OK')"` / EXPECT: `BLAS_BUILD_OK`
 - CHECK: `yarn plugin:adapters:check && yarn node -e "console.log('ADAPTERS_OK')"` / EXPECT: `ADAPTERS_OK`
 - CHECK: `yarn workspace @ogham/blas test:run && yarn node -e "console.log('BLAS_UNIT_OK')"` / EXPECT: `BLAS_UNIT_OK`
+- CHECK: `node scripts/typecheckAll.mjs && echo ALL_TYPECHECK_OK` / EXPECT: `ALL_TYPECHECK_OK` (the build config excludes test files and vitest does not type-check, so this is the only check that covers tests written after Stage 4)
+- CHECK: `node --test scripts/__tests__/*.test.mjs && echo SCRIPTS_TESTS_OK` / EXPECT: `SCRIPTS_TESTS_OK`
+
+Run the Stage 1 typecheck gate again at the end of every stage from 5 on.
 
 **Structure check, not a shell command:** filid has no CLI (`plugins/filid/package.json` has no `bin`). The main agent runs the filid structure scan through its MCP tool once here and treats any finding under `plugins/blas` as a failed gate.
 
@@ -914,7 +948,7 @@ Deploys one rule file, `blas_writing-policy.md`, to the user or the project rule
 
 | Item | Decision |
 |---|---|
-| Creating `plugins/blas/.mcp.json` | An agent attempts it in Stage 1. If the sandbox refuses the write, the stage continues without it and Vincent is asked to create the three-line file from 2.2. |
+| Creating `plugins/blas/.mcp.json` | The sandbox refuses the write (verified). Vincent creates the file from 2.2. Stages 0 to 4, 6 and 7 proceed without it; wiring case 5 in Stage 5 and both Stage 8 gates need it, because the plugin compiler throws on the setup skill's tool reference when no server is declared. |
 | Opening scope after a move | The scope that holds the deployed rule file wins; config presence is the fallback (4.6). |
 | Fresh setup opens on `user` | The shared `resolveInitialConfigScope` gains an optional second argument (Stage 0). |
 | Document language | `INTENT.md` in English, `DETAIL.md` body in Korean with English headings, as in seiri. |
