@@ -51,7 +51,9 @@ export function loadConfigScope(
       ...user.warnings.map((warning) => `user: ${warning}`),
       ...(state.layers.project === null
         ? []
-        : project.warnings.map((warning) => `project: ${warning}`)),
+        : project.warnings
+            .filter((warning) => !user.warnings.includes(warning))
+            .map((warning) => `project: ${warning}`)),
     ],
   };
 }

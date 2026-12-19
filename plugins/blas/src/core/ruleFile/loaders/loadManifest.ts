@@ -9,9 +9,11 @@ import {
   RULES_DIR,
   TEMPLATES_DIR,
 } from '../../../constants/files.js';
-import { LEVELS, LEVEL_KEY_PREFIX } from '../../../constants/levels.js';
+import { LEVELS } from '../../../constants/levels.js';
 import { SCOPE_ORDER } from '../../../constants/policy.js';
 import type { RuleLine, RuleManifest } from '../../../types/manifest.js';
+
+import { findLevelDefect } from './helpers/findLevelDefect.js';
 
 const lineSchema = z
   .object({
@@ -38,22 +40,6 @@ function findLineDefect(lines: readonly RuleLine[]): string | null {
       return `has minLevel on non-taste line "${line.key}"`;
   }
   return null;
-}
-
-function findLevelDefect(lines: readonly RuleLine[]): string | null {
-  const wanted = new Set<string>(
-    LEVELS.map((level) => LEVEL_KEY_PREFIX + level),
-  );
-  const levels = lines.filter((line) => line.kind === 'level');
-  const stray = levels.find(
-    (line) => !wanted.has(line.key) || line.scope !== 'revise',
-  );
-  if (stray)
-    return `has level line "${stray.key}" outside the declared revise levels`;
-  const missing = [...wanted].find(
-    (key) => !levels.some((line) => line.key === key),
-  );
-  return missing ? `is missing level line "${missing}"` : null;
 }
 
 /**

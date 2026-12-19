@@ -21,21 +21,40 @@ const pluginRoot = fileURLToPath(new URL('../../../../', import.meta.url));
 const { manifest } = loadPolicySource(pluginRoot);
 const DEFAULTS = { level: 'copyedit', tastes: [] };
 
+const ENV_KEYS = [
+  'CLAUDE_CONFIG_DIR',
+  'CODEX_HOME',
+  'OGHAM_HOST',
+  'PLUGIN_DATA',
+  'ANTIGRAVITY_CONVERSATION_ID',
+] as const;
+
 let repo = '';
 let stateDir = '';
-const previousState = process.env.CLAUDE_CONFIG_DIR;
+let codexHome = '';
+const saved = new Map<string, string | undefined>();
 
 beforeEach(() => {
   repo = mkdtempSync(join(tmpdir(), 'blas-config-repo-'));
   mkdirSync(join(repo, '.git'));
   stateDir = mkdtempSync(join(tmpdir(), 'blas-config-state-'));
+  codexHome = mkdtempSync(join(tmpdir(), 'blas-config-codex-'));
+  for (const key of ENV_KEYS) saved.set(key, process.env[key]);
   process.env.CLAUDE_CONFIG_DIR = stateDir;
+  process.env.CODEX_HOME = codexHome;
+  delete process.env.OGHAM_HOST;
+  delete process.env.PLUGIN_DATA;
+  delete process.env.ANTIGRAVITY_CONVERSATION_ID;
 });
 
 afterEach(() => {
-  process.env.CLAUDE_CONFIG_DIR = previousState;
-  rmSync(repo, { recursive: true, force: true });
-  rmSync(stateDir, { recursive: true, force: true });
+  for (const key of ENV_KEYS) {
+    const value = saved.get(key);
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+  for (const dir of [repo, stateDir, codexHome])
+    rmSync(dir, { recursive: true, force: true });
 });
 
 function writeLayer(path: string, text: string): void {
@@ -85,6 +104,14 @@ describe('config layers', () => {
     const snapshot = loadConfigScope(repo, manifest);
     expect(snapshot.configByScope.user).toEqual(DEFAULTS);
     expect(snapshot.warnings.length).toBeGreaterThan(0);
+  });
+
+  it('reports a user-layer warning once, not again under the project layer', () => {
+    writeLayer(configLayers(repo).user, '{"tastes":["no-such-taste"]}');
+    writeLayer(configLayers(repo).project ?? '', '{"level":"copyedit"}');
+    const { warnings } = loadConfigScope(repo, manifest);
+    expect(warnings.filter((w) => w.startsWith('user:'))).toHaveLength(1);
+    expect(warnings.filter((w) => w.startsWith('project:'))).toHaveLength(0);
   });
 
   it('writes the project layer without a gitignore', () => {

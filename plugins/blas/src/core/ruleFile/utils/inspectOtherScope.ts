@@ -2,12 +2,13 @@ import {
   type RuleDocumentInspection,
   inspectRuleDocumentStatus,
 } from '@ogham/agent-artifacts';
-import { type ConfigScope, samePath } from '@ogham/cross-platform';
+import { type ConfigScope } from '@ogham/cross-platform';
 
 import { PLUGIN_NAME } from '../../../constants/plugin.js';
 import { POLICY_FILENAME, POLICY_ID } from '../../../constants/policy.js';
 import type { PolicyScopeReport } from '../../../types/policy.js';
 
+import { isSameFile } from './helpers/isSameFile.js';
 import { resolveRuleTarget } from './resolveRuleTarget.js';
 
 function inspectScope(
@@ -32,7 +33,8 @@ function inspectScope(
  * @param projectRoot - Anchor for the project channel.
  * @param scope - Scope the caller chose; the report describes the other one.
  * @returns The other scope's report with `removed: false`, or null when that scope has
- *   no channel, holds no policy, or resolves to the same file as the chosen scope.
+ *   no channel, holds no policy, or resolves to the same file as the chosen scope (by path, or by the real
+ *   location of the parent directory, so a symbolic link counts).
  */
 export function inspectOtherScope(
   projectRoot: string,
@@ -42,6 +44,6 @@ export function inspectOtherScope(
   const inspection = inspectScope(projectRoot, other);
   if (inspection === null || !inspection.deployed) return null;
   const own = inspectScope(projectRoot, scope);
-  if (own !== null && samePath(own.target, inspection.target)) return null;
+  if (own !== null && isSameFile(own.target, inspection.target)) return null;
   return { scope: other, target: inspection.target, removed: false };
 }

@@ -10,6 +10,7 @@ import { getPolicyStatus } from '../status/getPolicyStatus.js';
 import { createPlanRevision } from '../utils/createPlanRevision.js';
 import { createPolicyRequest } from '../utils/createPolicyRequest.js';
 import { createRuleManager } from '../utils/createRuleManager.js';
+import { fingerprintOtherScope } from '../utils/fingerprintOtherScope.js';
 import { inspectOtherScope } from '../utils/inspectOtherScope.js';
 
 /**
@@ -61,7 +62,10 @@ export function planPolicy(
     composed,
     deployed: status.deployedText,
     target: status.target,
-    revision: createPlanRevision(plan),
+    revision: createPlanRevision(
+      plan,
+      fingerprintOtherScope(projectRoot, scope),
+    ),
     ...(otherScope === null ? {} : { otherScope }),
   };
 }

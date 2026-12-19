@@ -10,7 +10,7 @@ export interface PolicyLayerStatus {
   target: string | null;
   /** Whether a policy file exists at the target. */
   deployed: boolean;
-  /** Whether the deployed text equals the text composed from the configuration. */
+  /** Whether the copy the host reads equals the text composed from the configuration. */
   inSync: boolean;
   /** Text read from the deployed file, or null when none was read. */
   deployedText: string | null;
@@ -30,7 +30,7 @@ export interface PolicyScopeReport {
 
 /** Outcome of planning or applying one policy deployment. */
 export interface PolicySyncResult {
-  /** True only when the deployed file now equals the composed text. */
+  /** True only when the chosen scope holds the composed text and no copy remains at the other scope. */
   applied: boolean;
   /** Per-artifact outcomes reported by the writer. */
   outcomes: readonly ArtifactOutcome[];

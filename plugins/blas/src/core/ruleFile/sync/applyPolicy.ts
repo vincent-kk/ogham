@@ -11,6 +11,7 @@ import { getPolicyStatus } from '../status/getPolicyStatus.js';
 import { createPlanRevision } from '../utils/createPlanRevision.js';
 import { createPolicyRequest } from '../utils/createPolicyRequest.js';
 import { createRuleManager } from '../utils/createRuleManager.js';
+import { fingerprintOtherScope } from '../utils/fingerprintOtherScope.js';
 import { retireOtherScope } from '../utils/retireOtherScope.js';
 
 import { planPolicy } from './planPolicy.js';
@@ -19,7 +20,10 @@ function hasLanded(applied: ArtifactApplyResult): boolean {
   const action = applied.outcomes.find((o) => o.id === POLICY_ID)?.action;
   return (
     !applied.partialFailures?.length &&
-    (action === 'copy' || action === 'update' || action === 'unchanged')
+    (action === 'copy' ||
+      action === 'update' ||
+      action === 'unchanged' ||
+      action === 'relocate')
   );
 }
 
@@ -35,7 +39,7 @@ function hasLanded(applied: ArtifactApplyResult): boolean {
  * @param scope - Scope to deploy to.
  * @param config - Selection to compose.
  * @param revision - Revision from the preview the user approved; null never matches.
- * @returns `applied` true only when the new copy landed and the other scope was retired cleanly.
+ * @returns `applied` true only when the new copy landed and no copy remains at the other scope.
  * @throws Error when the selection carries a warning (see `requireSelection`).
  */
 export function applyPolicy(
@@ -60,7 +64,10 @@ export function applyPolicy(
     deployed: status.deployedText,
     target: status.target,
   };
-  const current = createPlanRevision(plan);
+  const current = createPlanRevision(
+    plan,
+    fingerprintOtherScope(projectRoot, scope),
+  );
   if (revision !== current)
     return {
       ...base,
@@ -88,9 +95,14 @@ export function applyPolicy(
   const otherScope = retireOtherScope(projectRoot, scope);
   return {
     ...base,
-    applied: !otherScope?.partialFailures?.length,
+    applied:
+      otherScope === null ||
+      (otherScope.removed && !otherScope.partialFailures?.length),
     outcomes: applied.outcomes,
-    revision: createPlanRevision(manager.plan(request)),
+    revision: createPlanRevision(
+      manager.plan(request),
+      fingerprintOtherScope(projectRoot, scope),
+    ),
     ...(otherScope === null ? {} : { otherScope }),
   };
 }

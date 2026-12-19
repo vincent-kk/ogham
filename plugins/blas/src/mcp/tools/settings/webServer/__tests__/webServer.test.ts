@@ -23,7 +23,7 @@ import type { SaveBody } from '../../types/settingsTypes.js';
 import { buildSettingsState } from '../../utils/buildSettingsState.js';
 import { persistSave } from '../../utils/persistSave.js';
 import { planSave } from '../../utils/planSave.js';
-import { startSettingsServer } from '../index.js';
+import { startSettingsServer } from '../webServer.js';
 
 const packageRoot = fileURLToPath(
   new URL('../../../../../../', import.meta.url),

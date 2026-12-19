@@ -13,7 +13,7 @@ import { resolveRuleTarget } from '../utils/resolveRuleTarget.js';
  * @param projectRoot - Anchor for the project channel.
  * @param scope - Scope whose channel is inspected.
  * @param composed - Text the deployed file is expected to equal.
- * @returns The scope's status; target null and everything false when the host has no rule channel. Reads only.
+ * @returns The scope's status; `inSync` is true only where the host reads the copy (a codex section shadowed by a non-empty override file is not); target null and everything false when the host has no rule channel. Reads only.
  */
 export function getPolicyStatus(
   projectRoot: string,
@@ -38,7 +38,7 @@ export function getPolicyStatus(
   return {
     target: inspection.target,
     deployed: inspection.deployed,
-    inSync: inspection.inSync,
+    inSync: inspection.activeInSync,
     deployedText: readDeployedPolicy(target, inspection.target),
   };
 }

@@ -17,13 +17,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { POLICY_FILENAME, POLICY_ID } from '../../../constants/policy.js';
 import type { BlasConfig } from '../../../types/config.js';
-import {
-  applyPolicy,
-  composePolicy,
-  getPolicyStatus,
-  loadPolicySource,
-  planPolicy,
-} from '../index.js';
+import { composePolicy } from '../compose/composePolicy.js';
+import { loadPolicySource } from '../loaders/loadPolicySource.js';
+import { getPolicyStatus } from '../status/getPolicyStatus.js';
+import { applyPolicy } from '../sync/applyPolicy.js';
+import { planPolicy } from '../sync/planPolicy.js';
 
 const pluginRoot = fileURLToPath(new URL('../../../../', import.meta.url));
 const source = loadPolicySource(pluginRoot);
