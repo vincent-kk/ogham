@@ -1,7 +1,7 @@
 ---
 name: persuasion
 user-invocable: true
-description: 'Write or revise text that explains a position and argues for it: a proposal, design rationale, recommendation, review or opinion piece. Use when the reader weighs a claim.'
+description: 'Write or revise text that asks a reader to agree or act: a proposal, a request for approval, a suggestion to a team, a design rationale, a recommendation or an opinion piece. Use when asked to draft or polish one, however short, and the reader weighs a claim.'
 argument-hint: '[file or text]'
 version: '0.0.1'
 complexity: simple
