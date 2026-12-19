@@ -26,21 +26,19 @@ describe('standing size', () => {
     expect(shipped).toEqual([...SHIPPED_SKILLS]);
   });
 
-  it.each([...SHIPPED_SKILLS])(
-    'keeps the %s skill within its budget',
-    (name) => {
-      expect(Buffer.byteLength(skillBody(name), 'utf8')).toBeLessThanOrEqual(
-        SKILL_MAX_BYTES,
-      );
-    },
-  );
+  it('keeps every skill within its budget', () => {
+    for (const name of SHIPPED_SKILLS)
+      expect(
+        Buffer.byteLength(skillBody(name), 'utf8'),
+        name,
+      ).toBeLessThanOrEqual(SKILL_MAX_BYTES);
+  });
 
-  it.each(SHIPPED_SKILLS.filter((name) => name !== 'setup'))(
-    'says in the %s description which documents it is for and when to use it',
-    (name) => {
+  it('says in each purpose description which documents it is for and when to use it', () => {
+    for (const name of SHIPPED_SKILLS.filter((skill) => skill !== 'setup')) {
       const description = /^description: '(.*)'$/m.exec(skillBody(name))?.[1];
-      expect(description).toMatch(/^Write or revise /);
-      expect(description).toContain('Use when');
-    },
-  );
+      expect(description, name).toMatch(/^Write or revise /);
+      expect(description, name).toContain('Use when');
+    }
+  });
 });
