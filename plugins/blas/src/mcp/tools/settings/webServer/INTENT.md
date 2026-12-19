@@ -8,9 +8,9 @@ The 127.0.0.1-only HTTP server behind `settings` action `open`. It checks every 
 
 - Guard order is loopback Host, one-time token, POST Origin, Content-Type; all four hold even if the token leaks.
 - Responses share one shape: `{ success, message?, errors?, ...data }`.
-- `/plan` and `/save` validate through the same `readSaveBody`: a preview that accepts a body the save rejects would show a diff that cannot be applied.
-- `/save` settles `saved` only when the policy was applied; a stale preview answers `Preview changed` and the waiter stays pending.
-- `/close` and server shutdown settle `closed`.
+- The preview route and the save route validate through the same `readSaveBody`: a preview that accepts a body the save rejects would show a diff that cannot be applied.
+- The save route settles `saved` only when the policy was applied; a stale preview answers `Preview changed` and the waiter stays pending.
+- The close route and server shutdown settle `closed`.
 - The server closes itself after an idle period, but never while a waiter is pending: a form being edited is not closed under the user.
 - Page state enters the HTML through `escapeJsonForHtml`.
 

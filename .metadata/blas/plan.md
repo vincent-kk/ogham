@@ -72,7 +72,7 @@ Planning method: seiri:write-plan의 기본 방식 (사용자가 지정한 절�
 - 계획의 식별값은 다른 위치의 사본까지 덮는다. 미리 보기 뒤에 다른 위치에 사본이 생기면 저장이 거부된다.
 - 두 위치가 같은 파일인지는 경로 문자열과 함께 실제 폴더로도 견준다. 심볼릭 링크로 이어진 폴더에서 방금 쓴 파일을 지우는 일을 막는다.
 
-실행하며 바꾼 것이 둘 있다. 단계마다 하려던 차이 검토는 두 번으로 묶었다. 핵심 모듈이 끝난 단계 3 뒤와 도구 서버와 화면이 끝난 단계 5 뒤에 하며, 검토가 도는 동안 다음 단계를 진행한다. 그리고 타입 검사는 `node scripts/typecheckAll.mjs`가 아니라 `yarn typecheck`로 돌린다. 샌드박스 안에서는 설치된 플러그인의 폴더에 타입 검사의 캐시 파일을 쓸 수 없어 검사가 실패한다.
+실행하며 바꾼 것이 둘 있다. 단계마다 하려던 차이 검토는 두 번으로 묶었다. 핵심 모듈이 끝난 단계 3 뒤와 도구 서버와 화면이 끝난 단계 5 뒤에 하며, 검토가 도는 동안 다음 단계를 진행한다. 그리고 타입 검사는 `node scripts/typecheckAll.mjs`가 아니라 `yarn typecheck`로 돌린다. 샌드박스 안에서는 설치된 플러그인의 폴더에 타입 검사의 캐시 파일을 쓸 수 없어 검사가 실패한다. 저장소 스크립트의 시험도 같은 까닭으로 `yarn node --test`로 돌린다. 그 시험 가운데 하나가 샌드박스가 막는 이름의 파일을 임시 폴더에 만든다.
 
 ## 블루프린트와 달라지는 점
 
@@ -930,7 +930,7 @@ Deploys one rule file, `blas_writing-policy.md`, to the user or the project rule
 - CHECK: `yarn plugin:adapters:check && yarn node -e "console.log('ADAPTERS_OK')"` / EXPECT: `ADAPTERS_OK`
 - CHECK: `yarn workspace @ogham/blas test:run && yarn node -e "console.log('BLAS_UNIT_OK')"` / EXPECT: `BLAS_UNIT_OK`
 - CHECK: `yarn typecheck && yarn node -e "console.log('ALL_TYPECHECK_OK')"` / EXPECT: `ALL_TYPECHECK_OK` (the build config excludes test files and vitest does not type-check, so this is the only check that covers tests written after Stage 4)
-- CHECK: `node --test scripts/__tests__/*.test.mjs && echo SCRIPTS_TESTS_OK` / EXPECT: `SCRIPTS_TESTS_OK`
+- CHECK: `yarn node --test scripts/__tests__/*.test.mjs && yarn node -e "console.log('SCRIPTS_TESTS_OK')"` / EXPECT: `SCRIPTS_TESTS_OK`
 
 Run the Stage 1 typecheck gate again at the end of every stage from 5 on.
 
