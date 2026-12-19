@@ -983,6 +983,23 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@ogham/blas@workspace:plugins/blas":
+  version: 0.0.0-use.local
+  resolution: "@ogham/blas@workspace:plugins/blas"
+  dependencies:
+    "@modelcontextprotocol/sdk": "npm:~1.22.0"
+    "@ogham/agent-artifacts": "workspace:^"
+    "@ogham/cross-platform": "workspace:^"
+    "@ogham/http-kit": "workspace:^"
+    "@playwright/test": "npm:^1.61.0"
+    "@types/node": "npm:^20.11.0"
+    esbuild: "npm:^0.24.0"
+    typescript: "npm:^5.7.2"
+    vitest: "npm:^4.1.10"
+    zod: "npm:^3.23.8"
+  languageName: unknown
+  linkType: soft
+
 "@ogham/cennad@workspace:plugins/cennad":
   version: 0.0.0-use.local
   resolution: "@ogham/cennad@workspace:plugins/cennad"

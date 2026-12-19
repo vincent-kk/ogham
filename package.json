@@ -18,6 +18,7 @@
   ],
   "scripts": {
     "atlassian": "yarn workspace @ogham/atlassian",
+    "blas": "yarn workspace @ogham/blas",
     "build:all": "node scripts/buildAll.mjs",
     "cennad": "yarn workspace @ogham/cennad",
     "ci:plan": "node scripts/ciPlan.mjs",
