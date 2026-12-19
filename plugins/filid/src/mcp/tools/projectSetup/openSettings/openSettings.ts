@@ -35,6 +35,8 @@ export interface OpenSettingsOutput {
 
 interface ActiveServer extends SettingsServerInstance {
   projectRoot: string;
+  /** True once a save succeeded, whether or not a call was waiting for it; the next open call shows the page again. */
+  saved: boolean;
 }
 
 let currentServer: ActiveServer | null = null;
@@ -45,7 +47,8 @@ let starting: Promise<void> | null = null;
  * `project_setup` settings action: start (or reuse) the local settings server, open the
  * browser form, then long-poll until the user saves, the page closes, or
  * the bounded wait elapses. `pending` keeps the server alive — a repeat
- * call resumes waiting on the same session.
+ * call resumes waiting on the same session. After a save, the next call opens
+ * the browser again, because the user may have closed the tab.
  */
 export async function handleOpenSettings(
   input: OpenSettingsInput,
@@ -60,12 +63,20 @@ export async function handleOpenSettings(
       const handle = await startSettingsServer({
         settingsHtml: loadSettingsHtml(),
         loadState: () => buildSettingsState(root),
-        persistSave: (body) => persistSave(root, body),
+        persistSave: (body) => {
+          const summary = persistSave(root, body);
+          active.saved = true;
+          return summary;
+        },
         onClose: () => {
           if (currentServer === active) currentServer = null;
         },
       });
-      const active = { ...handle, projectRoot: root };
+      const active: ActiveServer = {
+        ...handle,
+        projectRoot: root,
+        saved: false,
+      };
       currentServer = active;
       // openBrowser no-ops under OGHAM_NO_BROWSER (e2e runs, headless hosts);
       // the URL still returns so callers can surface it.
@@ -76,6 +87,9 @@ export async function handleOpenSettings(
     } finally {
       starting = null;
     }
+  } else if (currentServer.saved) {
+    currentServer.saved = false;
+    openBrowser(currentServer.url);
   }
 
   const server = currentServer!;

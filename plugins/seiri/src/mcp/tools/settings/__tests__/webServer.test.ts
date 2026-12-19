@@ -8,6 +8,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
@@ -23,6 +24,7 @@ import type { SaveBody, SettingsPageState } from '../types/settingsTypes.js';
 import { persistSave as persistSettingsSave } from '../utils/persistSave.js';
 import {
   type SettingsServerInstance,
+  type StartSettingsServerOptions,
   startSettingsServer,
 } from '../webServer/index.js';
 
@@ -73,30 +75,8 @@ async function postSync(path: string, payload: unknown): Promise<SyncResponse> {
   return (await post(path, payload)).json() as Promise<SyncResponse>;
 }
 
-beforeEach(async () => {
-  workspace = mkdtempSync(join(tmpdir(), 'seiri-ws-'));
-  plugin = mkdtempSync(join(tmpdir(), 'seiri-plugin-'));
-
-  const templates = join(plugin, 'templates', 'rules');
-  mkdirp(templates);
-  writeFileSync(join(templates, RULE_FILE), RULE_BODY);
-  writeFileSync(
-    join(templates, 'manifest.json'),
-    JSON.stringify({
-      version: '1.0',
-      rules: [
-        {
-          id: RULE_ID,
-          filename: RULE_FILE,
-          title: 'Probe',
-          description: 'probe rule',
-          templateHash: sha256(RULE_BODY),
-        },
-      ],
-    }),
-  );
-
-  server = await startSettingsServer({
+function options(): StartSettingsServerOptions {
+  return {
     settingsHtml: '<html><body>"__SEIRI_STATE__"</body></html>',
     loadState: () => ({
       projectRoot: workspace,
@@ -133,7 +113,33 @@ beforeEach(async () => {
           : { revision: (payload.ruleDocs as PreviewRuleDocs).revision }),
       } as SyncRuleDocsOptions & { revision?: string | null }),
     }),
-  });
+  };
+}
+
+beforeEach(async () => {
+  workspace = mkdtempSync(join(tmpdir(), 'seiri-ws-'));
+  plugin = mkdtempSync(join(tmpdir(), 'seiri-plugin-'));
+
+  const templates = join(plugin, 'templates', 'rules');
+  mkdirp(templates);
+  writeFileSync(join(templates, RULE_FILE), RULE_BODY);
+  writeFileSync(
+    join(templates, 'manifest.json'),
+    JSON.stringify({
+      version: '1.0',
+      rules: [
+        {
+          id: RULE_ID,
+          filename: RULE_FILE,
+          title: 'Probe',
+          description: 'probe rule',
+          templateHash: sha256(RULE_BODY),
+        },
+      ],
+    }),
+  );
+
+  server = await startSettingsServer(options());
 });
 
 afterEach(async () => {
@@ -263,6 +269,17 @@ describe('settings web server', () => {
     const response = await post('/save', { config: { intervention: 'loud' } });
     expect(response.status).toBe(400);
     expect(() => readFileSync(deployedPath(), 'utf8')).toThrow();
+  });
+
+  it('keeps serving a full idle period after a wait ends pending', async () => {
+    await server.close();
+    server = await startSettingsServer({ ...options(), idleMs: 600 });
+    const settled = server.awaitSettled(0.6);
+    await sleep(100);
+    await fetch(url(server, '/'));
+    await expect(settled).resolves.toEqual({ kind: 'pending' });
+    await sleep(250);
+    expect((await fetch(url(server, '/'))).status).toBe(200);
   });
 
   it('settles waiters as closed when the page closes', async () => {

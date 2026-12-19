@@ -8,7 +8,7 @@
 - 응답은 `{ status: 'saved' | 'closed' | 'pending', url, summary?, message }` 고정
 - 모듈 레벨 `currentServer` 싱글톤 — 재호출 시 재사용, 새 `bootstrap` 은 갱신
 - 대기는 `wait_seconds ?? DEFAULT_WAIT_SECONDS` 를 `[1, MAX_WAIT_SECONDS]` 클램프; `extra.signal` 전파
-- 브라우저 오픈은 신규 기동 시에만, best-effort (headless 도 URL 응답 보장)
+- 브라우저 오픈은 신규 기동과 저장 뒤의 재호출에서, best-effort (headless 도 URL 응답 보장)
 
 ## Boundaries
 

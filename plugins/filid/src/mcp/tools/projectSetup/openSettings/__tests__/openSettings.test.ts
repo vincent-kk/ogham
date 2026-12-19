@@ -130,6 +130,33 @@ describe('project_setup settings child', () => {
     expect(written.language).toBe('Korean');
   });
 
+  it('opens the page again after a save that no call was waiting for', async () => {
+    projectDir = mkdtempSync(join(tmpdir(), 'filid-settings-'));
+    const input = { path: projectDir, waitSeconds: 1 };
+    const pending = await handleOpenSettings(input);
+    lastUrl = pending.url;
+    const res = await fetch(saveUrl(pending.url), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        scope: 'project',
+        config: {
+          version: '3.0',
+          adapters: { mode: 'auto', enabled: [] },
+          rules: {},
+        },
+        ruleDocs: { selections: {}, resync: [] },
+      }),
+    });
+    expect(res.status).toBe(200);
+
+    const reopened = await handleOpenSettings(input);
+    expect(reopened.url).toBe(pending.url);
+    expect(openBrowser).toHaveBeenCalledTimes(2);
+    await handleOpenSettings(input);
+    expect(openBrowser).toHaveBeenCalledTimes(2);
+  });
+
   it('resolves closed when the page closes without saving', async () => {
     projectDir = mkdtempSync(join(tmpdir(), 'filid-settings-'));
     const pending = await handleOpenSettings({

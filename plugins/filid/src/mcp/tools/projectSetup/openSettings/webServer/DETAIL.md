@@ -9,7 +9,7 @@
 
 ## API Contracts
 
-- 저장·닫기와 서버 종료는 기다리는 호출을 settle한다. 대기는 bounded이며 취소된 호출을 새 waiter로 보존하지 않는다.
+- 저장·닫기와 서버 종료는 기다리는 호출을 settle한다. 대기는 bounded이며 취소된 호출을 새 waiter로 보존하지 않는다. 대기가 `pending`으로 끝나면 idle 시간을 처음부터 다시 센다. 그러지 않으면 이어서 기다릴 수 있다고 답한 직후 서버가 닫힌다.
 
 ## Acceptance Criteria
 

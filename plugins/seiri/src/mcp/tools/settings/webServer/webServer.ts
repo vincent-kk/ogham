@@ -68,6 +68,9 @@ export async function startSettingsServer(
         clearTimeout(timer);
         signal?.removeEventListener('abort', onAbort);
         settleResolvers = settleResolvers.filter((entry) => entry !== waiter);
+        // `pending` promises a session the caller can resume, so the idle
+        // countdown starts over instead of ending moments after the wait.
+        if (event.kind === 'pending') resetTimer();
         resolve(event);
       };
       const waiter = (event: SettleEvent): void => finish(event);

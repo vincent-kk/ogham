@@ -8,7 +8,7 @@ The `project_setup settings` child. It serves the v3 config and rule-document fo
 
 - 한 프로젝트의 pending 설정 세션은 재호출로 이어 기다릴 수 있다. 서로 다른 프로젝트는 같은 서버 상태를 공유하지 않는다.
 - 대기는 상한 안으로 제한하고 host abort signal을 전달한다. 호출이 끝나도 waiter가 남는 일을 막는다.
-- 브라우저 열기는 신규 기동에서만 best-effort로 수행한다. headless 환경도 URL로 세션을 이어갈 수 있어야 한다.
+- 브라우저 열기는 신규 기동과 저장 뒤의 재호출에서 best-effort로 수행한다. 저장한 사용자는 탭을 닫았을 수 있다. headless 환경도 URL로 세션을 이어갈 수 있어야 한다.
 
 ## Boundaries
 

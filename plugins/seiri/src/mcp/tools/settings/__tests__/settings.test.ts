@@ -3,9 +3,27 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 import { handleSettings } from '../settings.js';
+
+vi.mock('../utils/loadSettingsHtml.js', () => ({
+  loadSettingsHtml: () => '<html><body>"__SEIRI_STATE__"</body></html>',
+}));
+
+const openBrowser = vi.hoisted(() => vi.fn());
+vi.mock('@ogham/cross-platform', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@ogham/cross-platform')>()),
+  openBrowser,
+}));
 
 describe('settings action dispatch', () => {
   const tempDirs: string[] = [];
@@ -76,5 +94,45 @@ describe('settings action dispatch', () => {
     if (sync.action !== 'sync') throw new Error('expected sync output');
     expect(sync.result.applied).toBe(true);
     expect(existsSync(selectedStatus.target)).toBe(true);
+  });
+
+  it('opens the page again after a save that no call was waiting for', async () => {
+    const input = {
+      action: 'open',
+      project_root: seedRepo(),
+      wait_seconds: 1,
+    } as const;
+    const pending = await handleSettings(input);
+    if (pending.action !== 'open') throw new Error('expected open output');
+    const page = new URL(pending.url);
+    const post = (path: string, body: unknown): Promise<Response> =>
+      fetch(new URL(path + page.search, page), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: page.origin },
+        body: JSON.stringify(body),
+      });
+
+    try {
+      const body = {
+        scope: 'project',
+        config: { intervention: 'advisory' },
+        ruleDocs: { selections: {}, resync: [] },
+      };
+      const plan = (await (await post('/plan', body)).json()) as {
+        ruleDocs: { revision?: string };
+      };
+      const saved = await post('/save', {
+        ...body,
+        ruleDocs: { ...body.ruleDocs, revision: plan.ruleDocs.revision },
+      });
+      expect(await saved.json()).toMatchObject({ message: 'Saved' });
+
+      await handleSettings(input);
+      expect(openBrowser).toHaveBeenCalledTimes(2);
+      await handleSettings(input);
+      expect(openBrowser).toHaveBeenCalledTimes(2);
+    } finally {
+      await post('/close', {});
+    }
   });
 });

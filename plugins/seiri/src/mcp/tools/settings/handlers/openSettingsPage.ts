@@ -20,6 +20,8 @@ export const MAX_WAIT_SECONDS = 600;
 
 interface ActiveServer extends SettingsServerInstance {
   projectRoot: string;
+  /** True once a save succeeded, whether or not a call was waiting for it; the next open call shows the page again. */
+  saved: boolean;
 }
 
 let currentServer: ActiveServer | null = null;
@@ -31,7 +33,8 @@ let currentServer: ActiveServer | null = null;
  *
  * The wait is what lets the setup skill continue in the same turn instead
  * of handing the user a URL and stopping. `pending` keeps the server
- * alive so a repeat call resumes the same session.
+ * alive so a repeat call resumes the same session. After a save, the next
+ * call opens the browser again, because the user may have closed the tab.
  */
 export async function openSettingsPage(
   input: SettingsInput,
@@ -53,15 +56,23 @@ export async function openSettingsPage(
       settingsHtml: loadSettingsHtml(),
       loadState: () => buildSettingsState(root, plugin),
       planSave: (body) => planSave(root, plugin, body),
-      persistSave: (body) => persistSave(root, plugin, body),
+      persistSave: (body) => {
+        const summary = persistSave(root, plugin, body);
+        if (currentServer && summary.ruleDocs.applied)
+          currentServer.saved = true;
+        return summary;
+      },
       onClose: () => {
         currentServer = null;
       },
     });
-    currentServer = { ...handle, projectRoot: root };
+    currentServer = { ...handle, projectRoot: root, saved: false };
     // openBrowser honours OGHAM_NO_BROWSER (e2e / headless) and no-ops on
     // failure; the URL is returned regardless so callers can surface it.
     openBrowser(handle.url);
+  } else if (currentServer.saved) {
+    currentServer.saved = false;
+    openBrowser(currentServer.url);
   }
 
   const server = currentServer;

@@ -124,6 +124,29 @@ describe('open_settings tool', () => {
     expect(written.provider).toBe('local');
   });
 
+  it('opens the page again after a save that no call was waiting for', async () => {
+    projectDir = mkdtempSync(join(tmpdir(), 'imbas-settings-'));
+    const input = { project_root: projectDir, wait_seconds: 1 };
+    const pending = await handleOpenSettings(input);
+    lastUrl = pending.url;
+    const res = await fetch(saveUrl(pending.url), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        scope: 'project',
+        config: { ...DEFAULT_CONFIG, provider: 'local' },
+        options: { provision_labels: false },
+      }),
+    });
+    expect(res.status).toBe(200);
+
+    const reopened = await handleOpenSettings(input);
+    expect(reopened.url).toBe(pending.url);
+    expect(openBrowser).toHaveBeenCalledTimes(2);
+    await handleOpenSettings(input);
+    expect(openBrowser).toHaveBeenCalledTimes(2);
+  });
+
   it('resolves closed when the page closes without saving', async () => {
     projectDir = mkdtempSync(join(tmpdir(), 'imbas-settings-'));
     const pending = await handleOpenSettings({

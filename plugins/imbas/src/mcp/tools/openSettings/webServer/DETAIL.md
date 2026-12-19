@@ -8,7 +8,7 @@
 - lifecycle 은 closure 반환값으로만 노출한다. 모듈 전역 mutable state 를 두면 한 프로세스에서 두 번째 기동이 첫 번째의 waiter 를 덮어쓴다.
 - token 값을 응답 본문에 echo 하지 않는다.
 - 저장 페이로드는 `SettingsSaveBodySchema` 로 검증한 뒤에만 core 함수에 넘긴다.
-- idle 5분에 자동 종료하되, 활성 waiter 가 있으면 타이머를 연장한다. 요청마다 타이머를 리셋하고, 테스트는 `idleMs` 옵션으로 단축한다.
+- idle 5분에 자동 종료하되, 활성 waiter 가 있으면 타이머를 연장하고, 대기가 `pending` 으로 끝나면 처음부터 다시 센다. 그러지 않으면 "아직 열려 있다"고 답한 직후 서버가 닫힌다. 요청마다 타이머를 리셋하고, 테스트는 `idleMs` 옵션으로 단축한다.
 
 ## API Contracts
 

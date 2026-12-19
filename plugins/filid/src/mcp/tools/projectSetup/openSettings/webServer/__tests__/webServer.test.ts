@@ -294,6 +294,16 @@ describe('filid settings web server', () => {
     handle = null;
   });
 
+  it('keeps serving a full idle period after a wait ends pending', async () => {
+    const h = await start({ idleMs: 600 });
+    const settled = h.awaitSettled(0.6);
+    await new Promise((r) => setTimeout(r, 100));
+    await fetch(urlFor(h, '/'));
+    await expect(settled).resolves.toEqual({ kind: 'pending' });
+    await new Promise((r) => setTimeout(r, 250));
+    expect((await fetch(urlFor(h, '/'))).status).toBe(200);
+  });
+
   it('close is idempotent and fires onClose once', async () => {
     let closedCount = 0;
     let didClose!: () => void;

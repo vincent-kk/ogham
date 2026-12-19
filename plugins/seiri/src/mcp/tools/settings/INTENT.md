@@ -8,7 +8,7 @@
 
 - `action` 은 `open`·`status`·`manifest`·`plan`·`sync` 다섯 값이다.
 - `open` 은 `127.0.0.1` 전용 서버와 bounded long-poll 을 사용하며 `extra.signal` 을 전파한다.
-- 모듈 레벨 서버 싱글톤은 `pending` 재호출을 이어 받고 다른 프로젝트 요청에서 교체된다.
+- 모듈 레벨 서버 싱글톤은 `pending` 재호출을 이어 받고, 저장 뒤의 재호출에서는 브라우저를 다시 열고, 다른 프로젝트 요청에서 교체된다.
 - 헤드리스 `plan` 과 `sync`, 브라우저 `/plan` 과 `/save` 는 같은 core 계획·적용 함수를 경유한다.
 - 프로젝트 루트는 `project_root` 로 받고 `@ogham/cross-platform` 의 `projectRoot(path?)` 로 해석한다.
 - 모든 응답은 입력과 같은 `action` 판별 키를 갖는다.

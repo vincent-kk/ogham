@@ -10,6 +10,7 @@
 - Validate raw v3 file documents and persist their shorthand through configLoader.
 - Preserve managed rule-document selection and resynchronization behavior.
 - Bound each wait and return a resumable URL when the form is still pending.
+- After a save, whether or not a call was waiting for it, the next call opens the browser again: the user may have closed the tab, and the call would otherwise wait on a page nobody sees.
 
 ## API Contracts
 

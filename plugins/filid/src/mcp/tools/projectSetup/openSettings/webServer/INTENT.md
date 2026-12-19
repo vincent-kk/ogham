@@ -13,7 +13,7 @@
 - 응답 본문 형태: `{ success: bool, message?, errors?, ...data }`
 - `__FILID_STATE__` 슬롯에 `escapeJsonForHtml` 직렬화 상태 주입
 - `/save` 성공이 waiter 를 `{ kind: 'saved', summary }` 로 settle; `/close` 와 서버 종료는 `{ kind: 'closed' }` 로 settle
-- idle 5 분 자동 종료 — 단, 활성 waiter 가 있으면 연장 (작성 중 폼 보호)
+- idle 5 분 자동 종료 — 단, 활성 waiter 가 있으면 연장하고 (작성 중 폼 보호), `pending` 으로 끝나면 다시 센다
 - 요청마다 idle 타이머 리셋; 테스트는 `idleMs` 옵션으로 단축
 
 ## Boundaries
