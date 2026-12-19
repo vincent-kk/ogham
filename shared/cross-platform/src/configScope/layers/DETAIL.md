@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- 초기 설정 범위는 `resolveInitialConfigScope` 한 곳에서 결정한다. project 원문이 있으면 project, user 원문만 있으면 user, 둘 다 없으면 project다. 빈 객체도 존재하는 설정이다.
+- 초기 설정 범위는 `resolveInitialConfigScope` 한 곳에서 결정한다. project 원문이 있으면 project, user 원문만 있으면 user, 둘 다 없으면 호출부가 둘째 인자로 넘긴 범위이며 그 기본값은 project다. 빈 객체도 존재하는 설정이다. 둘째 인자는 처음 설정할 때 user 레이어에서 시작해야 하는 플러그인이 판단 함수를 따로 두지 않게 한다.
 
 - user와 project 두 config 레이어 파일의 절대 경로를 정하고, 읽고, 한 레이어를
   원자적으로 교체하고, 소비자가 한 번에 조회할 `ConfigScopeState` 로 조립한다.
@@ -16,7 +16,7 @@
 
 ## API Contracts
 
-- `resolveInitialConfigScope(layers: { user: object | null; project: object | null }): ConfigScope`는 디스크 조회·변경 없이 초기 선택만 반환한다. 서버가 `initialScope`로 페이지에 전달하고 이후 사용자 선택은 페이지가 보존한다.
+- `resolveInitialConfigScope(layers: { user: object | null; project: object | null }, fresh?: ConfigScope): ConfigScope`는 디스크 조회·변경 없이 초기 선택만 반환한다. 서버가 `initialScope`로 페이지에 전달하고 이후 사용자 선택은 페이지가 보존한다.
 
 외부 소비자는 `@ogham/cross-platform` 패키지 루트에서 이 API를 가져온다.
 

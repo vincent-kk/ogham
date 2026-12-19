@@ -64,6 +64,8 @@ Planning method: seiri:write-plan의 기본 방식 (사용자가 지정한 절�
 | 사용자 영역과 저장소 영역의 규칙 경로가 같을 수 있다. | 두 경로가 같으면 다른 위치를 지우지 않도록 했다. |
 | 같은 검사가 두 시험 파일에 있다. | 한 곳에만 두었다. |
 
+실행하며 바꾼 것이 하나 있다. 타입 검사는 `node scripts/typecheckAll.mjs`가 아니라 `yarn typecheck`로 돌린다. 샌드박스 안에서는 설치된 플러그인의 폴더에 타입 검사의 캐시 파일을 쓸 수 없어 검사가 실패한다.
+
 ## 블루프린트와 달라지는 점
 
 계획을 세우며 코드를 읽어 보니 블루프린트와 맞지 않는 곳이 있어, 블루프린트를 함께 고쳤다.
@@ -526,7 +528,7 @@ One commit per stage. In each stage write the documents first, then the code. Ev
 
 **Gates:**
 - CHECK: `yarn workspace @ogham/cross-platform test:run src/configScope && yarn node -e "console.log('CP_SCOPE_OK')"` / EXPECT: `CP_SCOPE_OK`
-- CHECK: `node scripts/typecheckAll.mjs --only=@ogham/cross-platform,@ogham/seiri && echo CP_TYPECHECK_OK` / EXPECT: `CP_TYPECHECK_OK`
+- CHECK: `yarn typecheck --only=@ogham/cross-platform,@ogham/seiri && yarn node -e "console.log('CP_TYPECHECK_OK')"` / EXPECT: `CP_TYPECHECK_OK`
 
 ### Stage 1: package scaffold and registration
 
@@ -576,7 +578,7 @@ One commit per stage. In each stage write the documents first, then the code. Ev
 **Commit:** the files above plus `yarn.lock`.
 
 **Gate:**
-- CHECK: `node scripts/typecheckAll.mjs --only=@ogham/blas && echo BLAS_TYPECHECK_OK` / EXPECT: `BLAS_TYPECHECK_OK`
+- CHECK: `yarn typecheck --only=@ogham/blas && yarn node -e "console.log('BLAS_TYPECHECK_OK')"` / EXPECT: `BLAS_TYPECHECK_OK`
 
 ### Stage 2: rule lines and composition
 
@@ -626,7 +628,7 @@ One commit per stage. In each stage write the documents first, then the code. Ev
 **Commit:** the files above.
 
 **Gates** (the typecheck gate builds the shared `dist` that vitest needs, so run it first):
-- CHECK: `node scripts/typecheckAll.mjs --only=@ogham/blas && echo BLAS_TYPECHECK_OK` / EXPECT: `BLAS_TYPECHECK_OK`
+- CHECK: `yarn typecheck --only=@ogham/blas && yarn node -e "console.log('BLAS_TYPECHECK_OK')"` / EXPECT: `BLAS_TYPECHECK_OK`
 - CHECK: `yarn workspace @ogham/blas test:run src/core/ruleFile/__tests__/composePolicy.test.ts && yarn node -e "console.log('BLAS_COMPOSE_OK')"` / EXPECT: `BLAS_COMPOSE_OK`
 
 ### Stage 3: config layers and deployment
@@ -919,7 +921,7 @@ Deploys one rule file, `blas_writing-policy.md`, to the user or the project rule
 - CHECK: `yarn workspace @ogham/blas build && yarn node -e "console.log('BLAS_BUILD_OK')"` / EXPECT: `BLAS_BUILD_OK`
 - CHECK: `yarn plugin:adapters:check && yarn node -e "console.log('ADAPTERS_OK')"` / EXPECT: `ADAPTERS_OK`
 - CHECK: `yarn workspace @ogham/blas test:run && yarn node -e "console.log('BLAS_UNIT_OK')"` / EXPECT: `BLAS_UNIT_OK`
-- CHECK: `node scripts/typecheckAll.mjs && echo ALL_TYPECHECK_OK` / EXPECT: `ALL_TYPECHECK_OK` (the build config excludes test files and vitest does not type-check, so this is the only check that covers tests written after Stage 4)
+- CHECK: `yarn typecheck && yarn node -e "console.log('ALL_TYPECHECK_OK')"` / EXPECT: `ALL_TYPECHECK_OK` (the build config excludes test files and vitest does not type-check, so this is the only check that covers tests written after Stage 4)
 - CHECK: `node --test scripts/__tests__/*.test.mjs && echo SCRIPTS_TESTS_OK` / EXPECT: `SCRIPTS_TESTS_OK`
 
 Run the Stage 1 typecheck gate again at the end of every stage from 5 on.

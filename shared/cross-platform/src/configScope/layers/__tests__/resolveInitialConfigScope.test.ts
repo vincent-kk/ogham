@@ -14,4 +14,16 @@ describe("initial settings scope", () => {
       expect(resolveInitialConfigScope({ user, project })).toBe(expected);
     },
   );
+
+  it.each([
+    { user: null, project: null, expected: "user" },
+    { user: null, project: {}, expected: "project" },
+  ])(
+    "selects $expected for user=$user project=$project when a fresh setup starts on user",
+    ({ user, project, expected }) => {
+      expect(resolveInitialConfigScope({ user, project }, "user")).toBe(
+        expected,
+      );
+    },
+  );
 });
