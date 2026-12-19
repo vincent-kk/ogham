@@ -27,6 +27,7 @@ This skill governs the text of the document. The reply around it follows the ses
 
 ## Leave out
 
+- Anything the material does not state, at every revision level: a value, type, default, limit, unit, error, command or step. Absence is not a value: "none", "optional" and "no limit" are claims too. Leave the missing item out, with its column or row, and do not list what is missing. Leave a marked blank only where the reader cannot carry out a stated step without the item, such as `[location of the old certificate]` in a rollback.
 - Prose in place of a list, a table or a sequence of steps.
 - Two requirements or two steps merged into one sentence, and a condition moved away from the item it limits.
 - A changed modal: "must" into "should", "may" into "can", a keyword into a paraphrase.
@@ -37,5 +38,5 @@ This skill governs the text of the document. The reply around it follows the ses
 
 1. Sort each block: requirement, reference entry, procedure or explanation. An explanatory passage is prose; it follows the writing policy alone.
 2. Write or revise block by block in the form above.
-3. Compare with the source: the requirements, steps and rows that remain keep their order and their keywords.
+3. Compare with the source: the requirements, steps and rows that remain keep their order and their keywords, and every value, condition and step has a source there.
 4. Return the document alone, with no preface and no summary of edits. Write to a file only when asked to.
