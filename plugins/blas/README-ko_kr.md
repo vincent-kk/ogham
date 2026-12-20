@@ -33,18 +33,25 @@ blas는 사용자의 말투를 저장하거나 흉내 내지 않고, 정규식�
 
 파일은 `blas_writing-policy.md` 하나이며, 고른 줄로 짠다. 취향을 모두 고르면 다음과 같다.
 
-```text
-When writing or revising a document:
+```markdown
+# Writing Policy
+
+## When writing or revising a document:
+
 - Follow Grice's maxims.
 - Omit needless words.
 - Write terms in full.
 - Put statements in positive form.
 - Use definite, specific, concrete language.
-When writing a document:
+
+## When writing a document:
+
 - Explain an operation as precondition, action, result.
 - Argue from stated definitions and premises.
 - Write for a reader who lacks your context.
-When revising a document:
+
+## When revising a document:
+
 - Revise as a copyedit.
 - Keep every claim as strong as the source states it: the same certainty, scope and frequency.
 - Keep numbers, names, dates, quotations, code and identifiers exactly as written.

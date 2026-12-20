@@ -43,26 +43,38 @@ const KEEP_LINES = [
 ];
 
 const ALL_ON = [
-  'When writing or revising a document:',
+  '# Writing Policy',
+  '',
+  '## When writing or revising a document:',
+  '',
   "- Follow Grice's maxims.",
   '- Omit needless words.',
   '- Write terms in full.',
   '- Put statements in positive form.',
   '- Use definite, specific, concrete language.',
-  'When writing a document:',
+  '',
+  '## When writing a document:',
+  '',
   '- Explain an operation as precondition, action, result.',
   '- Argue from stated definitions and premises.',
   '- Write for a reader who lacks your context.',
-  'When revising a document:',
+  '',
+  '## When revising a document:',
+  '',
   '- Revise as a copyedit.',
   ...KEEP_LINES,
 ].join('\n');
 
 const NONE = [
-  'When writing or revising a document:',
+  '# Writing Policy',
+  '',
+  '## When writing or revising a document:',
+  '',
   "- Follow Grice's maxims.",
   '- Omit needless words.',
-  'When revising a document:',
+  '',
+  '## When revising a document:',
+  '',
   '- Revise as a copyedit.',
   ...KEEP_LINES,
 ].join('\n');
@@ -96,28 +108,28 @@ afterEach(() => {
 });
 
 describe('policy composition', () => {
-  it('composes all six tastes at copyedit into the 14-line block', () => {
+  it('composes all six tastes at copyedit into the 21-line block', () => {
     const text = composePolicy(source, choose('copyedit', ALL_TASTES));
     expect(text).toBe(ALL_ON + '\n');
-    expect(text.trimEnd().length).toBe(587);
+    expect(text.trimEnd().length).toBe(619);
   });
 
-  it('composes no tastes into the 7-line block', () => {
+  it('composes no tastes into the 12-line block', () => {
     const text = composePolicy(source, choose('copyedit', []));
     expect(text).toBe(NONE + '\n');
-    expect(text.trimEnd().length).toBe(312);
+    expect(text.trimEnd().length).toBe(339);
   });
 
   it('places the level line first in the revise group for every level', () => {
     const expected = ['proofread', 'copyedit', 'line edit', 'rewrite'];
     LEVELS.forEach((level, index) => {
       const lines = composePolicy(source, choose(level, [])).split('\n');
-      const header = lines.indexOf('When revising a document:');
-      expect(lines[header + 1]).toBe(`- Revise as a ${expected[index]}.`);
+      const header = lines.indexOf('## When revising a document:');
+      expect(lines[header + 2]).toBe(`- Revise as a ${expected[index]}.`);
     });
   });
 
-  it('emits three headers in order when only write-scope tastes are selected', () => {
+  it('emits the title and three headers in order when only write-scope tastes are selected', () => {
     const lines = composePolicy(
       source,
       choose('proofread', ['operation-contract', 'outside-reader']),
@@ -126,9 +138,10 @@ describe('policy composition', () => {
       (line) => !line.startsWith('- ') && line !== '',
     );
     expect(headers).toEqual([
-      'When writing or revising a document:',
-      'When writing a document:',
-      'When revising a document:',
+      '# Writing Policy',
+      '## When writing or revising a document:',
+      '## When writing a document:',
+      '## When revising a document:',
     ]);
   });
 });

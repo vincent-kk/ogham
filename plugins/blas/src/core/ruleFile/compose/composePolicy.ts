@@ -1,5 +1,9 @@
 import { LEVEL_KEY_PREFIX } from '../../../constants/levels.js';
-import { SCOPE_HEADERS, SCOPE_ORDER } from '../../../constants/policy.js';
+import {
+  POLICY_TITLE,
+  SCOPE_HEADERS,
+  SCOPE_ORDER,
+} from '../../../constants/policy.js';
 import type { BlasConfig } from '../../../types/config.js';
 import type { PolicySource, RuleLine } from '../../../types/manifest.js';
 
@@ -21,23 +25,24 @@ function textOf(source: PolicySource, key: string): string {
  *
  * @param source - Manifest and rule-line texts; every manifest key needs a text.
  * @param config - Selection to compose; basic lines are always included.
- * @returns Scope groups in the order both, write, revise, each a header and
- *   its bulleted lines, joined by line feeds and ending in one line feed.
+ * @returns Markdown: the title, then the scope groups in the order both, write,
+ *   revise, each a heading and its bulleted lines. One blank line separates the
+ *   title, each heading and each list; the text ends in one line feed.
  * @throws Error when a selected manifest key has no text in `source`.
  */
 export function composePolicy(
   source: PolicySource,
   config: BlasConfig,
 ): string {
-  const groups = SCOPE_ORDER.flatMap((scope) => {
+  const blocks = SCOPE_ORDER.flatMap((scope) => {
     const lines = source.manifest.lines.filter(
       (line) => line.scope === scope && isSelected(line, config),
     );
     if (lines.length === 0) return [];
     return [
       SCOPE_HEADERS[scope],
-      ...lines.map((line) => `- ${textOf(source, line.key)}`),
+      lines.map((line) => `- ${textOf(source, line.key)}`).join('\n'),
     ];
   });
-  return groups.join('\n') + '\n';
+  return [POLICY_TITLE, ...blocks].join('\n\n') + '\n';
 }

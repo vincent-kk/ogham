@@ -21,7 +21,7 @@ import {
 
 useSettingsSession();
 
-const POLICY_LINES = 7;
+const POLICY_LINES = 12;
 
 async function previewLines(page: Page): Promise<string[]> {
   const text = await page.locator('#preview-file').textContent();
@@ -53,7 +53,7 @@ test('serves the built page with state and rejects a missing token', async ({
     join(session.stateDir, 'rules', POLICY_FILE),
   );
   await expect(page.locator('#preview-file')).toContainText(
-    'When writing or revising a document:',
+    '## When writing or revising a document:',
   );
   expect(await previewLines(page)).toHaveLength(POLICY_LINES);
 });
