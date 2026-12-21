@@ -21,6 +21,7 @@ import { isAttributedToUnknownFile } from '../../utils/isAttributedToUnknownFile
 import type { RestructureInput } from '../types/restructureTypes.js';
 import { describeFilesOutsideFactsScope } from '../utils/describeFilesOutsideFactsScope.js';
 import { describeUnknownFilesPostcondition } from '../utils/describeUnknownFilesPostcondition.js';
+import { isDiagnosticRelevantToPlan } from '../utils/planRelevance/isDiagnosticRelevantToPlan.js';
 import { readRestructurePlan } from '../utils/readRestructurePlan.js';
 
 type RestructureValidationInput = Extract<
@@ -62,14 +63,20 @@ export async function validateRestructurePlan(
     : result.unknownFiles.relevant.length;
   const hasEvidenceGap =
     unknownFileCount > 0 ||
-    context.diagnostics.some(
-      (diagnostic) =>
-        affectsAnalysisAxis(diagnostic, RESTRUCTURE_ANALYSIS_AXES) &&
-        !isAttributedToUnknownFile(
-          diagnostic,
-          result.unknownFiles.other,
-          context.snapshot.projectRoot,
-        ),
+    context.diagnostics.some((diagnostic) =>
+      isPostcondition
+        ? affectsAnalysisAxis(diagnostic, RESTRUCTURE_ANALYSIS_AXES) &&
+          !isAttributedToUnknownFile(
+            diagnostic,
+            result.unknownFiles.other,
+            context.snapshot.projectRoot,
+          )
+        : isDiagnosticRelevantToPlan(
+            diagnostic,
+            context.snapshot,
+            plan,
+            result.unknownFiles.other,
+          ),
     );
   const status = !result.valid
     ? TOOL_STATUSES.VIOLATIONS
