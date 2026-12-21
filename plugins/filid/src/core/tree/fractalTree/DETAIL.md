@@ -5,6 +5,7 @@
 - `readdirSync(..., { withFileTypes: true })` recursion으로 root와 descendants를 탐색한다.
 - Apply built-in `ScanOptions.exclude`, config `ignore`, and config `structure.excludeFromScan` project-relative patterns through one path-and-ancestor matcher. A matching directory is pruned; matching files are absent from both peer files and the flat scanned path list.
 - git이 무시하고 추적하지도 않는 path는 directory에서도 peer file에서도 evidence가 되지 않는다. 판정은 `lib/createIgnoreFilter`가 scan 시작에 한 번 만든 filter가 맡고, git이 없거나 root가 work tree 밖이면 filter는 항상 false를 돌려준다.
+- root가 아닌 directory가 `.git` 항목(파일 또는 directory)을 가지면 그 directory는 다른 저장소의 root이므로 node도 peer file도 되지 않는다. worktree, submodule, 중첩 clone이 해당한다. 진단은 만들지 않는다 — 제외는 증거 대상이 아니다. 판정은 `lib/isRepositoryRoot`가 맡는다.
 - 각 directory의 document, peer file과 adapter entry/framework evidence를 수집한다.
 - snapshot이 ownership map을 제공하면 ambiguous/unsupported entry point descriptor를 tree 분류에 사용하지 않는다.
 - `kind: 'manifest'` descriptor는 그 ownership 필터에서 제외한다. ownership map은 adapter가 발견한 **source file**로 만들어지고 manifest는 source file이 아니라 선언 파일이라 그 map에 결코 들어오지 않는다 — 필터를 그대로 적용하면 snapshot 경로에서만 manifest entry가 사라져 tree와 adapter 보고가 갈린다. 필터의 목적인 "소유가 모호한 descriptor가 분류를 유도하는 것"은 manifest에 해당하지 않는다: manifest는 분류하지 않는 kind이고 descriptor가 adapter ID를 스스로 밝힌다.
@@ -44,6 +45,7 @@
 
 - `listScannedFilePaths`가 돌려주는 집합은 같은 root·option에서 `scanProject`가 모은 `peerFiles`의 합집합과 정확히 같다.
 - git이 무시하는 파일, dot 항목, 제외 디렉터리 안의 파일, 깊이 한계를 넘는 디렉터리의 파일은 목록에 없다.
+- 루트가 아닌 중첩 저장소(`.git` 항목을 가진 디렉터리) 안의 파일은 목록에 없다.
 
 ### AC-fractal-tree-entry — adapter ownership
 

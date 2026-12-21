@@ -9,6 +9,7 @@ import { type Dirent, readdirSync, realpathSync } from 'node:fs';
 import { extname, join } from 'node:path';
 
 import { createIgnoreFilter } from '../../../../lib/createIgnoreFilter.js';
+import { isRepositoryRoot } from '../../../../lib/isRepositoryRoot.js';
 import { memoizeWithinRequest } from '../../../../lib/memoizeWithinRequest.js';
 import {
   EXCLUDED_DIRECTORY_NAMES,
@@ -78,7 +79,11 @@ export function walkSourceTree(projectRoot: string): SourceTreeWalk {
             continue;
           }
           if (entry.isDirectory()) {
-            if (!EXCLUDED_DIRECTORY_NAMES.has(entry.name)) visit(path);
+            if (
+              !EXCLUDED_DIRECTORY_NAMES.has(entry.name) &&
+              !isRepositoryRoot(path)
+            )
+              visit(path);
             continue;
           }
           if (entry.isFile() && hasSourceExtension(entry))

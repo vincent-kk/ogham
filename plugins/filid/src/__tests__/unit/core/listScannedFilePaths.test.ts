@@ -146,4 +146,20 @@ describe('listScannedFilePaths', () => {
 
     expect(actual).toEqual(['Zeta.ts', 'alpha.ts']);
   });
+
+  it('leaves out a nested repository, in both the flat list and the scan', async () => {
+    const root = createProject({
+      'nested/.git': 'gitdir: /elsewhere',
+      'nested/src/a.ts': 'export const a = 1;',
+      'kept/b.ts': 'export const b = 1;',
+    });
+
+    const listed = await listScannedFilePaths(root);
+    const scanned = await scannedPeerFiles(root);
+
+    expect(listed.some((path) => path.startsWith('nested/'))).toBe(false);
+    expect(scanned.some((path) => path.startsWith('nested/'))).toBe(false);
+    expect(listed).toContain('kept/b.ts');
+    expect(scanned).toContain('kept/b.ts');
+  });
 });
