@@ -27,11 +27,11 @@ Use `enrich-docs` when only documents need improvement.
 
 ### 0. Bootstrap facts
 
-Run the [facts bootstrap](../.shared/facts-bootstrap.md) for the project root, then continue to step 1 in the same turn. Facts are settled twice in this skill: once here, so the plan reads a current graph, and once after every move lands (step 5) — never in between. A submission made while files are moving is measured against a tree that keeps changing, so its epoch moves and nothing settles.
+Set `PLAN_ROOT` to the absolute path every `restructure` and `facts` call in this run passes as `path`. Run the [facts bootstrap](../.shared/facts-bootstrap.md) with `PROJECT_ROOT` = `PLAN_ROOT`, then continue to step 1 in the same turn. Pass `FILID_PLUGIN_ROOT` = `${CLAUDE_PLUGIN_ROOT}` and `FILID_SKILL_DIR` = `<skill-directory>` to it: some hosts write the plugin's absolute directory into the first when they load this skill, `<skill-directory>` is this skill's own directory, and the bootstrap resolves the extractor from those values. Facts are settled twice in this skill: once here, so the plan reads a current graph, and once after every move lands (step 5) — never in between. A submission made while files are moving is measured against a tree that keeps changing, so its epoch moves and nothing settles.
 
 ### 1. Create the read-only plan
 
-Translate explicit placement requests into `RestructurePlanInput` and call `restructure` with `action: "plan"`. Read the persisted artifact's `.data`; verify its artifact hash. Stop when the envelope is non-`ok` or the plan contains unresolved moves. The summary, each unresolved `decisions[]` entry, diagnostic and finding carry `nextAction`: follow it, or report it verbatim when you cannot.
+Translate explicit placement requests into `RestructurePlanInput` and call `restructure` with `action: "plan"` and `path: PLAN_ROOT`. Read the persisted artifact's `.data`; verify its artifact hash. Stop when the envelope is non-`ok` or the plan contains unresolved moves. The summary, each unresolved `decisions[]` entry, diagnostic and finding carry `nextAction`: follow it, or report it verbatim when you cannot.
 
 A request whose computed target equals its current path arrives in `alreadyPlaced`, never in `moves`. Report it as already correctly placed, execute nothing for it, and do not treat it as a failure. Its `affectedImports` is empty; a directory move in the same plan may still carry it along.
 
@@ -57,13 +57,13 @@ Filid MCP never moves a file and never rewrites an import. This skill does not t
 
 Every move and every import edit is done, so the tree is still again. In this order, in the same turn:
 
-1. Run the [facts bootstrap](../.shared/facts-bootstrap.md) once for the whole repository — one `status`, one extraction over the list it names, one `submit`. Moved files are new paths and their consumers changed, so a partial batch leaves the graph half-old.
-2. Have a **separate subagent** extract the same scope with its own Bash call and send `mcp__plugin_filid_tools__facts({ action: "compare", path: PROJECT_ROOT, file: <its extraction output> })` — no `generationId`, since this settles the live store rather than a review generation. That subagent reports what the comparison returned and judges nothing: an actor that confirms its own reading confirms nothing.
+1. Run the [facts bootstrap](../.shared/facts-bootstrap.md) once for `PLAN_ROOT` — one `status`, one extraction over the list it names, one `submit`. Moved files are new paths and their consumers changed, so a partial batch leaves the graph half-old.
+2. Have a **separate subagent** extract the same scope with its own Bash call, with `--root` equal to `PLAN_ROOT`, and send `mcp__plugin_filid_tools__facts({ action: "compare", path: PROJECT_ROOT, file: <its extraction output> })` — no `generationId`, since this settles the live store rather than a review generation. That subagent reports what the comparison returned and judges nothing: an actor that confirms its own reading confirms nothing.
 3. Adjudicate the items the comparison opened, through the bootstrap's adjudicate step. A `dismiss` is confirmed by a different subagent there, not here.
 
 ### 6. Validate exact postconditions
 
-Call `restructure` with `action: "postcondition"` and the same artifact. Source absence, target presence, required artifacts, imports, boundaries, and DAG must all pass. Report a postcondition failure as failure; do not silently replan.
+Call `restructure` with `action: "postcondition"` and the same artifact. Source absence, target presence, required artifacts, imports, boundaries, the node rules of each fractal the plan created, and DAG must all pass. Report a postcondition failure as failure; do not silently replan.
 
 A postcondition that comes back `indeterminate` because the graph holds unknown files names those files: bootstrap them (step 5.1) and call `postcondition` again. Two findings are facts work, and each one's `nextAction` is the contract: a reported reference that sits in a comment or a string is re-extracted with a tool that does not report it, submitted — which returns it as a `coverage-shrank` item — and then dismissed through `adjudicate` with a second actor confirming, never by editing the consumer to satisfy the reader; an entry point whose exports nothing states is re-extracted alone with a tool that reports that section, or attested. Follow the sentence the response carries rather than reporting either upward.
 

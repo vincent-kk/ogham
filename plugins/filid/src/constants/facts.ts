@@ -240,7 +240,7 @@ export const FACTS_REFERENCE_FALLBACK_PATTERN =
  * arrives here from any axis can finish it without reading another document.
  */
 export const FACTS_RECORD_UNAVAILABLE_NEXT_ACTION =
-  'Run the facts bootstrap for this project: call facts status, extract the files it lists with the extraction program named in its output requirement, and submit those records with the resolutionEpoch it returned. Report this axis as indeterminate until a usable record exists for the file, never as passing.';
+  'Run the facts bootstrap with the same path this call was given: call facts status with that path, extract the files it lists against that path with the extraction program named in its output requirement, and submit those records to that path with the resolutionEpoch it returned. Facts are stored per path, so records settled for an enclosing or enclosed path do not answer this call. Report this axis as indeterminate until a usable record exists for the file, never as passing.';
 
 /**
  * Next action for a record that binds but reports nothing on one axis.

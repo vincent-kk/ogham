@@ -23,6 +23,13 @@ function toolCalls(document: string, toolName: string): string[] {
 }
 
 describe('revalidate measurement scope contract', () => {
+  it('bootstraps facts at each exact scope path before its first validate', () => {
+    const step3 = skill.slice(skill.indexOf('## Step 3'));
+    expect(step3).toContain('exact scope path');
+    expect(step3).toContain('](../.shared/facts-bootstrap.md)');
+    expect(reference).toContain('once per distinct scope path');
+  });
+
   it('widens uncertain evidence without hiding an exact surviving finding', () => {
     expect(skill).toContain('`fractal_inspect` `resolve` batch');
     expect(reference).toMatch(

@@ -32,7 +32,7 @@ Run all phases in one continuous operation. Large payloads and artifacts are int
 
 ### Phase 0 — Facts Bootstrap
 
-Run the [facts bootstrap](../.shared/facts-bootstrap.md) for the project root, then continue to Phase 1 in the same turn.
+Run the [facts bootstrap](../.shared/facts-bootstrap.md) for the project root, then continue to Phase 1 in the same turn. Pass `FILID_PLUGIN_ROOT` = `${CLAUDE_PLUGIN_ROOT}` and `FILID_SKILL_DIR` = `<skill-directory>` to it: some hosts write the plugin's absolute directory into the first when they load this skill, `<skill-directory>` is this skill's own directory, and the bootstrap resolves the extractor from those values.
 
 ### Phase 1 — Snapshot Summary
 

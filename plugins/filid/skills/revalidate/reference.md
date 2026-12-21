@@ -46,6 +46,8 @@ Read `data.results`, or the artifact's results when inline `data` is absent, and
 
 Before measuring, normalize the accepted item's project-relative `Path` against `PROJECT_ROOT`. At every scope compare violations by the original normalized `(Rule, Path)` identity — `ruleId` plus absolute violation `path` — never by aggregate counts.
 
+Facts are stored per path, so run the facts bootstrap once per distinct scope path, with that path as `PROJECT_ROOT`, before the first `validate` there; a record settled for another path does not answer it. A scope whose bootstrap cannot finish leaves its items `inconclusive`.
+
 Apply this precedence at each scope:
 
 1. Any exact matching violation stops widening. The item is `unresolved` when its path is in the delta and `unapplied` otherwise.
