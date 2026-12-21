@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import {
   chmodSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -102,6 +103,19 @@ describe('filid-facts command line', () => {
     expect(run.stderr.trim().split('\n')).toHaveLength(1);
     expect(run.stderr).toContain('gone.ts');
     expect(existsSync(out)).toBe(false);
+  }, 30_000);
+
+  it('tallies a listed directory as rejected without refusing the run', () => {
+    mkdirSync(join(root, 'dir'));
+    const out = join(outside, 'dir-listed.json');
+    const run = runProgram(
+      ['--root', root, '--out', out, '--files-from', '-'],
+      'a.ts\ndir\n',
+    );
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain('"rejected":1');
+    const records = JSON.parse(readFileSync(out, 'utf8')) as FileFacts[];
+    expect(records.map(({ path }) => path)).toContain('a.ts');
   }, 30_000);
 
   it('writes the same bytes for relative output paths in different directories', () => {
