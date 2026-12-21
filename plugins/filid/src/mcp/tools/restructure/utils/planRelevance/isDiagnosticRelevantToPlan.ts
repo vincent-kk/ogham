@@ -2,6 +2,7 @@ import { portableResolve } from '@ogham/cross-platform';
 
 import { DEPENDENCY_DIAGNOSTIC_CODES } from '../../../../../constants/dependencyDiagnosticCodes.js';
 import { RESTRUCTURE_ANALYSIS_AXES } from '../../../../../constants/restructure.js';
+import { SUBSTITUTIONS_UNDECLARED_CODE } from '../../../../../constants/substitutionDiagnostic.js';
 import { isPathWithin } from '../../../../../core/index.js';
 import { toProjectRelativePath } from '../../../../../lib/toProjectRelativePath.js';
 import type {
@@ -40,7 +41,8 @@ function touchesMovedUnit(
 /**
  * Decides whether one snapshot diagnostic can invalidate a restructure plan.
  *
- * The order is: an `unowned-local-dependency` is judged by whether it touches a
+ * The order is: an undeclared path substitution is always related, since no
+ * edge records the imports written through it; an `unowned-local-dependency` is judged by whether it touches a
  * moved unit; a diagnostic declaring no restructure axis is unrelated; one
  * attributed to an unrelated unknown file is unrelated; a diagnostic without a
  * path, or at the project root, is a project-wide gap and always related;
@@ -59,6 +61,7 @@ export function isDiagnosticRelevantToPlan(
   plan: Pick<RestructurePlan, 'moves' | 'alreadyPlaced' | 'unresolved'>,
   unrelatedUnknownFiles: readonly UnknownFile[],
 ): boolean {
+  if (diagnostic.code === SUBSTITUTIONS_UNDECLARED_CODE) return true;
   if (diagnostic.code === DEPENDENCY_DIAGNOSTIC_CODES.UNOWNED)
     return touchesMovedUnit(diagnostic, snapshot, plan.moves);
   if (!affectsAnalysisAxis(diagnostic, RESTRUCTURE_ANALYSIS_AXES)) return false;
