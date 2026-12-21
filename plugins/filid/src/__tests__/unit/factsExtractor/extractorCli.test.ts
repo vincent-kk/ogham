@@ -75,14 +75,14 @@ describe('filid-facts command line', () => {
     const out = join(outside, 'facts.json');
     const run = runProgram(
       ['--root', root, '--out', out, '--files-from', '-'],
-      'b.ts\na.ts\n../escape.ts\n',
+      'b.ts\na.ts\n',
     );
     expect(run.status).toBe(0);
     const summary = JSON.parse(run.stdout.trim()) as Record<string, unknown>;
     expect(summary).toMatchObject({
       files: 2,
       toolErrors: 0,
-      rejected: 1,
+      rejected: 0,
       output: out,
     });
     const records = JSON.parse(readFileSync(out, 'utf8')) as FileFacts[];
@@ -90,6 +90,18 @@ describe('filid-facts command line', () => {
     expect(records[0].provenance.command).toBe(
       'filid-facts --root . --out <outside> --files-from -',
     );
+  }, 30_000);
+
+  it('refuses a list with missing or outside paths and writes no output', () => {
+    const out = join(outside, 'refused.json');
+    const run = runProgram(
+      ['--root', root, '--out', out, '--files-from', '-'],
+      'a.ts\ngone.ts\n../escape.ts\n',
+    );
+    expect(run.status).toBe(2);
+    expect(run.stderr.trim().split('\n')).toHaveLength(1);
+    expect(run.stderr).toContain('gone.ts');
+    expect(existsSync(out)).toBe(false);
   }, 30_000);
 
   it('writes the same bytes for relative output paths in different directories', () => {
@@ -237,11 +249,9 @@ describe('filid-facts command line', () => {
       'toString',
       'a.ts',
     ]);
-    expect(refused.status).toBe(0);
-    const records = JSON.parse(
-      readFileSync(join(outside, 'proto.json'), 'utf8'),
-    ) as FileFacts[];
-    expect(records.map(({ path }) => path)).toEqual(['a.ts']);
+    expect(refused.status).toBe(2);
+    expect(refused.stderr).toContain('toString');
+    expect(existsSync(join(outside, 'proto.json'))).toBe(false);
   });
 
   it('splits a list into disjoint parts whose union is the whole list', () => {

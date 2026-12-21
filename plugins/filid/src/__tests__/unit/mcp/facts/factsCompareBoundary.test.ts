@@ -116,7 +116,28 @@ describe('facts compare candidate path guard', () => {
       file: join(linked, 'candidate.json'),
     });
 
-    expect(result.diagnostics).toEqual([]);
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'facts-comparison-nothing-compared',
+    ]);
+  });
+
+  it('flags a candidate extracted over another root as nothing compared', async () => {
+    project.write('other/x.ts', 'export const x = 1;\n');
+    const file = project.submission(
+      'other-root.json',
+      JSON.stringify([project.facts('other/x.ts')]),
+    );
+
+    const result = await handleFacts({
+      action: 'compare',
+      path: project.root,
+      file,
+    });
+
+    expect(result.status).toBe('indeterminate');
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      'facts-comparison-nothing-compared',
+    ]);
   });
 
   // mkfifo is POSIX-only; Windows has no FIFO for this guard to refuse.

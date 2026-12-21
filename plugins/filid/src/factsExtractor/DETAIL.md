@@ -17,6 +17,7 @@
   - 루트 안의 symlink를 지나는 경로(파일 link, 디렉터리 link)는 `symlink`로 거부한다. 서버의 scan이 symlink를 제외하기 때문이다.
   - 받아들인 경로는 실제 위치의 디스크 철자로 적는다. 대소문자만 다른 입력(`A.TS`와 `a.ts`)은 한 레코드가 된다.
   - 거부한 항목은 레코드가 되지 않고 요약의 `rejected`에 센다.
+  - 요청 경로 중 하나라도 `missing`이나 `outside-project`로 거부되면 출력 파일을 쓰지 않고 종료 코드 2로 끝난다. stderr 한 줄이 개수와 앞 다섯 경로를 싣는다. 그런 거부는 거의 언제나 `--root`가 목록을 만든 경로와 다르다는 뜻이고, 그때의 출력은 비었거나 일부만 담아 뒤따르는 submit·compare가 아무것도 확인하지 못한 채 성공으로 읽히기 때문이다. `not-a-file`과 `symlink`는 지금처럼 요약의 `rejected`에 세고 계속한다. 라이브러리 `extractFileFacts`는 바뀌지 않는다.
 - 레코드는 `FileFacts` 형식이다(스펙 §2.1).
   - `path`는 프로젝트 상대 POSIX다.
   - `contentHash`는 `sha256:<hex>`다.

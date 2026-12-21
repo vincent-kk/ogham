@@ -413,6 +413,19 @@ export const FACTS_COMPARISON_NOT_FROZEN_NEXT_ACTION =
 export const FACTS_COMPARISON_HASH_MISMATCH_NEXT_ACTION =
   'The candidate declares a contentHash the file no longer carries, so nothing about it was compared. Re-extract that file and call facts compare again with the fresh candidate.';
 
+/** A comparison in which no candidate record reached the comparison. */
+export const FACTS_COMPARISON_NOTHING_COMPARED_CODE =
+  'facts-comparison-nothing-compared';
+
+/**
+ * Next action for a comparison that compared no record.
+ *
+ * An empty comparison reports no difference, which reads as agreement; the
+ * candidate must be re-extracted over the path the call was given.
+ */
+export const FACTS_COMPARISON_NOTHING_COMPARED_NEXT_ACTION =
+  'Extract the candidate again against exactly the path this compare call was given, over the files facts status lists for that path, and call compare again with that output. If another diagnostic on this response names skipped files, follow its nextAction for them first. Never report this comparison as a confirmation.';
+
 export const FACTS_JUDGEMENTS_UNREADABLE_NEXT_ACTION =
   'Do not treat this file as settled: the side-table shard that would hold its judgements did not read, so an adopted edge or an open item may be invisible. The response names the shard and which of the two it is. For an unparseable shard, call facts discard-damaged with that shard name — nothing else can write it, because the items that would be written are the ones nobody can read — and follow the next action it returns. For an unreadable one, restore read access to that file under the plugin cache, then call facts status again.';
 
