@@ -122,7 +122,7 @@ Keep the `BASE_REF` and `BASE_BRANCH` resolved in Stage 0. Verify `BASE_REF` sti
 
 ## Stage 3 — Change Analysis and PR Body
 
-Stage 1 may have added document files, so run the [facts bootstrap](../.shared/facts-bootstrap.md) for `PROJECT_ROOT` first, then continue to step 1 in the same turn.
+Stage 1 may have added document files, so run the [facts bootstrap](../.shared/facts-bootstrap.md) for `PROJECT_ROOT` first, then continue to step 1 in the same turn. Pass `FILID_PLUGIN_ROOT` = `${CLAUDE_PLUGIN_ROOT}` and `FILID_SKILL_DIR` = `<skill-directory>` to it: some hosts write the plugin's absolute directory into the first when they load this skill, `<skill-directory>` is this skill's own directory, and the bootstrap resolves the extractor from those values.
 
 1. Collect branch-only commit subjects with `git log --format=%s <BASE_REF>..HEAD`. Collect changed paths with `git diff --name-only <BASE_REF>...HEAD`, Kind evidence with `git diff --name-status -M <BASE_REF>...HEAD`, file statistics with `git diff --stat <BASE_REF>...HEAD`, and summary statistics with `git diff --shortstat <BASE_REF>...HEAD`. The triple-dot diff starts at the merge-base and excludes base-only changes.
 2. Build the body from `reference.md` §3: five open sections on top, four collapsed regions below, in that order; optional sections are omitted when their inputs are absent.

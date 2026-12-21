@@ -24,7 +24,7 @@ Resolve files relative to this `SKILL.md`:
 
 ## Step 0 — Facts bootstrap
 
-Run the [facts bootstrap](../.shared/facts-bootstrap.md) for `PROJECT_ROOT`, then continue to Step 1 in the same turn.
+Run the [facts bootstrap](../.shared/facts-bootstrap.md) for `PROJECT_ROOT`, then continue to Step 1 in the same turn. Pass `FILID_PLUGIN_ROOT` = `${CLAUDE_PLUGIN_ROOT}` and `FILID_SKILL_DIR` = `<skill-directory>` to it: some hosts write the plugin's absolute directory into the first when they load this skill, `<skill-directory>` is this skill's own directory, and the bootstrap resolves the extractor from those values.
 
 ## Step 1 — Locate the state and baseline
 
@@ -53,7 +53,7 @@ An empty delta with accepted items present is a finding, not a pass: it means no
 
 ## Step 3 — Re-measure the accepted items
 
-For each accepted item whose Step 1 join succeeded, re-run the measurement that produced the original finding, scoped to the item's owning fractal:
+For each accepted item whose Step 1 join succeeded, re-run the measurement that produced the original finding, scoped to the item's owning fractal. Before the first `validate` at each scope path, run the [facts bootstrap](../.shared/facts-bootstrap.md) with that exact scope path as `PROJECT_ROOT`: once per path, ancestor paths added while widening included. An item measured at a path whose bootstrap cannot finish is `inconclusive`.
 
 | Category                                                                        | Re-measurement                                                                                                                                                                                                                                                                     |
 | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
