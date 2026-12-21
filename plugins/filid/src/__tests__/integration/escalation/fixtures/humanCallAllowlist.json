@@ -863,6 +863,30 @@
       "class": "N",
       "text": "Draft one only when the user asks for that fractal or a finding requires it: `spec-contract-link` for an owner with several spec-documents, or a boundary exemption that must be declared.",
       "note": "An existing explicit request can justify a DETAIL draft; this sentence adds no human approval or escalation step."
+    },
+    {
+      "file": "src/constants/substitutionDiagnostic.ts",
+      "hash": "d801e2b1a7161e85",
+      "kind": "human-call",
+      "class": "U",
+      "text": "With the user's agreement, copy each substitution that file declares into resolution.aliases of .filid/config.json as { from, to }, with to relative to the project root, then run the facts bootstrap again: the alias list is a resolution input, so the records are extracted again.",
+      "note": "Consent to change .filid/config.json resolution input; same consent condition as the unowned-dependency sentence (S6 ruling A31/A32)."
+    },
+    {
+      "file": "src/core/restructure/planner/describeDecision.ts",
+      "hash": "11273d2a2dd353af",
+      "kind": "human-call",
+      "class": "U",
+      "text": "If it is verification scaffolding, pass the verification files it serves as consumerPaths so it lands beside them; if product code will use it, pass those files as consumerPaths; otherwise ask the user.",
+      "note": "Placement with no consumer evidence is a design decision (code-placement rule 3)."
+    },
+    {
+      "file": "src/core/restructure/planner/describeDecision.ts",
+      "hash": "34975ac2cdc5792d",
+      "kind": "human-call",
+      "class": "U",
+      "text": "If a listed file must stay at the root, ask the user whether to list it in structure.allowedPeers of .filid/config.json.",
+      "note": "Consent to widen structure.allowedPeers in .filid/config.json."
     }
   ]
 }
