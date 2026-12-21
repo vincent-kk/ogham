@@ -528,6 +528,8 @@ describe('restructure orders overlapping moves for automatic execution', () => {
     expect(decision.message).toContain(`(${P.M1_FILE}, ${P.M2_FILE})`);
     expect(decision.nextAction).toContain('Stage the exchange across plans');
     expect(decision.nextAction).toContain('organNameHint');
+    expect(decision.nextAction).toContain('contractIntent "internal"');
+    expect(decision.nextAction).toContain('already a fractal directory');
   });
 
   it('gives every member of a cycle with one occupied landing the swap cause', () => {

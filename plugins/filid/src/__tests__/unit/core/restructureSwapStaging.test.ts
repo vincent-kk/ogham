@@ -52,6 +52,26 @@ describe('a swap stages the first unit as an organ under the temporary name', ()
     });
   });
 
+  it('stages an already-fractal directory unit as an independent fractal under the temporary name', async () => {
+    projectRoot = await writeSharedUnitRestructureProject();
+    const plan = await handleRestructure({
+      action: 'plan',
+      path: projectRoot,
+      requests: [
+        {
+          sourcePath: join(projectRoot, 'domain/b'),
+          consumerPaths: [join(projectRoot, 'index.ts')],
+          contractIntent: 'independent',
+          organNameHint: 'staging',
+        },
+      ],
+    });
+    expect(plan.data).toMatchObject({
+      unresolved: [],
+      moves: [{ targetNodeType: 'fractal' }],
+    });
+  });
+
   it('refuses to stage a file unit as an independent fractal named differently from it', async () => {
     const plan = await planStaging('independent');
     expect(plan.data).toMatchObject({
