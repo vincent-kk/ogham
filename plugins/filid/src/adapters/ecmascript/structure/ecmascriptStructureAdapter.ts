@@ -4,15 +4,19 @@ import { basename, dirname, join } from 'node:path';
 import type { StructureAdapter } from '../../../types/adapters.js';
 
 import { walkSourceTree } from './discovery/walkSourceTree.js';
-import { ECMASCRIPT_ADAPTER_ID } from './ecmascriptConventions.js';
+import {
+  COMPILER_CONFIGURATION_FILENAMES,
+  ECMASCRIPT_ADAPTER_ID,
+} from './ecmascriptConventions.js';
 import { findEntryPoints } from './findEntryPoints.js';
+import { findSubstitutionDeclarations } from './findSubstitutionDeclarations.js';
 import { inspectEntryPointSurface } from './inspectEntryPointSurface.js';
 
 export const ecmascriptStructureAdapter: StructureAdapter = {
   id: ECMASCRIPT_ADAPTER_ID,
   async detect(projectRoot) {
     const evidence: string[] = [];
-    for (const filename of ['package.json', 'tsconfig.json', 'jsconfig.json'])
+    for (const filename of ['package.json', ...COMPILER_CONFIGURATION_FILENAMES])
       if (existsSync(join(projectRoot, filename))) evidence.push(filename);
     const { files } = walkSourceTree(projectRoot);
     if (files.length > 0)
@@ -33,6 +37,9 @@ export const ecmascriptStructureAdapter: StructureAdapter = {
   },
   async findEntryPoints(directoryPath, overrides) {
     return findEntryPoints(directoryPath, overrides);
+  },
+  async findSubstitutionDeclarations(projectRoot) {
+    return findSubstitutionDeclarations(projectRoot);
   },
   async inspectEntryPoint(entryPointPath) {
     return inspectEntryPointSurface(entryPointPath);

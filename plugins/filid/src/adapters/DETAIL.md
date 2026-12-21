@@ -8,6 +8,7 @@
 - 같은 파일을 같은 confidence로 소유한다고 주장하는 adapter가 둘 이상이면 `ambiguous-adapter-claim` 진단이다.
 - 소유 adapter가 없는 파일은 `unsupported`이며 성공으로 숨기지 않는다.
 - structure adapter는 선택 메서드 `discoverSourceTree`로 소스 파일과 discovery가 따라가지 않은 symlink를 한 번의 순회에서 함께 보고할 수 있다. `resolveAdapters`는 이 메서드가 있으면 이것만 부르고, 없으면 `discoverSourceFiles`를 부르고 링크를 비워 둔다. 링크 목록은 제외 디렉터리를 거르고 정렬해 `unfollowedLinks`로 돌려준다. 따라가지 않은 링크에는 제외 판정이 링크 자신의 이름(마지막 구성요소)도 본다. 링크는 따라가지 않으므로 그 이름이 곧 디렉터리 이름 자리이고, 그 이름을 제외 목록에 넣는 것이 진단이 권하는 해소 방법이다. 따라가지 않은 symlink가 진단 없이 빠지면 그 너머의 소비자가 그래프에서 조용히 사라진다.
+- structure adapter는 선택 메서드 `findSubstitutionDeclarations`로, 프로젝트 루트 바로 아래에서 specifier 치환을 선언한 생태계 설정 파일의 절대 경로를 돌려줄 수 있다. 이 메서드가 없는 adapter는 빈 목록으로 읽힌다. 서버는 그 선언을 해석하지 않고 존재만 보고한다.
 - 호출자가 제외 디렉터리 이름을 지정하면 그 이름을 세그먼트로 담은 path는 ownership 후보에서 먼저 빠진다. 제외된 path는 `unsupported`도 아니고 진단도 만들지 않는다 — 제외는 "소유자를 찾지 못했다"가 아니라 "증거 대상이 아니다"이므로, 진단으로 남기면 제외의 목적인 미해결 참조 제거가 이름만 바뀐 채 그대로 남는다.
 - explicit config의 미등록 adapter ID는 `unknown-adapter-id` validation 진단이다.
 - 새 생태계 지원은 adapter 등록으로 추가되며 core type, policy와 MCP schema를 바꾸지 않는다.

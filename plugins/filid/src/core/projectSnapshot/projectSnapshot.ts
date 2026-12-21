@@ -29,6 +29,7 @@ import { collectDependencyReferences } from './evidence/collectDependencyReferen
 import { normalizeFactsEvidence } from './evidence/normalizeFactsEvidence.js';
 import { collectDocumentEvidence } from './evidence/collectDocumentEvidence.js';
 import { collectEntryPointSurfaces } from './evidence/collectEntryPointSurfaces.js';
+import { collectSubstitutionDiagnostics } from './evidence/collectSubstitutionDiagnostics.js';
 import { collectLegacyCriteriaLedger } from './evidence/collectLegacyCriteriaLedger.js';
 import { collectVerificationClaims } from './evidence/collectVerificationClaims.js';
 import { resolveSnapshotAdapters } from './evidence/resolveSnapshotAdapters.js';
@@ -239,6 +240,13 @@ export async function createProjectSnapshot(
         ),
       )
     : [];
+  const substitutionDiagnostics = axes.dependencies
+    ? await collectSubstitutionDiagnostics(
+        root,
+        structureAdapters,
+        config.resolution?.aliases ?? [],
+      )
+    : [];
   const legacyCriteriaLedger = collectLegacyCriteriaLedger(root);
   const adapterDiagnostics: SnapshotDiagnostic[] =
     adapterResolution.diagnostics.map(
@@ -257,6 +265,7 @@ export async function createProjectSnapshot(
     ...entryPoints.diagnostics,
     ...dependencies.diagnostics,
     ...unownedDependencyDiagnostics,
+    ...substitutionDiagnostics,
     ...verificationClaims.diagnostics,
   ];
   const adapterIds = [

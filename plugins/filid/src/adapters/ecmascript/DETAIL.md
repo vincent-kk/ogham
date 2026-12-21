@@ -15,6 +15,7 @@
 - config가 이 adapter에 전달한 exact peer filename은 declared entry override로 해석하며 **`kind: 'module'`로 보고하지 않는다.** module은 adapter가 스스로 알아본 module index에만 쓰는 kind이고, 분류기는 그 kind 하나만 읽는다. override가 module이면 config 한 줄이 디렉터리를 fractal로 바꿔버린다.
 - override는 `kind: 'executable'`, `surface: 'enumerated'`로 보고한다. `framework`는 surface를 `opaque`로 끌어내려 정당한 override마다 영구적인 `entry-point-surface` 경고를 만든다 — override는 그 규칙의 입력이지 위반 원인이 아니다.
 - verification file discovery는 **이름만** 읽는다. `.spec`/`.test` stem과 지원 확장자를 가진 파일이 후보이고, 그 후보가 실제로 verification인지는 파일의 facts 레코드가 말한다 — adapter는 파일을 열지 않는다. 개명만으로 boundary·DAG 면제를 얻지 못하는 것은 레코드의 role이 내용에서 나오기 때문이다(`src/factsExtractor/DETAIL.md`).
+- `findSubstitutionDeclarations`는 프로젝트 루트의 `tsconfig.json`과 `jsconfig.json` 가운데 `compilerOptions.paths`에 키가 하나 이상 있는 파일의 절대 경로만 보고한다. 선언된 한계: `extends`로 물려받은 `paths`는 보지 않는다. 주석과 끝 쉼표를 걷어낸 뒤에도 JSON으로 읽히지 않는 파일은 보고하지 않는다. 하위 디렉터리의 설정 파일은 보지 않는다.
 - entry point inspection은 **manifest만** 읽는다. 소스 진입점의 표면은 그 파일의 레코드에서 오고, adapter에 물으면 `unsupported`로 답한다.
 
 ## API Contracts
