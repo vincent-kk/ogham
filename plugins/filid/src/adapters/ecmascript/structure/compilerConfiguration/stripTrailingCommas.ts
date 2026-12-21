@@ -14,9 +14,9 @@ export function stripTrailingCommas(text: string): string {
         end += text[end] === '\\' ? 2 : 1;
       result += text.slice(index, end + 1);
       index = end + 1;
-    } else if (char === ',' && /^\s*[}\]]/.test(text.slice(index + 1))) {
+    } else if (char === ',' && /^\s*[}\]]/.test(text.slice(index + 1)))
       index += 1;
-    } else {
+    else {
       result += char;
       index += 1;
     }

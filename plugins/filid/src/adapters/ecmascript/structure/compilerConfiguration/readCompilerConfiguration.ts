@@ -21,12 +21,11 @@ export function readCompilerConfiguration(filePath: string): unknown {
     text,
     uncommented,
     stripTrailingCommas(uncommented),
-  ]) {
+  ])
     try {
       return JSON.parse(candidate);
     } catch {
       continue;
     }
-  }
   return undefined;
 }
