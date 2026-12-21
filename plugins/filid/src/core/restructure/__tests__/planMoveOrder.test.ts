@@ -530,6 +530,7 @@ describe('restructure orders overlapping moves for automatic execution', () => {
     expect(decision.nextAction).toContain('organNameHint');
     expect(decision.nextAction).toContain('contractIntent "internal"');
     expect(decision.nextAction).toContain('already a fractal directory');
+    expect(decision.nextAction).toContain('original directory name');
   });
 
   it('gives every member of a cycle with one occupied landing the swap cause', () => {
