@@ -20,6 +20,8 @@ export interface DecisionContext {
   organNameHint?: string;
   /** Requested consumer paths ignored because no fractal owns them. */
   outsideConsumerPaths: string[];
+  /** Verification files that import the unit and so place nothing; when any exist and no product consumer does, the guidance does not suggest deletion. */
+  verificationConsumerPaths: string[];
   /** Module entry forms, relative to their fractal, found in the project. */
   entryForms: string[];
 }
@@ -47,11 +49,18 @@ const DECISION_SENTENCES: Record<
     message: `These consumerPaths have no owning fractal in the project at ${context.projectRoot} and were ignored: ${context.outsideConsumerPaths.join(', ')}.`,
     nextAction: `Pass consumerPaths of files a fractal inside ${context.projectRoot} owns, or omit consumerPaths so the dependency graph supplies the consumers, and create a new plan.`,
   }),
-  [RESTRUCTURE_DECISION_REASONS.CONSUMER_OWNER_REQUIRED]: (context) => ({
-    message: `No consumer inside the project places ${context.sourcePath}: neither consumerPaths nor the dependency graph names a file that uses it.`,
-    nextAction:
-      'If nothing uses the unit, ask the user whether to delete it rather than move it. Otherwise pass the files that will use it as consumerPaths and create a new plan.',
-  }),
+  [RESTRUCTURE_DECISION_REASONS.CONSUMER_OWNER_REQUIRED]: (context) =>
+    context.verificationConsumerPaths.length > 0
+      ? {
+          message: `No product code inside the project uses ${context.sourcePath}: only verification files import it (${context.verificationConsumerPaths.join(', ')}), and verification code does not place a unit.`,
+          nextAction:
+            'Do not delete the unit on this evidence. If it is verification scaffolding, pass the verification files it serves as consumerPaths so it lands beside them; if product code will use it, pass those files as consumerPaths; otherwise ask the user. Then create a new plan.',
+        }
+      : {
+          message: `No consumer inside the project places ${context.sourcePath}: neither consumerPaths nor the dependency graph names a file that uses it.`,
+          nextAction:
+            'If nothing uses the unit, ask the user whether to delete it rather than move it. Otherwise pass the files that will use it as consumerPaths and create a new plan.',
+        },
   [RESTRUCTURE_DECISION_REASONS.DEPENDENCY_EVIDENCE_INDETERMINATE]: (
     context,
   ) => ({

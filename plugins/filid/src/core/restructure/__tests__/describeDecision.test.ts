@@ -14,6 +14,7 @@ const CONTEXT = {
   ],
   organNameHint: '.',
   outsideConsumerPaths: ['/elsewhere/use.ts', '/other/use.ts'],
+  verificationConsumerPaths: [],
   entryForms: ['index.ts', 'main.ts'],
 };
 

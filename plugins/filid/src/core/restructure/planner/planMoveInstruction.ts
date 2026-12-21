@@ -123,6 +123,7 @@ export function planMoveInstruction(
     relatedUnknownFiles,
     organNameHint: request.organNameHint,
     outsideConsumerPaths: consumers.outsidePaths,
+    verificationConsumerPaths: consumers.verificationPaths,
     entryForms: required.entryForms,
   };
 
