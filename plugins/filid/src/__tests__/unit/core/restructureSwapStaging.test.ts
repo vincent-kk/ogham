@@ -14,30 +14,58 @@ afterEach(() => {
   projectRoot = undefined;
 });
 
-describe('a swap stages through organNameHint for a fractal target too', () => {
-  it('places an independent unit under the temporary name as a fractal without a decision', async () => {
-    projectRoot = await writeSharedUnitRestructureProject();
-    const plan = await handleRestructure({
-      action: 'plan',
-      path: projectRoot,
-      requests: [
-        {
-          sourcePath: join(projectRoot, 'domain/a/value.ts'),
-          consumerPaths: [
-            join(projectRoot, 'domain/a/use.ts'),
-            join(projectRoot, 'domain/b/use.ts'),
-          ],
-          contractIntent: 'independent',
-          organNameHint: 'staging',
-        },
-      ],
-    });
+/**
+ * Plan staging the shared unit under the temporary name `staging`.
+ * @param contractIntent - Contract intent of the staging request.
+ * @returns The plan payload.
+ */
+async function planStaging(contractIntent: 'internal' | 'independent') {
+  projectRoot = await writeSharedUnitRestructureProject();
+  return handleRestructure({
+    action: 'plan',
+    path: projectRoot,
+    requests: [
+      {
+        sourcePath: join(projectRoot, 'domain/a/value.ts'),
+        consumerPaths: [
+          join(projectRoot, 'domain/a/use.ts'),
+          join(projectRoot, 'domain/b/use.ts'),
+        ],
+        contractIntent,
+        organNameHint: 'staging',
+      },
+    ],
+  });
+}
+
+describe('a swap stages the first unit as an organ under the temporary name', () => {
+  it('places an internal unit under the temporary name as an organ without a decision', async () => {
+    const plan = await planStaging('internal');
     expect(plan.data).toMatchObject({
       unresolved: [],
       moves: [
         {
-          targetPath: join(projectRoot, 'domain/staging/value.ts'),
-          targetNodeType: 'fractal',
+          targetPath: join(projectRoot ?? '', 'domain/staging/value.ts'),
+          targetNodeType: 'organ',
+        },
+      ],
+    });
+  });
+
+  it('refuses to stage a file unit as an independent fractal named differently from it', async () => {
+    const plan = await planStaging('independent');
+    expect(plan.data).toMatchObject({
+      moves: [],
+      unresolved: [
+        {
+          decisionReasons: ['fractal-root-files'],
+          decisions: [
+            {
+              message: expect.stringContaining(
+                join(projectRoot ?? '', 'domain/staging/value.ts'),
+              ),
+            },
+          ],
         },
       ],
     });
