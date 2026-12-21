@@ -235,6 +235,7 @@ export async function createProjectSnapshot(
           root,
           reference.sourceFile,
           reference.rawSpecifier,
+          [],
         ),
       )
     : [];

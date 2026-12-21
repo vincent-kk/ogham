@@ -40,6 +40,7 @@ export function unresolvedReferenceDiagnostics(
             projectRoot,
             sourceFile,
             reference.specifier,
+            ['dependencies', 'boundaries'],
           ),
         );
   }

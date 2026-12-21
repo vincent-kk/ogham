@@ -49,12 +49,11 @@ describe('dependency-axis diagnostics name what the graph could not use', () => 
       createDefaultConfig(),
     );
 
-    const dependencyDiagnostics = snapshot.diagnostics.filter((diagnostic) =>
-      diagnostic.affects?.includes('dependencies'),
+    const unowned = snapshot.diagnostics.find(
+      (diagnostic) => diagnostic.code === 'unowned-local-dependency',
     );
-    expect(dependencyDiagnostics).toContainEqual(
-      expect.objectContaining({ code: 'unowned-local-dependency' }),
-    );
+    expect(unowned).toBeDefined();
+    expect(unowned?.affects).toEqual([]);
     // The reference has no node to hang on, so it is a finding and not a gap:
     // making a boundary is the user's call and cannot stop the analysis.
     expect(snapshot.dependencyGraph.unknownFiles).toEqual([]);

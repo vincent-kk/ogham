@@ -1,3 +1,4 @@
+import { DEPENDENCY_DIAGNOSTIC_CODES } from '../../../../../../constants/dependencyDiagnosticCodes.js';
 import { ANALYSIS_AXES } from '../../../../../../constants/analysisAxes.js';
 import { affectsAnalysisAxis } from '../../../../utils/affectsAnalysisAxis.js';
 import type {
@@ -24,6 +25,9 @@ export function collectScopeBlockers(
   );
   for (const [index, diagnostic] of diagnostics.entries()) {
     if (!blocking.includes(diagnostic)) continue;
+    const importRecovery =
+      diagnostic.code === DEPENDENCY_DIAGNOSTIC_CODES.UNRESOLVED &&
+      diagnostic.specifier !== undefined;
     causes.push({
       causeId: diagnostic.causeId,
       kind: 'analysis-incomplete',
@@ -38,14 +42,14 @@ export function collectScopeBlockers(
       ],
       adviceSource: 'deterministic',
       resolution: {
-        question: diagnostic.specifier
+        question: importRecovery
           ? `Can ${diagnostic.path} resolve ${diagnostic.specifier}?`
           : `Can ${diagnostic.code} be evaluated conclusively?`,
         evidenceNeeded: [
           diagnostic.message,
           `Affected analysis: ${diagnostic.affects?.join(', ') || 'unknown; establish diagnostic impact before claiming completeness'}`,
         ],
-        nextAction: diagnostic.specifier
+        nextAction: importRecovery
           ? `Restore the intended import target ${diagnostic.specifier} consumed by ${diagnostic.path}; rerun dependencies and boundaries analysis on the corrected source.`
           : `Inspect ${diagnostic.path ?? 'the project'} for ${diagnostic.code}; obtain the missing observation and rerun ${diagnostic.affects?.join(', ') || 'the affected analysis'}. If unsupported, record the missing capability and its limitation.`,
         doneWhen:

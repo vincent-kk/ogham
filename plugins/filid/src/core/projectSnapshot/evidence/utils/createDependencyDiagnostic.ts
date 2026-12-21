@@ -2,7 +2,10 @@ import { createHash } from 'node:crypto';
 
 import { portableRelative } from '@ogham/cross-platform';
 
-import type { SnapshotDiagnostic } from '../../../../types/fractal.js';
+import type {
+  AnalysisAxis,
+  SnapshotDiagnostic,
+} from '../../../../types/fractal.js';
 
 /**
  * Build a diagnostic about one reference a file makes.
@@ -16,7 +19,9 @@ import type { SnapshotDiagnostic } from '../../../../types/fractal.js';
  * @param projectRoot - Root the file path is made relative to
  * @param filePath - File that holds the reference
  * @param specifier - Raw specifier of the reference
- * @returns A diagnostic scoped to dependency and boundary analysis
+ * @param affects - Analysis axes the reference can change; empty when it
+ * cannot change any conclusion
+ * @returns A dependency diagnostic declaring exactly those axes
  */
 export function createDependencyDiagnostic(
   code: string,
@@ -25,13 +30,14 @@ export function createDependencyDiagnostic(
   projectRoot: string,
   filePath: string,
   specifier: string,
-): SnapshotDiagnostic {
+  affects: readonly AnalysisAxis[],
+):SnapshotDiagnostic {
   return {
     code,
     message,
     nextAction,
     path: filePath,
-    affects: ['dependencies', 'boundaries'],
+    affects,
     specifier,
     causeId: createHash('sha256')
       .update(

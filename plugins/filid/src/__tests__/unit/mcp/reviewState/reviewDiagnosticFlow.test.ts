@@ -120,4 +120,51 @@ describe('prepared diagnostic evidence through seal and cache', () => {
       expect(cached.data.blockersPath).toBe(sealed.data.blockersPath);
     },
   );
+
+  it('keeps an import of an existing unowned file out of the seal blockers', async () => {
+    for (const [path, content] of [
+      ['src/INTENT.md', '# src\n'],
+      ['src/index.ts', "export { value } from './value.js';\n"],
+      ['data.json', '{"n":1}\n'],
+      [
+        'src/value.ts',
+        "import data from '../data.json';\nexport const value = data.n;\n",
+      ],
+    ] as const)
+      writeReviewStateFixtureFile(fixture.projectRoot, path, content);
+    runReviewStateFixtureGit(fixture.projectRoot, ['add', '--all']);
+    runReviewStateFixtureGit(fixture.projectRoot, [
+      'commit',
+      '-m',
+      'unowned json import fixture',
+    ]);
+    await seedFacts(fixture.projectRoot);
+    const state = await prepareReviewStateSealFixture(fixture);
+    const diagnostic = state.scope.diagnostics?.find(
+      ({ code }) => code === 'unowned-local-dependency',
+    );
+    expect(diagnostic).toMatchObject({
+      specifier: '../data.json',
+      affects: [],
+    });
+    const group = state.groups[0]!;
+    await validateReviewStateSealGroup({
+      fixture,
+      state,
+      opinion: buildReviewOpinion(state, group),
+      decisions: [],
+    });
+    const sealed = await handleReviewState({
+      action: 'seal',
+      projectRoot: fixture.projectRoot,
+      branchName: fixture.branchName,
+    });
+    if (!('blockersPath' in sealed.data))
+      throw new Error('Expected sealed artifacts');
+    const blockers = sealed.data.blockersPath
+      ? readUtf8FileIfExistsSync(sealed.data.blockersPath)
+      : null;
+    expect(blockers ?? '').not.toContain('Restore the intended import target');
+    expect(blockers ?? '').not.toContain(diagnostic!.causeId);
+  });
 });
