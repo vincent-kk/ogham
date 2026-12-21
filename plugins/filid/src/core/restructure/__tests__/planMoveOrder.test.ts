@@ -467,8 +467,14 @@ describe('restructure orders overlapping moves for automatic execution', () => {
   it('rewrites the inner files of an independent directory move under its target', () => {
     const result = plan(
       snapshotOf(
-        [organ(P.SCHED, 'sched', ['a.ts'])],
-        [edge(P.ROOT_INDEX, './x/sched/a.ts', P.A_FILE)],
+        [organ(P.SCHED, 'sched', ['svc.ts'])],
+        [
+          edge(
+            P.ROOT_INDEX,
+            './x/sched/svc.ts',
+            '/filid-fixture-root/x/sched/svc.ts',
+          ),
+        ],
       ),
       [
         {
@@ -482,9 +488,9 @@ describe('restructure orders overlapping moves for automatic execution', () => {
     expect(result.moves[0]?.affectedImports).toEqual([
       {
         consumerPath: P.ROOT_INDEX,
-        currentSpecifier: './x/sched/a.ts',
-        requiredResolvedPath: '/filid-fixture-root/svc/a.ts',
-        suggestedSpecifier: './svc/a.ts',
+        currentSpecifier: './x/sched/svc.ts',
+        requiredResolvedPath: '/filid-fixture-root/svc/svc.ts',
+        suggestedSpecifier: './svc/svc.ts',
       },
     ]);
   });

@@ -1,5 +1,6 @@
 import type { ProjectSnapshot } from '../../../types/fractal.js';
 import type {
+  CreatedFractalRuleEvaluation,
   PlanValidationResult,
   RestructurePlan,
 } from '../../../types/restructure.js';
@@ -10,6 +11,7 @@ import { readUnknownFileText } from '../planner/readUnknownFileText.js';
 
 import { collectRequiredLoads } from './collectRequiredLoads.js';
 import { finalizeMoveTarget } from './finalizeMoveTarget.js';
+import { validateCreatedFractalRules } from './validateCreatedFractalRules.js';
 import { validateBoundaryPostconditions } from './validateBoundaryPostconditions.js';
 import { validateDependencyPostconditions } from './validateDependencyPostconditions.js';
 import { validateMovePostconditions } from './validateMovePostconditions.js';
@@ -30,6 +32,8 @@ import { validateTargetPostconditions } from './validateTargetPostconditions.js'
  * @param snapshot - Post-execution snapshot
  * @param plan - The plan the actor carried out
  * @param readFileText - Text of an unknown file by project-relative path, or null
+ * @param ruleEvaluation - Active rules and depth limit applied to the fractals
+ * the plan created; the built-in roster when omitted
  * @returns Every instruction, boundary and DAG finding, the pre-existing
  * records and the unknown files by relevance; valid when there is no finding
  */
@@ -38,6 +42,7 @@ export function validatePlanPostconditions(
   plan: RestructurePlan,
   readFileText: (relativePath: string) => string | null = (relativePath) =>
     readUnknownFileText(snapshot.projectRoot, relativePath),
+  ruleEvaluation: CreatedFractalRuleEvaluation = {},
 ): PlanValidationResult {
   const finalMoves = plan.moves.map((move, index) =>
     finalizeMoveTarget(move, plan.moves, index + 1),
@@ -82,7 +87,15 @@ export function validatePlanPostconditions(
     plan,
     unknownFiles.relevant,
   );
-  findings.push(...boundaries.findings, ...dependencies.findings);
+  findings.push(
+    ...validateCreatedFractalRules(
+      snapshot,
+      [...finalMoves, ...finalPlaced],
+      ruleEvaluation,
+    ),
+    ...boundaries.findings,
+    ...dependencies.findings,
+  );
   return {
     valid: findings.length === 0,
     findings,

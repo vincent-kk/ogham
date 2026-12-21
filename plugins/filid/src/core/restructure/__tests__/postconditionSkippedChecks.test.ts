@@ -30,10 +30,10 @@ const P = {
   MOVED_X: '/filid-fixture-root/z/x',
   Q: '/filid-fixture-root/q.ts',
   Q_IN_X: '/filid-fixture-root/a/x/q.ts',
-  SERVICE_SOURCE: '/filid-fixture-root/a/s.ts',
+  SERVICE_SOURCE: '/filid-fixture-root/a/svc.ts',
   SERVICE_DIRECTORY: '/filid-fixture-root/a/svc',
   SVC: '/filid-fixture-root/svc',
-  SVC_FILE: '/filid-fixture-root/svc/s.ts',
+  SVC_FILE: '/filid-fixture-root/svc/svc.ts',
   SVC_ENTRY: '/filid-fixture-root/svc/index.ts',
 } as const;
 
@@ -52,14 +52,17 @@ function entry(
   entryPoints: EntryPointDescriptor[] = [],
 ): NodeEntry {
   const fractal = type === NODE_TYPES.FRACTAL;
+  const name = path.split('/').at(-1) ?? 'root';
   return {
     path,
-    name: path.split('/').at(-1) ?? 'root',
+    name,
     type,
     hasIntentMd: fractal,
     hasDetailMd: fractal,
     peerFiles,
     entryPoints,
+    eponymousFile:
+      peerFiles.find((file) => file.replace(/\.[^.]+$/, '') === name) ?? null,
   };
 }
 
@@ -186,7 +189,7 @@ const SERVICE_ARTIFACTS: MoveInstruction['requiredArtifacts'] = [
   },
 ];
 
-/** `s.ts` becomes the independent fractal `svc` with its module entry. */
+/** `svc.ts` becomes the independent fractal `svc` with its module entry. */
 const INDEPENDENT_PLAN = planOf([
   instruction(P.SERVICE_SOURCE, P.SVC_FILE, {
     unitKind: RESTRUCTURE_UNIT_KINDS.FILE,
@@ -230,7 +233,7 @@ function serviceWithSurface(
     entry(
       P.SVC,
       NODE_TYPES.FRACTAL,
-      ['index.ts', 's.ts', 'INTENT.md', 'DETAIL.md'],
+      ['index.ts', 'svc.ts', 'INTENT.md', 'DETAIL.md'],
       [{ path: P.SVC_ENTRY, kind: 'module', adapterId: 'fixture', surface }],
     ),
   ]);

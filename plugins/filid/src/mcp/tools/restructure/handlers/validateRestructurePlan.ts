@@ -56,7 +56,10 @@ export async function validateRestructurePlan(
   const result =
     input.action === RESTRUCTURE_ACTIONS.PRECONDITION
       ? validatePlanPreconditions(context.snapshot, plan)
-      : validatePlanPostconditions(context.snapshot, plan);
+      : validatePlanPostconditions(context.snapshot, plan, undefined, {
+          rules: context.rules,
+          maxDepth: context.maxDepth,
+        });
   const isPostcondition = input.action === RESTRUCTURE_ACTIONS.POSTCONDITION;
   const unknownFileCount = isPostcondition
     ? result.unknownFiles.relevant.length + result.unknownFiles.other.length

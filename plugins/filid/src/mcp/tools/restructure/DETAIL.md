@@ -8,6 +8,7 @@
 - plan은 같은 snapshot에서 placement evidence를 계산하고 크기와 무관하게 ephemeral artifact로 저장한다.
 - validation은 absolute `planPath`의 common payload 또는 bare plan을 read-only로 검사한다.
 - project source와 plan artifact를 수정하지 않는다.
+- plan은 호출 시점 config의 활성 규칙을, postcondition은 그 규칙과 depth 한계를 core에 넘긴다. core가 새 fractal 루트 파일을 같은 규칙으로 예측하고 검증하게 하기 위해서다.
 - 세 action의 summary는 status와 결과로 고른 다음 단계 `nextAction`을 싣는다: 실행 절차, `decisions`·진단·finding의 `nextAction`을 따를 것, 또는 완료 보고. graph가 `unsupported`인 plan은 진단보다 먼저 status `unsupported`로 정한다. plan과 precondition이 `indeterminate`가 되는 경우는 넷이다. 이 규칙은 plan과 precondition만 쓴다.
   - (가) 계획에 관련된 `unknownFiles`가 있다.
   - (나) `dependencies`나 `boundaries`에 영향을 선언했거나 `affects`가 없는 진단이 계획에 관련된다. 경로가 없거나 프로젝트 루트를 가리키면 프로젝트 전체의 공백이므로 언제나 관련이다. 경로가 있으면 계획의 경로일 때만 관련이다: 각 요청(`moves`, `alreadyPlaced`, `unresolved`)의 source·target 안, `consumerPaths`의 파일, `affectedImports`·`preservedImports`의 `consumerPath`. 무관한 `unknownFiles`(`unknownFiles.other`)에 귀속된 진단은 관련이 아니다. 귀속은 진단의 경로가 그 파일이고 코드가 그 파일의 원인일 때다.

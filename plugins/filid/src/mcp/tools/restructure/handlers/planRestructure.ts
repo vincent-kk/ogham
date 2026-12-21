@@ -28,7 +28,10 @@ export async function planRestructure(
   input: RestructurePlanInput,
 ): Promise<ToolPayload<RestructurePlanSummary, RestructurePlanData>> {
   const context = await createToolSnapshot(input.path);
-  const plan = createRestructurePlan(context.snapshot, input);
+  const plan = createRestructurePlan(context.snapshot, {
+    ...input,
+    rules: context.rules,
+  });
   const certainty = context.snapshot.dependencyGraph.certainty;
   const status =
     certainty === ANALYSIS_CERTAINTIES.UNSUPPORTED

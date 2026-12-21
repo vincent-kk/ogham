@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import { samePath } from '@ogham/cross-platform';
+import { portableResolve, samePath } from '@ogham/cross-platform';
 
 import {
   RESTRUCTURE_HASH_ALGORITHM,
@@ -59,10 +59,20 @@ export function createRestructurePlan(
   // Targets never depend on rewrites: the first pass fixes the executable
   // candidates, ordering drops the ones no order can run, and the second pass
   // writes each rewrite against the layout the ordered moves leave.
+  const planSourcePaths = input.requests.map(({ sourcePath }) =>
+    portableResolve(snapshot.projectRoot, sourcePath),
+  );
   const candidates = input.requests
     .map((request, index) => ({
       index,
-      move: planMoveInstruction(snapshot, request, unknownFilesFor),
+      move: planMoveInstruction(
+        snapshot,
+        request,
+        unknownFilesFor,
+        [],
+        planSourcePaths,
+        input.rules,
+      ),
     }))
     .filter(({ move }) => isExecutableMove(move));
   const { order, conflicts } = orderPlannedMoves(
@@ -87,6 +97,8 @@ export function createRestructurePlan(
       request,
       unknownFilesFor,
       orderedMoves,
+      planSourcePaths,
+      input.rules,
     );
     const conflict = conflicted.get(index);
     return conflict
