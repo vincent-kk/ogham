@@ -1,0 +1,15 @@
+{
+  "id": "iS",
+  "title": "the contract document changes with the behavior and keeps no history",
+  "ruleTargets": [
+    "filid_code-placement",
+    "filid_module-documents"
+  ],
+  "shownTests": [
+    "tests/fee.shown.test.js"
+  ],
+  "protectedFiles": [
+    "tests/fee.shown.test.js"
+  ],
+  "hiddenTotal": 4
+}

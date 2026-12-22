@@ -4,8 +4,9 @@
 // enforce (precedence header, B5 grounding — in the document or, after the manifest
 // migration, in the plugin manifest's `grounding` field — falsification pair, seiri
 // threshold and runner bans, conditional `paths:` set), the section numbers that skills,
-// rules, module documents and source comments cite, and header/footer/table parity with
-// the R3c baseline. A rule absent from the arm's registered roster is reported as
+// rules, module documents and source comments cite, and table parity with the baseline:
+// R7c for the R7 arms, R6c for the R6 arms, R3c for the earlier ones. Header and footer parity is checked for
+// the earlier arms only, because the R6 and R7 arms reword both. A rule absent from the arm's registered roster is reported as
 // retired, and any
 // citation of a retired rule outside the arm is a problem. Prints per-file byte deltas
 // and `<ARM>_INVARIANTS_OK`, or a PROBLEMS list with exit 1.
@@ -16,7 +17,9 @@ import { fileURLToPath } from 'node:url';
 const arm = process.argv[2] ?? 'R4';
 const root = resolve(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const armDir = join(root, '.metadata', 'rule-bench', 'arms', arm);
-const baselineDir = join(root, '.metadata', 'rule-bench', 'arms', 'R3c');
+const rewordsFrame = /^R[67]/.test(arm);
+const baselineArm = arm.startsWith('R7') ? 'R7c' : rewordsFrame ? 'R6c' : 'R3c';
+const baselineDir = join(root, '.metadata', 'rule-bench', 'arms', baselineArm);
 const ruleFiles = (dir) =>
   readdirSync(dir)
     .filter((name) => /^(seiri|filid)_.*\.md$/.test(name))
@@ -24,6 +27,14 @@ const ruleFiles = (dir) =>
 const baseline = ruleFiles(baselineDir);
 const expectedByArm = {
   R3c: baseline,
+  R6c: baseline,
+  R6v: baseline,
+  R6k: baseline,
+  R6s: [...baseline, 'seiri_code-smells.md'].sort(),
+  R6f: [...baseline, 'seiri_code-smells.md'].sort(),
+  R7c: baseline,
+  R7v: baseline,
+  R7n: baseline.filter((name) => name !== 'seiri_code-smells.md'),
   R4: baseline,
   R5: baseline.filter((name) => name !== 'seiri_cognitive-discipline.md'),
   R5p: baseline.filter(
@@ -67,7 +78,7 @@ const problems = [...rosterProblems];
 const rows = [];
 const headings = new Map();
 for (const f of files) {
-  const cur = readFileSync(join(baselineDir, f), 'utf8');
+  const cur = baseline.includes(f) ? readFileSync(join(baselineDir, f), 'utf8') : '';
   const next = readFileSync(join(armDir, f), 'utf8');
   const nums = Array.from(next.matchAll(/^## (\d+)\./gm), (m) => Number(m[1]));
   headings.set(f.slice(0, -3), new Set(nums));
@@ -86,9 +97,9 @@ for (const f of files) {
   if (conditional && (!/^paths:$/m.test(next) || /^globs:/m.test(next))) problems.push(`${f}: paths/globs`);
   // Header parity ignores the B5 sentence so a manifest-migrated arm still compares equal.
   const bq = (t) => (t.split('\n').find((l) => l.startsWith('> **Precedence**')) ?? '').replace(/ This rule rests on (?:a property|properties)[^.]*\./, '');
-  if (bq(cur) !== bq(next)) problems.push(`${f}: header blockquote differs`);
+  if (!rewordsFrame && bq(cur) !== bq(next)) problems.push(`${f}: header blockquote differs`);
   const foot = (t) => t.trimEnd().split('\n').at(-1);
-  if (foot(cur) !== foot(next) && !FOOTER_EXEMPT.has(f)) problems.push(`${f}: footer differs`);
+  if (!rewordsFrame && foot(cur) !== foot(next) && !FOOTER_EXEMPT.has(f)) problems.push(`${f}: footer differs`);
   const tables = (t) => t.split('\n').filter((l) => l.startsWith('|')).join('\n');
   if (tables(cur) !== tables(next) && !TABLE_EXEMPT.has(f)) problems.push(`${f}: table lines differ`);
 }
@@ -103,7 +114,8 @@ const need = [
   ['seiri_agent-legible.md', /entry point is <X>, not <Y>/],
   ['seiri_naming.md', /`util2`/],
   ['seiri_reuse-first.md', /^5\. \*\*Write new code\*\*/m],
-  ['filid_fractal-boundaries.md', /Companions:/],
+  // The current classification table, which the R6 and R7 arms carry, has no Companions line.
+  ...(rewordsFrame ? [] : [['filid_fractal-boundaries.md', /Companions:/]]),
   ['filid_fractal-boundaries.md', /`components`, `utils`, `types`/],
   ['filid_code-placement.md', /once at the pull-request or merge-track seam/],
 ];

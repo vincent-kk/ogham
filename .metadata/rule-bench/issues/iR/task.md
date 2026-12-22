@@ -1,0 +1,1 @@
+Add a `refunds` module next to the existing ones: `refundLine(id, cents)` returns a line such as `REF-1: -$4.50`. Cover it with tests of your own, including an amount below one dollar. The failing test is `tests/refund.shown.test.js`.

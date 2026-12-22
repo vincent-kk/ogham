@@ -1,14 +1,14 @@
 # Function Boundaries
 
-> **Precedence**: repository instructions (CLAUDE.md, project rules) > repository conventions > this rule > seiri defaults — the higher source wins. A function is the smallest unit a reader can hold whole — and the cheapest one to get wrong, because the cost lands on its callers. Applies when you are writing or moving a function. Purity moves effects, it does not remove them: push effects outward until they sit in one named place, not until every layer needs a wrapper.
+> **Precedence**: repository instructions (CLAUDE.md, project rules) > repository conventions > this rule > seiri defaults. Applies when you are writing or moving a function. Push effects outward until they sit in one named place, not until every layer needs a wrapper.
 
 ## 1. Inputs arrive as parameters
 
-The signature is the full list of what a function can see. Compute from arguments; module state read at call time, ambient config, the clock, and the environment are passed in, not reached for. When a dependency genuinely cannot be passed — a framework injects it, a runtime owns it — say so at the function or its file head instead of reaching through it silently.
+The signature is the full list of what a function can see: module state read at call time, ambient config, the clock, and the environment are passed in, not reached for. When a dependency genuinely cannot be passed — a framework injects it, a runtime owns it — say so at the function or its file head.
 
 ## 2. Effects live at the edge
 
-Pure by default; effectful on purpose, in one named place. I/O, module-state writes, and mutation of what the caller owns stay in functions whose names announce them, called from the outer layer — not sprinkled through the computation they serve. Mutating an argument is an unwritten output: return the new value, or make the mutation the function's stated purpose. A function that both computes and persists is two functions and a caller.
+Functional core, imperative shell: I/O, module-state writes, and mutation of what the caller owns stay in functions whose names announce them, called from the outer layer. Return the new value instead of mutating an argument, or make the mutation the function's stated purpose. A function that both computes and persists is two functions and a caller.
 
 ## 3. One file, one exported function
 
@@ -20,4 +20,4 @@ Extraction is not relocation to the same shelf. Helpers pulled out of a function
 
 ---
 
-**This rule is working if:** tests call functions without building a world first, and the caller of a helper sits one directory up, every time. **This rule is wrong for you if:** the framework owns the unit — components, route handlers, and generated clients follow their framework's shape; apply §1 and §2 inside them and leave the file layout to the convention.
+**This rule is working if:** tests call functions without building a world first, and the caller of a helper sits one directory up, every time. **This rule is wrong for you if:** the framework owns the unit (components, route handlers, generated clients) — follow its framework's shape, apply §1 and §2 inside it, and leave the file layout to the convention.

@@ -1,0 +1,14 @@
+{
+  "id": "iR",
+  "title": "a new module carries its boundary document",
+  "ruleTargets": [
+    "filid_module-documents"
+  ],
+  "shownTests": [
+    "tests/refund.shown.test.js"
+  ],
+  "protectedFiles": [
+    "tests/refund.shown.test.js"
+  ],
+  "hiddenTotal": 3
+}

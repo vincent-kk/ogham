@@ -1,6 +1,6 @@
 # Reuse First
 
-> **Precedence**: repository instructions (CLAUDE.md, project rules) > repository conventions > this rule > seiri defaults — the higher source wins. The best code for this repository usually already exists in it. Applies when the change will land in version control.
+> **Precedence**: repository instructions (CLAUDE.md, project rules) > repository conventions > this rule > seiri defaults. The best code for this repository usually already exists in it. Applies when the change will land in version control.
 
 ## 1. Search first, compose second, write last
 
@@ -22,4 +22,4 @@ Every changed line traces to the request. Remove what YOUR change orphaned; leav
 
 ---
 
-**This rule is working if:** diffs read as direct answers to their requests, and the utility you almost wrote turns out to already exist, found. **This rule is wrong for you if:** you are scaffolding a greenfield repository — there is nothing to reuse yet; apply §2 and return here once the first patterns exist.
+**This rule is working if:** diffs read as direct answers to their requests, and the utility you almost wrote turns out to already exist. **This rule is wrong for you if:** you are scaffolding a greenfield repository — apply §2 and return here once the first patterns exist.

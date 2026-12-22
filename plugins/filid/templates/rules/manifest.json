@@ -9,7 +9,7 @@
       "title": "Fractal Boundaries",
       "description": "Node classification, fractal ownership, entry-point surfaces, level legibility, organ access, exemptions, and the acyclic dependency graph.",
       "grounding": "This rule rests on properties every codebase has: directories contain files, and files reference one another.",
-      "templateHash": "52c892825b70a7458c2f86a721e883748bbd28bcb1a5633e54c57bc8d82f0b7c"
+      "templateHash": "b71bbcaa51bc3ae53d025f27a9a2e8a592a32a6796150b06ca15a8458859e8fc"
     },
     {
       "id": "filid_module-documents",
@@ -18,7 +18,7 @@
       "title": "Module Documents",
       "description": "INTENT and DETAIL document contracts: the 50-line boundary doc, reader-relative content, the current-state contract ledger, history kept in version control, and organ exemption entries.",
       "grounding": "This rule rests on a property every FCA project has: a module's contract is written down in a file next to the code it governs.",
-      "templateHash": "6bf7a069face92ee2e177f1ea33f80c2ed935abd49c07a58fac3c4d1687e819a"
+      "templateHash": "87bd74fcc8f686193338fb578227a3a1d180124fe4ecf211505985ac442f31db"
     },
     {
       "id": "filid_verification-records",
@@ -27,7 +27,7 @@
       "title": "Verification Records",
       "description": "Spec-document and test-record roles, the 15 and 32 case caps, counting rules, DETAIL acceptance-group links, and where a verification file lives.",
       "grounding": "This rule rests on a property every codebase has: verification files exist, and their cases can be counted.",
-      "templateHash": "e78a91293607a22fea84cf47b1309241f17408fddaf3db687b252b8ddd42f94e"
+      "templateHash": "01e6d9d79d63e87f5d6eb84d8ae08fabd2871a322cce6264bef9c27ed48f3a0e"
     },
     {
       "id": "filid_code-placement",
@@ -36,7 +36,7 @@
       "title": "Code Placement",
       "description": "Ownership-first and lowest-common-fractal placement, restructure plan preconditions and postconditions, the document-before-code workflow, and PR-seam Filid validation.",
       "grounding": "This rule rests on properties every codebase has: a unit has a location, and its consumers have locations too.",
-      "templateHash": "a55e1fad6d29c3689eb42157b5d51e3ddf1df7cbb2678b1c50d41a08ce671358"
+      "templateHash": "5412cda5fd303a9cd6f260180cebb63d0c667c6bee957fb8d12c03677a13ede1"
     }
   ]
 }
