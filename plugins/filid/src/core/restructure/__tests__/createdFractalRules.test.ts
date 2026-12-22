@@ -190,6 +190,12 @@ describe('postcondition evaluates node rules on the fractal a plan creates', () 
     ).toContain(FINDING_CODE);
   });
 
+  it('fails when a directory unit leaves a further file at the root it creates', () => {
+    expect(
+      findingCodes(['helper.ts'], RESTRUCTURE_UNIT_KINDS.ORGAN),
+    ).toContain(FINDING_CODE);
+  });
+
   it('fails whatever severity the rule is configured with', () => {
     const rules = loadBuiltinRules({ 'zero-peer-file': { severity: 'info' } });
     expect(

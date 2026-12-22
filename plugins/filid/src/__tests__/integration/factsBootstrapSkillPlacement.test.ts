@@ -73,7 +73,7 @@ describe('each reference-reading skill points at the one bootstrap before it ana
       .map(({ name }) => name)
       .filter((skill) => readSkill(skill).includes(BOOTSTRAP_LINK));
     expect(new Set(linking)).toEqual(
-      new Set(TARGETS.map(({ skill }) => skill)),
+      new Set(TARGETS.map((target) => target.skill)),
     );
   });
 
@@ -101,7 +101,7 @@ describe('cross-review names the bootstrap as the only Bash call before prepare'
   it('keeps the prohibition and states one exception', () => {
     const text = readSkill('cross-review');
     expect(text).toContain(
-      'Run exactly these two `gh` commands; apart from the facts bootstrap in Step 0, the `mktemp -d` call above and the base fallback below, make no other Bash call before prepare, and do not run git yourself.',
+      'Run no other `gh` command before prepare; apart from the facts bootstrap in Step 0 and the base fallback below, make no other Bash call before prepare, and do not run git yourself.',
     );
     expect(text).not.toContain('PR_BODY_PATH=$(mktemp');
     expect(text.match(/apart from/g)).toHaveLength(1);

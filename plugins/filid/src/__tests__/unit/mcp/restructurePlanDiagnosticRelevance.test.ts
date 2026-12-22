@@ -127,6 +127,27 @@ describe('a plan is gated only on diagnostics that touch its moves', () => {
     expect(plan.status).toBe('indeterminate');
   });
 
+  it('is indeterminate when a removed config key was discarded', async () => {
+    await writeProject();
+    writeReviewStateFixtureFile(
+      projectRoot,
+      '.filid/config.json',
+      '{"version":"1.0","rules":{"index-barrel-pattern":{"enabled":true}}}\n',
+    );
+    await seedFacts(projectRoot);
+    const { plan, planPath } = await planMove('app/a/value.ts');
+    expect(plan.diagnostics.map(({ code }) => code)).toContain(
+      'config-key-discarded',
+    );
+    expect(plan.status).toBe('indeterminate');
+    const precondition = await handleRestructure({
+      action: 'precondition',
+      path: projectRoot,
+      planPath,
+    });
+    expect(precondition.status).toBe('indeterminate');
+  });
+
   it('ignores a diagnostic explained by an unrelated unknown file', async () => {
     await writeProject();
     writeReviewStateFixtureFile(projectRoot, 'app/z/INTENT.md', FIXTURE_INTENT);

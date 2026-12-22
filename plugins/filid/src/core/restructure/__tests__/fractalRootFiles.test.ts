@@ -26,6 +26,11 @@ const PATHS = {
   EXISTING_DIR: '/project/y/value',
   EXISTING_EXTRA: '/project/y/value/extra.ts',
   PACKAGE: '/project/x/pkg',
+  PACKAGE_ONE: '/project/x/pkg/one.ts',
+  PACKAGE_TWO: '/project/x/pkg/two.ts',
+  RUNNER: '/project/x/runner',
+  RUNNER_MAIN: '/project/x/runner/main.ts',
+  TWIN: '/project/x/twin',
 } as const;
 
 const ROOT_ENTRY_POINT = {
@@ -77,6 +82,31 @@ const ENTRIES: NodeEntry[] = [
     hasIntentMd: false,
     hasDetailMd: false,
     peerFiles: ['one.ts', 'two.ts'],
+  },
+  {
+    path: PATHS.RUNNER,
+    name: 'runner',
+    type: NODE_TYPES.ORGAN,
+    hasIntentMd: false,
+    hasDetailMd: false,
+    entryPoints: [
+      {
+        path: PATHS.RUNNER_MAIN,
+        kind: 'executable',
+        adapterId: 'fixture',
+        surface: 'enumerated',
+      },
+    ],
+    peerFiles: ['main.ts', 'route.ts', 'runner.ts'],
+    frameworkReservedFiles: ['route.ts'],
+  },
+  {
+    path: PATHS.TWIN,
+    name: 'twin',
+    type: NODE_TYPES.ORGAN,
+    hasIntentMd: false,
+    hasDetailMd: false,
+    peerFiles: ['svc.ts', 'svc.tsx'],
   },
 ];
 
@@ -185,6 +215,45 @@ describe('a plan predicts the root files of the fractal it creates', () => {
     );
     expect(decision?.message).toContain('/project/y/pkg/one.ts');
     expect(decision?.message).toContain('/project/y/pkg/two.ts');
+  });
+
+  it('gives no reason when the same plan moves the root files of a directory unit out', () => {
+    const result = plan([
+      { ...UNIT_REQUEST, sourcePath: PATHS.PACKAGE },
+      { ...EXTRA_REQUEST, sourcePath: PATHS.PACKAGE_ONE },
+      { ...EXTRA_REQUEST, sourcePath: PATHS.PACKAGE_TWO },
+    ]);
+    expect(rootFilesDecision(result)).toBeUndefined();
+  });
+
+  it('accepts the entry point and framework file a directory unit brings along', () => {
+    expect(
+      rootFilesDecision(plan([{ ...UNIT_REQUEST, sourcePath: PATHS.RUNNER }])),
+    ).toBeUndefined();
+  });
+
+  it('names a file another request of the plan lands at the new root', () => {
+    const decision = rootFilesDecision(
+      plan([
+        { ...UNIT_REQUEST, sourcePath: PATHS.PACKAGE_ONE },
+        {
+          ...EXTRA_REQUEST,
+          sourcePath: PATHS.PACKAGE_TWO,
+          organNameHint: 'one',
+        },
+      ]),
+    );
+    expect(decision?.message).toContain('/project/y/one/two.ts');
+    expect(decision?.message).not.toContain('/project/y/one/one.ts');
+  });
+
+  it('lets only one of two units with the same stem take the directory name', () => {
+    const result = plan([
+      { ...UNIT_REQUEST, sourcePath: `${PATHS.TWIN}/svc.ts` },
+      { ...UNIT_REQUEST, sourcePath: `${PATHS.TWIN}/svc.tsx` },
+    ]);
+    expect(rootFilesDecision(result)?.message).toContain('/project/y/svc/svc.tsx');
+    expect(result.moves).toEqual([]);
   });
 
   it('gives no reason once the zero-peer-file rule is disabled', () => {

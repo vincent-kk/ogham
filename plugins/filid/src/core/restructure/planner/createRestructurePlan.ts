@@ -56,12 +56,24 @@ export function createRestructurePlan(
   };
   const unknownFilesFor = (target: RelevanceTarget) =>
     partitionPlanUnknownFiles(snapshot, [target], [], readText).relevant;
-  // Targets never depend on rewrites: the first pass fixes the executable
-  // candidates, ordering drops the ones no order can run, and the second pass
-  // writes each rewrite against the layout the ordered moves leave.
+  // Targets depend on neither rewrites nor root-file prediction, so a pass
+  // without rules fixes where every unit lands; the next pass predicts against
+  // those landings, and the last writes rewrites against the ordered layout.
   const planSourcePaths = input.requests.map(({ sourcePath }) =>
     portableResolve(snapshot.projectRoot, sourcePath),
   );
+  const planUnits = input.requests
+    .map((request) =>
+      planMoveInstruction(
+        snapshot,
+        request,
+        unknownFilesFor,
+        [],
+        planSourcePaths,
+        [],
+      ),
+    )
+    .filter(({ requiresDecision }) => !requiresDecision);
   const candidates = input.requests
     .map((request, index) => ({
       index,
@@ -72,6 +84,7 @@ export function createRestructurePlan(
         [],
         planSourcePaths,
         input.rules,
+        planUnits,
       ),
     }))
     .filter(({ move }) => isExecutableMove(move));
@@ -99,6 +112,7 @@ export function createRestructurePlan(
       orderedMoves,
       planSourcePaths,
       input.rules,
+      planUnits,
     );
     const conflict = conflicted.get(index);
     return conflict

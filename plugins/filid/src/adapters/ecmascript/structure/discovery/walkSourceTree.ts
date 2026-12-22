@@ -16,7 +16,7 @@ import {
   SOURCE_EXTENSIONS,
 } from '../ecmascriptConventions.js';
 
-import { isLinkOutside } from './isLinkOutside.js';
+import { isUnwalkedLink } from './isUnwalkedLink.js';
 
 /**
  * Memo namespace. The key is the root exactly as the caller spelled it: every
@@ -29,7 +29,7 @@ const MEMO_NAMESPACE = 'walkSourceTree';
 export interface SourceTreeWalk {
   /** Regular source files, in walk order. */
   files: string[];
-  /** Symbolic links the walk did not follow whose real location is outside the root. */
+  /** Symbolic links the walk did not follow whose real location is outside the root or in a nested repository. */
   unfollowedLinks: string[];
 }
 
@@ -49,11 +49,12 @@ function hasSourceExtension(entry: Dirent): boolean {
  *
  * Ignored paths and excluded directory names are skipped. A symbolic link to a
  * source file or to a directory is never followed; when its real location is
- * outside the root it is reported, since whatever it holds is invisible to the
- * analysis. A link that stays inside needs no report — its target is walked
- * under its real path — and a dangling link or a loop holds nothing to miss.
+ * outside the root, or in a nested repository the walk skips, it is reported,
+ * since whatever it holds is invisible to the analysis. Any other link inside
+ * needs no report — its target is walked under its real path — and a dangling
+ * link or a loop holds nothing to miss.
  * @param projectRoot Absolute project root.
- * @returns Source files and outside-pointing links, each in sorted walk order.
+ * @returns Source files and links to unread locations, each in sorted walk order.
  */
 export function walkSourceTree(projectRoot: string): SourceTreeWalk {
   const walk = memoizeWithinRequest(
@@ -73,7 +74,7 @@ export function walkSourceTree(projectRoot: string): SourceTreeWalk {
           if (entry.isSymbolicLink()) {
             if (
               !EXCLUDED_DIRECTORY_NAMES.has(entry.name) &&
-              isLinkOutside(realRoot, path, hasSourceExtension(entry))
+              isUnwalkedLink(realRoot, path, hasSourceExtension(entry))
             )
               found.unfollowedLinks.push(path);
             continue;

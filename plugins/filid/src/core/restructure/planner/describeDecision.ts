@@ -102,7 +102,7 @@ const DECISION_SENTENCES: Record<
   [RESTRUCTURE_DECISION_REASONS.FRACTAL_ROOT_FILES]: (context) => ({
     message: `${context.sourcePath} becomes a fractal at ${context.fractalRootPath}, but these files would sit at its root as neither a document, its entry point nor the one file named after the directory: ${context.fractalRootFiles.join(', ')}. The zero-peer-file rule rejects them, so postcondition would fail.`,
     nextAction:
-      'Request a move for each listed file in the same plan (contractIntent "internal" with an organNameHint) so it leaves that directory, or relocate it in an earlier plan. If a listed file is the unit itself, omit organNameHint so the directory takes the unit\'s name. If a listed file must stay at the root, ask the user whether to list it in structure.allowedPeers of .filid/config.json. Then create a new plan.',
+      'Request a move for each listed file, by its current path, in the same plan (contractIntent "internal" with an organNameHint naming another directory), or relocate it in an earlier plan. If another request of this plan brings a listed file there, change that request\'s organNameHint instead. If a listed file is the unit itself, omit organNameHint so the directory takes the unit\'s name. If a listed file must stay at the root, ask the user whether to list it in structure.allowedPeers of .filid/config.json. Then create a new plan.',
   }),
 };
 

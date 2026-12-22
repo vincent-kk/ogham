@@ -105,6 +105,17 @@ describe('filid-facts command line', () => {
     expect(existsSync(out)).toBe(false);
   }, 30_000);
 
+  it('refuses a list whose only fault is a path outside the root', () => {
+    const out = join(outside, 'escaped.json');
+    const run = runProgram(
+      ['--root', root, '--out', out, '--files-from', '-'],
+      'a.ts\n../escape.ts\n',
+    );
+    expect(run.status).toBe(2);
+    expect(run.stderr).toContain('../escape.ts');
+    expect(existsSync(out)).toBe(false);
+  }, 30_000);
+
   it('tallies a listed directory as rejected without refusing the run', () => {
     mkdirSync(join(root, 'dir'));
     const out = join(outside, 'dir-listed.json');

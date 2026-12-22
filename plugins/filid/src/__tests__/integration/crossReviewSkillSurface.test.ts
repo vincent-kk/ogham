@@ -17,6 +17,7 @@ const calibrationRoot = join(
 const requiredFiles = [
   'SKILL.md',
   'templates.md',
+  'pr-body-brief.md',
   'report-formats.md',
   'reviewers/reviewer.md',
   'reviewers/verifier.md',

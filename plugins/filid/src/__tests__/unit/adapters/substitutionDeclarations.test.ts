@@ -76,6 +76,17 @@ describe('ecmascript adapter reports specifier substitution declarations', () =>
     expect(await declarationsOf(root)).toEqual([join(root, 'tsconfig.json')]);
   });
 
+  it('reads a file that starts with a byte order mark', async () => {
+    const root = project();
+    write(
+      root,
+      'tsconfig.json',
+      '\u{FEFF}{"compilerOptions":{"paths":{"@/*":["src/*"]}}}',
+    );
+
+    expect(await declarationsOf(root)).toEqual([join(root, 'tsconfig.json')]);
+  });
+
   it('does not report a file that only extends another', async () => {
     const root = project();
     write(root, 'tsconfig.json', '{"extends":"./base.json"}');

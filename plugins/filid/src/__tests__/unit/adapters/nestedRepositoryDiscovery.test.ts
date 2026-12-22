@@ -1,4 +1,10 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -56,6 +62,22 @@ describe('source discovery of nested repositories', () => {
     const files = await ecmascriptStructureAdapter.discoverSourceFiles(root);
 
     expect(files).toEqual([join(root, 'kept/b.ts')]);
+  });
+
+  it('reports a link into a nested repository and not one into walked source', async () => {
+    const root = project();
+    write(root, 'vendor/.git', 'gitdir: /elsewhere');
+    write(root, 'vendor/lib/a.ts', 'export const a = 1;');
+    write(root, 'src/lib/b.ts', 'export const b = 1;');
+    symlinkSync(join(root, 'vendor/lib'), join(root, 'src/shared'), 'dir');
+    symlinkSync(join(root, 'src/lib'), join(root, 'src/walked'), 'dir');
+
+    const tree = await ecmascriptStructureAdapter.discoverSourceTree?.(root);
+
+    expect(tree).toEqual({
+      files: [join(root, 'src/lib/b.ts')],
+      unfollowedLinks: [join(root, 'src/shared')],
+    });
   });
 
   it('keeps the root files when the root itself has a .git entry', async () => {

@@ -133,7 +133,7 @@ describe('a skill names only diagnostics the server can return', () => {
   it('finds codes to check at all, so the sweep cannot pass on an empty match', () => {
     expect(DOCUMENTS).toContain('.shared/facts-bootstrap.md');
     expect(new Set(DOCUMENTS.flatMap(namedCodes)).size).toBeGreaterThan(
-      HANDLED_BY.length,
+      new Set(HANDLED_BY.map((row) => row[0])).size,
     );
   });
 });

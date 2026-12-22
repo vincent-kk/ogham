@@ -23,7 +23,7 @@
 - entry point surface는 그 파일의 레코드 `entrySurface`에서 읽는다. manifest entry point만 예외로 adapter가 manifest를 판독한다 — 소스 해석이 아니라 선언된 표면을 읽는 일이고, manifest는 기본 facts 범위 밖이다. 레코드가 없거나 `exact`가 아니거나 `entrySurface`를 담지 않으면 surface는 `indeterminate`(범위 밖이면 `unsupported`)이고 `entry-point-facts-unavailable` 진단이 다음 행동을 싣는다 — 빈 exact surface로 접히지 않는다.
 - snapshot은 `normalizedFacts`로 파일별 유효 참조를 함께 싣는다: 프로젝트 안으로 해석된 `(sourceText ?? specifier, kind, resolvedPath)`를 정렬한 목록과 적용된 판정. **facts 범위 안 스캔 파일마다 항목이 있고, 간선이 없으면 빈 목록이다** — 범위 안에서 "보고 나니 없었다"와 범위 밖이라 "애초에 보지 않았다"는 다른 사실이고, 항목의 있고 없음이 그 둘을 가른다. 범위 밖(`unsupported`) 파일은 항목이 없다. 리뷰가 자기가 판단한 사실을 동결할 때(스펙 §9) 저장소를 다시 읽지 않게 하려는 것이며 — 두 번 읽으면 다른 답이 나올 수 있다 — snapshot hash 입력은 아니다.
 - 검증 역할·case count·contract group은 제출된 facts에서 온다. 후보는 `facts.scannedSet` 안에서 adapter가 발견한 파일이며 config ignore·기본 패턴·dot-prefix·gitignore로 제외된 경로는 facts 부재 진단을 만들지 않는다. 스캔된 후보의 유효 레코드가 없으면 indeterminate다. 이 선택은 `facts.covers`와 독립적이다.
-- symlink는 따라가지 않는다. adapter가 발견할 수 있는 root 밖 링크는 `symlink-not-followed`와 unknown 증거를 만든다. 진단은 먼저 정확한 프로젝트 상대 ignore 패턴을 제안하고 링크 교체·이동은 사용자 결정으로 남긴다. root 안 대상은 실제 경로에서 분석하며 깨진 링크와 루프에는 읽을 본문이 없다.
+- symlink는 따라가지 않는다. adapter가 발견할 수 있는, root 밖이나 중첩 저장소 안을 가리키는 링크는 `symlink-not-followed`와 unknown 증거를 만든다. 진단은 먼저 정확한 프로젝트 상대 ignore 패턴을 제안하고 링크 교체·이동은 사용자 결정으로 남긴다. 그 밖의 root 안 대상은 실제 경로에서 분석하며 깨진 링크와 루프에는 읽을 본문이 없다.
 - snapshot hash 입력의 dependency graph에서는 `unknownFiles`를 뺀다. 그 목록은 hash에 이미 들어가는 `diagnostics`의 경로와 코드로 정해진다. 그래서 목록을 도입해도 같은 프로젝트의 hash가 바뀌지 않는다.
 - snapshot은 tree, owner-level dependency graph, verification, adapter IDs, diagnostics, output language, legacy criteria evidence와 content-derived hash를 함께 가진다.
 - ambiguous/unsupported ownership, unresolved local dependency와 문서 위반은 숨기지 않는다.
@@ -105,7 +105,7 @@
 - 레코드가 없거나 더는 결속하지 않는 범위 안 파일은 그 파일이 `unknownFiles`에 자기 상태를 cause로 달고 들어가며, 그 파일의 간선은 사라진다 — adapter가 같은 import를 읽을 수 있어도 메우지 않는다.
 - `exact` 파일의 unresolved 참조는 `unresolved-local-dependency` 진단과 함께 그 파일을 `unknownFiles`에 넣는다. 파일의 상태는 여전히 `exact`이지만(스펙 §3에서 unresolved는 edge 속성이다) 그래프는 그 간선을 모르므로, 부재를 요구하는 결론이 그 위에서 성립하지 않고 리뷰 범위 거름망도 그 파일을 범위 안팎으로 가를 수 있다.
 - 선언된 범위가 뺀 소스 파일은 `filesOutsideFactsScope` 개수로만 보고하고 `unknownFiles`에도 진단에도 들어가지 않으며 snapshot hash를 바꾸지 않는다. 파일 상태 분류는 그대로 `unsupported`다 — 바뀌는 것은 세는 식뿐이다. `fractal_inspect scan`과 restructure precondition·postcondition의 summary가 그 수를 싣는다.
-- 실제 위치가 root 밖인 symlink 소비자는 조용히 빠지지 않고 `symlink-not-followed` 진단과 `unknownFiles` 항목을 남긴다.
+- 실제 위치가 root 밖이거나 중첩 저장소 안인 symlink 소비자는 조용히 빠지지 않고 `symlink-not-followed` 진단과 `unknownFiles` 항목을 남긴다.
 - 외부 package dependency는 project graph의 unresolved로 오인하지 않는다.
 - 선택 가능한 structure adapter가 없어도 참조는 저장소에서 오므로 dependency certainty는 `exact`이고, 불확실성은 파일별 `unknownFiles`에 남는다. verification adapter가 없으면 discovery가 비어 해당 certainty가 `unsupported`다.
 - 선언된 facts 범위가 비어 있으면 빈 exact PASS가 아니라 dependency certainty가 `unsupported`이고 `facts-uninitialized` 진단 하나를 남긴다.

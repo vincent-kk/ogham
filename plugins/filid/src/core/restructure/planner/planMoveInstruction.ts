@@ -33,6 +33,7 @@ import { buildImportRewrites } from '../imports/buildImportRewrites.js';
 
 import { buildRequiredArtifacts } from './buildRequiredArtifacts.js';
 import { buildTargetCandidate } from './buildTargetCandidate.js';
+import type { PlannedUnit } from './collectRootArrivals.js';
 import { describeDecision } from './describeDecision.js';
 import { predictFractalRootFiles } from './predictFractalRootFiles.js';
 import { resolveConsumerPaths } from './resolveConsumerPaths.js';
@@ -51,6 +52,8 @@ import { resolveUnitKind } from './resolveUnitKind.js';
  * files they move away do not stay at a created fractal's root
  * @param rules - Active rules used to predict the root files of a created
  * fractal; the built-in roster when omitted
+ * @param planUnits - Units of the plan's decision-free requests with their
+ * targets; files they land at a created fractal's root count there
  * @returns The normalized instruction, with `requiresDecision` set when evidence
  * cannot fix a name, contract or owner, and one explained decision per reason
  */
@@ -61,6 +64,7 @@ export function planMoveInstruction(
   orderedMoves: readonly PlannedMove[] = [],
   planSourcePaths: readonly string[] = [],
   rules?: readonly Rule[],
+  planUnits: readonly PlannedUnit[] = [],
 ): MoveInstruction {
   const sourcePath = portableResolve(snapshot.projectRoot, request.sourcePath);
   const unitKind = resolveUnitKind(snapshot, sourcePath);
@@ -116,11 +120,12 @@ export function planMoveInstruction(
     unitKind !== RESTRUCTURE_UNIT_KINDS.FRACTAL
       ? predictFractalRootFiles(
           snapshot,
-          { sourcePath, unitKind },
+          { sourcePath, targetPath: target.targetPath, unitKind },
           target,
           required.artifacts,
           planSourcePaths,
           rules,
+          planUnits,
         )
       : [];
   if (fractalRootFiles.length > 0)

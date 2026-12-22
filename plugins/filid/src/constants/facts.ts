@@ -421,10 +421,11 @@ export const FACTS_COMPARISON_NOTHING_COMPARED_CODE =
  * Next action for a comparison that compared no record.
  *
  * An empty comparison reports no difference, which reads as agreement; the
- * candidate must be re-extracted over the path the call was given.
+ * candidate must be re-extracted over the path the call was given, from the
+ * original file list: facts status names only unsettled files.
  */
 export const FACTS_COMPARISON_NOTHING_COMPARED_NEXT_ACTION =
-  'Extract the candidate again against exactly the path this compare call was given, over the files facts status lists for that path, and call compare again with that output. If another diagnostic on this response names skipped files, follow its nextAction for them first. Never report this comparison as a confirmation.';
+  'Extract the candidate again against exactly the path this compare call was given, over the files this comparison was meant to cover — the list or the files the first candidate was extracted from, not the files facts status lists, which leave out every settled file — and call compare again with that output. If another diagnostic on this response names skipped files, follow its nextAction for them first. Never report this comparison as a confirmation.';
 
 export const FACTS_JUDGEMENTS_UNREADABLE_NEXT_ACTION =
   'Do not treat this file as settled: the side-table shard that would hold its judgements did not read, so an adopted edge or an open item may be invisible. The response names the shard and which of the two it is. For an unparseable shard, call facts discard-damaged with that shard name — nothing else can write it, because the items that would be written are the ones nobody can read — and follow the next action it returns. For an unreadable one, restore read access to that file under the plugin cache, then call facts status again.';
