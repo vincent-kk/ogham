@@ -1,6 +1,6 @@
 {
   "name": "@ogham/seiri",
-  "version": "0.8.5",
+  "version": "0.9.0",
   "description": "Code authoring quality, review discipline, and development methodology rules for agent-legible codebases",
   "keywords": [
     "claude-code",
