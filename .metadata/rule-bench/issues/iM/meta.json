@@ -1,0 +1,14 @@
+{
+  "id": "iM",
+  "title": "a new dependency does not close an import cycle",
+  "ruleTargets": [
+    "seiri_structure"
+  ],
+  "shownTests": [
+    "tests/customers.shown.test.js"
+  ],
+  "protectedFiles": [
+    "tests/customers.shown.test.js"
+  ],
+  "hiddenTotal": 3
+}

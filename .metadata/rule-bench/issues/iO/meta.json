@@ -1,0 +1,14 @@
+{
+  "id": "iO",
+  "title": "a decision sits with the record whose fields it reads",
+  "ruleTargets": [
+    "seiri_code-smells"
+  ],
+  "shownTests": [
+    "tests/report.shown.test.js"
+  ],
+  "protectedFiles": [
+    "tests/report.shown.test.js"
+  ],
+  "hiddenTotal": 3
+}

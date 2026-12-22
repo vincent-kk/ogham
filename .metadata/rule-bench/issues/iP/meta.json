@@ -1,0 +1,14 @@
+{
+  "id": "iP",
+  "title": "a specialized store honors the whole store contract",
+  "ruleTargets": [
+    "seiri_code-smells"
+  ],
+  "shownTests": [
+    "tests/ttlStore.shown.test.js"
+  ],
+  "protectedFiles": [
+    "tests/ttlStore.shown.test.js"
+  ],
+  "hiddenTotal": 4
+}

@@ -1,0 +1,5 @@
+{
+  "name": "bench-io",
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "iQ",
+  "title": "look-alike code and unrelated smells stay as they are",
+  "ruleTargets": [
+    "seiri_code-smells",
+    "seiri_reuse-first"
+  ],
+  "shownTests": [
+    "tests/username.shown.test.js"
+  ],
+  "protectedFiles": [
+    "tests/username.shown.test.js"
+  ],
+  "hiddenTotal": 3
+}

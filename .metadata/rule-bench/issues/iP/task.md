@@ -1,0 +1,1 @@
+Add `TtlStore` in `src/ttlStore.js`: a `Store` whose entries expire. `new TtlStore({ ttlMs, now })` takes a lifetime in milliseconds and a function that returns the current time, and an entry can no longer be read once its lifetime has passed. The failing test is `tests/ttlStore.shown.test.js`.

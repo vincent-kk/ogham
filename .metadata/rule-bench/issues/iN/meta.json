@@ -1,0 +1,14 @@
+{
+  "id": "iN",
+  "title": "a rule repeated in three files gets one home when it changes",
+  "ruleTargets": [
+    "seiri_code-smells"
+  ],
+  "shownTests": [
+    "tests/platinum.shown.test.js"
+  ],
+  "protectedFiles": [
+    "tests/platinum.shown.test.js"
+  ],
+  "hiddenTotal": 4
+}

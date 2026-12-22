@@ -57,6 +57,60 @@ test('rejects an undersized candidate cell even when it is non-inferior', () => 
   assert.match(result.stdout, /expected reps 1,2,3,4,5/);
 });
 
+const SONNET = 'claude-sonnet-5-6';
+const FIVE = [1, 2, 3, 4, 5];
+const TEN = [...FIVE, 6, 7, 8, 9, 10];
+
+/** Marks the first `count` rows of a cell as failing one hidden assert. */
+function failing(rows, count) {
+  return rows.map((row, index) =>
+    index < count ? { ...row, hiddenPassed: 2 } : row,
+  );
+}
+
+/** Builds the R6s matrix, with `baseFails` baseline failures on each uplift issue. */
+function smellMatrix(baseFails) {
+  return [
+    ...['iC', 'iQ'].flatMap((issue) =>
+      ['R6v', 'R6s'].flatMap((arm) => cell(SONNET, issue, arm, FIVE)),
+    ),
+    ...['iJ', 'iM'].flatMap((issue) =>
+      ['R6v', 'R6s'].flatMap((arm) => cell(SONNET, issue, arm, TEN)),
+    ),
+    ...['iN', 'iO', 'iP'].flatMap((issue) => [
+      ...failing(cell(SONNET, issue, 'R6v', TEN), baseFails),
+      ...cell(SONNET, issue, 'R6s', TEN),
+    ]),
+  ];
+}
+
+test('accepts R6s only when the pooled uplift reaches the registered points', () => {
+  const enough = run(smellMatrix(3), 'R6s');
+  assert.equal(enough.status, 0, enough.stdout + enough.stderr);
+  assert.match(enough.stdout, /uplift 30\.0pp/);
+
+  const short = run(smellMatrix(2), 'R6s');
+  assert.notEqual(short.status, 0);
+  assert.match(short.stdout, /uplift 20\.0pp .* FAIL/);
+});
+
+test('rejects R6v when single losses add up past the total bound', () => {
+  const rows = (losing) => [
+    ...['iC', 'iD', 'iF', 'iI', 'iQ'].flatMap((issue) => [
+      ...cell(SONNET, issue, 'R6c', FIVE),
+      ...failing(cell(SONNET, issue, 'R6v', FIVE), losing.includes(issue) ? 1 : 0),
+    ]),
+    ...['iJ', 'iM'].flatMap((issue) =>
+      ['R6c', 'R6v'].flatMap((arm) => cell(SONNET, issue, arm, TEN)),
+    ),
+  ];
+
+  assert.equal(run(rows(['iC', 'iD']), 'R6v').status, 0);
+  const result = run(rows(['iC', 'iD', 'iF']), 'R6v');
+  assert.notEqual(result.status, 0);
+  assert.match(result.stdout, /total loss 3 exceeds 2/);
+});
+
 test('rejects duplicate repetitions instead of counting them twice', () => {
   const result = run([
     ...cell(LUNA, 'iE', 'R3c', [1, 2, 3, 4, 5]),
