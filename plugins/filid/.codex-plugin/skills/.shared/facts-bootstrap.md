@@ -9,7 +9,7 @@ Run the steps in order, in the same turn as the calling skill, and return to the
 ## Tool use
 
 - If the `facts` schema is absent, call `ToolSearch` once with `select:mcp__filid__facts`.
-- The extractor runs in step 2 are the only Bash calls this procedure makes, and each runs the extractor alone: it creates its output file with `mktemp`, runs the extractor, and prints only that file's path. Pass the path to `submit`; never print or read the output file. Never run git.
+- The only Bash calls this procedure makes are the extractor runs in step 2 and, before the first of them, the lone `test -f` existence checks that locate the extractor. Each extractor run runs the extractor alone: it creates its output file with `mktemp`, runs the extractor, and prints only that file's path. Pass the path to `submit`; never print or read the output file. Never run git.
 - Never write project configuration here. Declaring scope edits `.filid/config.json`, which dirties the worktree a review is judging.
 - When a step needs the agent to read a source file itself (steps 3 and 4), read it with the Read tool, not Bash.
 
