@@ -18,14 +18,17 @@
 | S8  | `seiri_cognitive-discipline.md` | 6층 예외    | **금지+합리화표** | 🪦 은퇴 (2026-08-30, R5)                          |
 | S9  | `seiri_decision-trail.md`       | L5          | 템플릿 슬롯       | ⏸ opt-in 확정 · 대조군 대기                       |
 | S10 | `seiri_documents.md`            | L2·L3·L4·L5 | 레시피            | opt-in 등재(`recommended: false`) · 대조군 반전 3과제 ([기록](./phase0/s10-documents.md)) |
+| S11 | `seiri_code-smells.md`          | L1·L3       | 레시피            | opt-in 등재(`recommended: false`) · 대조군 반전 2과제, Feature Envy는 sonnet에서만 ([기록](../rule-bench/results/2026-12-22-r6.md)) |
 
 **공통 검증**: 전 규칙에 우선순위 사슬·형식 근거·이중 반증 적용. 임계 숫자 0건, 언어 특정 예시 0건, 각 200줄 미만.
 
-**재단·배포**: 구조 4종(agent-legible·public-contract·reuse-first·naming)은 lite로 재단하고, test-validity·structure·context-efficiency는 절차·방향을 보존합니다. 현행 templates는 S1~S7과 후속 `code-comments`·`function-boundaries`·`documents` 10종을 배포하며, S8은 상시 규칙층에서 은퇴했습니다. S9는 대조군 통과 후 opt-in 등재합니다. 근거·수치는 [phase0/](./phase0/).
+**재단·배포**: 구조 4종(agent-legible·public-contract·reuse-first·naming)은 lite로 재단하고, test-validity·structure·context-efficiency는 절차·방향을 보존합니다. 현행 templates는 S1~S7과 후속 `code-comments`·`function-boundaries`·`documents`·`code-smells` 11종을 배포하며, S8은 상시 규칙층에서 은퇴했습니다. S9는 대조군 통과 후 opt-in 등재합니다. 근거·수치는 [phase0/](./phase0/).
 
 **v2 압축(2026-08-01)**: 전 10종(+filid 4종)을 압축형으로 재재단 — 골격을 1줄 헤더(B1+목적+B5+B7 병합)와 1줄 B6로 줄이고, Ask-yourself는 reuse-first §1 하나만 유지하며, 레시피·표·D8 관용구·규범 내용은 보존. rule-bench 80런 haiku A/B(R0 무규칙/R1 v1/R2 v2)에서 전 이슈 R2 ≥ R1로 채택 게이트 통과 — 판별 이슈 iC(reuse)는 R0 0% vs R1·R2 100%로 v2가 효능을 보존. 바이트 -24%(전체)·-23%(상시). 하네스·수치는 [../rule-bench/](../rule-bench/).
 
 **v3 정리(2026-08-30)**: 상위 모델의 기본 행동은 반복 지시하지 않고, 직접 표적 계기에서 비회귀와 높은 절대 통과율을 함께 보인 항목만 제거한다. 포화 R0나 0=0 동률은 삭제 근거로 쓰지 않는다. 이 기준으로 R4 의미 보존 압축을 통과시킨 뒤, `cognitive-discipline`만 상시 규칙층에서 은퇴한 R5를 채택했다. 대응하는 원인 추적 절차는 `trace-cause` 스킬이 계속 소유한다. D8이 제시한 미발화·플러그인 없는 협업자·장기 세션·가역성 위험은 일반적으로 유효하므로 naming·structure·context-efficiency까지 없애는 R5p는 채택하지 않았다. 장기 세션과 컴팩션은 이번 단일샷 벤치의 측정 밖이며, 회귀 시 [R4](../rule-bench/arms/R4/) 또는 [R3c](../rule-bench/arms/R3c/)에서 복원한다. 작성 시점의 B5 근거도 manifest로 옮겨 배포 본문에서 제거했다. 최종 R5는 R3c 대비 전체 45,653→37,685 bytes(-17.5%), 상시 33,743→26,328 bytes(-22.0%)다. 실행 기록은 [2026-08-30 결과](../rule-bench/results/2026-08-30-r4.md)에 둔다.
+
+**v4 문구 축약과 원칙 이름(2026-12-22)**: 근거 산문·비유·되풀이 문장을 줄이고, 모델이 이미 아는 원칙은 이름으로 부른다. 원칙 이름은 조항 전체를 덮을 때만 풀이를 대신한다. 이름이 덮지 못하는 조건(예: DIP가 말하지 않는 이벤트를 통한 역전)은 문장으로 남긴다. 조건을 복원하면 줄어드는 글자가 없는 조항에는 이름을 쓰지 않는다. 이름만 남겨 조건을 잃는 것이 이 방식의 대표적인 실패이므로, 문구를 바꿀 때마다 작성자가 아닌 검토자가 조항 단위로 대조한다. 이 기준으로 만든 R6f를 claude-sonnet-5-6과 claude-opus-5-6에서 확인해 채택했다. 실행 기록은 [2026-12-22 결과](../rule-bench/results/2026-12-22-r6.md)에 둔다.
 
 ---
 
@@ -36,7 +39,7 @@
 ## B1. 우선순위 사슬 — 모든 규칙의 첫 줄
 
 ```markdown
-> **Precedence**: repository instructions (CLAUDE.md, project rules) > repository conventions > this rule > seiri defaults — the higher source wins.
+> **Precedence**: repository instructions (CLAUDE.md, project rules) > repository conventions > this rule > seiri defaults.
 ```
 
 **근거**: 공식 — _"두 규칙이 모순되면 Claude는 임의로 하나를 고를 수 있다."_ 텍스트로 못 박는 것 외에 수단이 없습니다.
@@ -302,6 +305,20 @@ follow the repository; the trail matters, not the format.
 §3은 배포된 선언에 포함되는 문서 주석도 소비자 문서로 다루므로 그 예시에도 적용됩니다. 문서가 설명하는 코드를 변경할 때는 §6, 소비자용 변경 기록 작성 중에는 §8이 적용되므로 문서 파일을 열지 않은 시점까지 구속하는 무조건 규칙입니다. §6의 어느 쪽이 틀렸는지 먼저 판단하고 위반 코드에 맞춰 정책·계약을 약화하지 않는 문장은 이슈 #146 문구에 대한 추가입니다. §7의 비교는 문서 없는 실행이 일부 과제에서 실패하는 설정에서 수행하고, 결과가 다른 실험군을 반복하며, 문서가 성과를 낮추면 오도하는 내용을 먼저 고칩니다. 숫자 예산은 저장소나 그 도구가 소유하며 규칙은 수치·러너·다른 플러그인에 의존하지 않습니다. 무지침 대조군 비교([phase0/s10-documents.md](./phase0/s10-documents.md))에서 1·2절, 4절, 3절을 겨냥한 세 과제 모두 대조군 5건이 실패하고 처치군 실패는 1건 이하입니다. 6절은 대조군도 지켜 실패가 재현되지 않았고 7절과 8절은 과제가 없으므로, 규칙은 `recommended: false`인 opt-in으로 둡니다. 이슈 #146의 평가 스킬은 이 규칙의 범위 밖이며 Claude Code의 플러그인 평가 기능으로 구현할 별도 이슈로 둡니다.
 
 **규칙 전문 (정본)**: [`plugins/seiri/templates/rules/seiri_documents.md`](../../plugins/seiri/templates/rules/seiri_documents.md). 이 문서는 판정 노트만 보유하며 규칙 문언은 정본에서 고칩니다.
+
+## S11. `seiri_code-smells.md`
+
+**판정 노트**: 재사용 규칙은 새로 쓰기 전의 검색만 다루고, 이미 여러 곳에 있는 같은 지식을 언제 합칠지는 정하지 않습니다. 이 규칙이 그 자리를 맡습니다. 코드는 한 번 이상 바뀌고, 변경은 같은 지식을 가진 모든 자리에 닿아야 한다는 형식(L1·L3)에 기댑니다. 스멜의 이름은 모델이 이미 알므로 정의하지 않고, 이름이 정하지 않는 것(언제 합치고 언제 두는가, 어디까지 고치는가)만 문장으로 씁니다.
+
+- **1절**은 변경이 같은 규칙을 여러 곳에서 고칠 때만 합치게 합니다. 모양만 같은 코드를 합치면 바뀌는 이유가 다른 두 규칙이 묶입니다.
+- **2절**의 "읽는 쪽 자신의 계약이면 예외"는 filid의 배치 규칙(단위는 자신이 구현하는 계약 곁에 둔다)과 다른 답을 주지 않게 합니다. 인자 묶음은 변경이 새로 만드는 시그니처로 한정합니다. 기존 공개 시그니처를 바꾸면 재사용 규칙의 추가만 허용하는 확장과 충돌합니다.
+- **3절**은 요청하지 않은 리팩토링과 한 번만 쓰는 추상화를 막습니다. 구조 규칙이 순환을 끊으려고 두는 인터페이스, 2절이 요구하는 타입, 함수 경계 규칙의 보조 함수는 스멜의 치료가 아니므로 제외합니다.
+- **리스코프 치환 절은 두지 않습니다.** 만료 저장소 과제(iP)에서 규칙 없이도 계약을 모두 지켰습니다. 과제 하나의 포화이므로, 계약 위반이 관찰되면 [시험한 문구](../rule-bench/arms/R6s/seiri_code-smells.md)에서 복원합니다.
+- **수치 임계와 검출기는 두지 않습니다.** 함수 길이나 중복 줄 수 같은 임계는 저장소나 filid의 소유입니다. filid의 리뷰 검사 DEF-19(중복 로직)는 리뷰 시점의 결함 판정이고, 이 규칙은 작성 시점의 방향입니다.
+
+3절의 절제 조항은 이득이 측정되지 않았으나 1·2절의 과잉 적용을 막으므로 유지합니다. 인자 묶음과 전용 타입 조항은 직접 잰 과제가 없으므로 `recommended: false`인 opt-in으로 둡니다.
+
+**규칙 전문 (정본)**: [`plugins/seiri/templates/rules/seiri_code-smells.md`](../../plugins/seiri/templates/rules/seiri_code-smells.md). 이 문서는 판정 노트만 보유하며 규칙 문언은 정본에서 고칩니다.
 
 ---
 

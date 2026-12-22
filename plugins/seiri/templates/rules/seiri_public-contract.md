@@ -1,6 +1,6 @@
 # Public Contract
 
-> **Precedence**: repository instructions (CLAUDE.md, project rules) > repository conventions > this rule > seiri defaults — the higher source wins. What a module exports is a promise to every present and future consumer. Applies when the language or module system in use has an export or visibility mechanism.
+> **Precedence**: repository instructions (CLAUDE.md, project rules) > repository conventions > this rule > seiri defaults. What a module exports is a promise to every present and future consumer. Applies when the language or module system in use has an export or visibility mechanism.
 
 ## 1. Export only what has a consumer
 
@@ -20,4 +20,4 @@ A file the framework calls by convention — routes, pages, handlers, plugin man
 
 ---
 
-**This rule is working if:** the public surface can be enumerated by reading entry points, who may import a file can be predicted from its path and a search confirms it, and removing an internal symbol breaks no consumer. **This rule is wrong for you if:** the code is a single-file script or notebook with no module boundary — there is no contract to keep small.
+**This rule is working if:** reading entry points enumerates the public surface, a file's path predicts who may import it and a search confirms it, and removing an internal symbol breaks no consumer. **This rule is wrong for you if:** the code is a single-file script or notebook with no module boundary.
