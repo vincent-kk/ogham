@@ -14,6 +14,8 @@ export interface ConsumerPathResolution {
   paths: string[];
   /** Consumer paths dropped because no fractal of the project owns them. */
   outsidePaths: string[];
+  /** Verification files that import the unit; they are not consumers and place nothing. */
+  verificationPaths: string[];
   decisionReasons: PlanningDecisionReason[];
 }
 
@@ -42,6 +44,7 @@ export function resolveConsumerPaths(
 ): ConsumerPathResolution {
   const reasons = new Set<PlanningDecisionReason>();
   let paths: string[];
+  let verificationPaths: string[] = [];
   if (requestedPaths)
     paths = requestedPaths.map((path) =>
       portableResolve(snapshot.projectRoot, path),
@@ -54,7 +57,8 @@ export function resolveConsumerPaths(
     const sourceIsDirectory = [...snapshot.tree.nodes.values()].some((node) =>
       samePath(node.path, sourcePath),
     );
-    paths = snapshot.dependencyGraph.edges.flatMap((edge) =>
+    const verification = new Set(snapshot.verificationPaths);
+    const importers = snapshot.dependencyGraph.edges.flatMap((edge) =>
       edge.evidence
         .filter(
           (evidence) =>
@@ -65,6 +69,8 @@ export function resolveConsumerPaths(
         )
         .map((evidence) => evidence.sourceFile),
     );
+    paths = importers.filter((file) => !verification.has(file));
+    verificationPaths = importers.filter((file) => verification.has(file));
   }
 
   const normalized = dedupePaths(paths);
@@ -76,5 +82,10 @@ export function resolveConsumerPaths(
     reasons.add(RESTRUCTURE_DECISION_REASONS.CONSUMER_PATH_OUTSIDE_PROJECT);
   if (owned.length === 0)
     reasons.add(RESTRUCTURE_DECISION_REASONS.CONSUMER_OWNER_REQUIRED);
-  return { paths: owned, outsidePaths, decisionReasons: [...reasons] };
+  return {
+    paths: owned,
+    outsidePaths,
+    verificationPaths: dedupePaths(verificationPaths),
+    decisionReasons: [...reasons],
+  };
 }

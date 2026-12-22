@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import { samePath } from '@ogham/cross-platform';
+import { portableResolve, samePath } from '@ogham/cross-platform';
 
 import {
   RESTRUCTURE_HASH_ALGORITHM,
@@ -56,13 +56,36 @@ export function createRestructurePlan(
   };
   const unknownFilesFor = (target: RelevanceTarget) =>
     partitionPlanUnknownFiles(snapshot, [target], [], readText).relevant;
-  // Targets never depend on rewrites: the first pass fixes the executable
-  // candidates, ordering drops the ones no order can run, and the second pass
-  // writes each rewrite against the layout the ordered moves leave.
+  // Targets depend on neither rewrites nor root-file prediction, so a pass
+  // without rules fixes where every unit lands; the next pass predicts against
+  // those landings, and the last writes rewrites against the ordered layout.
+  const planSourcePaths = input.requests.map(({ sourcePath }) =>
+    portableResolve(snapshot.projectRoot, sourcePath),
+  );
+  const planUnits = input.requests
+    .map((request) =>
+      planMoveInstruction(
+        snapshot,
+        request,
+        unknownFilesFor,
+        [],
+        planSourcePaths,
+        [],
+      ),
+    )
+    .filter(({ requiresDecision }) => !requiresDecision);
   const candidates = input.requests
     .map((request, index) => ({
       index,
-      move: planMoveInstruction(snapshot, request, unknownFilesFor),
+      move: planMoveInstruction(
+        snapshot,
+        request,
+        unknownFilesFor,
+        [],
+        planSourcePaths,
+        input.rules,
+        planUnits,
+      ),
     }))
     .filter(({ move }) => isExecutableMove(move));
   const { order, conflicts } = orderPlannedMoves(
@@ -87,6 +110,9 @@ export function createRestructurePlan(
       request,
       unknownFilesFor,
       orderedMoves,
+      planSourcePaths,
+      input.rules,
+      planUnits,
     );
     const conflict = conflicted.get(index);
     return conflict

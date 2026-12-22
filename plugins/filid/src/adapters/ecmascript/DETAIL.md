@@ -4,7 +4,8 @@
 
 - adapter는 현재 생태계 source file과 package/framework evidence를 탐지한다.
 - source discovery는 git이 무시하고 추적하지도 않는 파일을 제외한다. 이 결과가 dependency와 verification evidence의 입력이므로, 무시되는 build 산출물이 discovery에 남으면 DAG와 verification 계약이 산출물을 대상으로 판정한다. git이 없거나 project root가 work tree 밖이면 제외 없이 전부 탐지한다.
-- source discovery는 symlink를 따라가지 않는다. `discoverSourceTree()`는 소스 파일과 함께, 같은 순회에서 건너뛴 symlink 중 실제 위치가 project root 밖인 것을 돌려준다. 대상은 소스 확장자를 가진 파일 symlink와 제외 이름이 아닌 디렉터리 symlink다. root 안을 가리키는 symlink는 대상이 실제 경로로 이미 탐지되므로 돌려주지 않고, 끊어진 symlink와 loop는 분석할 내용이 없으므로 돌려주지 않는다. 무시·제외 규칙은 source discovery와 같다.
+- source discovery는 root가 아닌 디렉터리가 `.git` 항목(파일 또는 디렉터리)을 가지면 다른 저장소의 root이므로 그 안을 순회하지 않는다. tree scan과 같은 술어(`lib/isRepositoryRoot`)를 쓴다. root 자신의 `.git`은 제외 사유가 아니다.
+- source discovery는 symlink를 따라가지 않는다. `discoverSourceTree()`는 소스 파일과 함께, 같은 순회에서 건너뛴 symlink 중 실제 위치가 project root 밖이거나 root 안의 중첩 저장소 안인 것을 돌려준다. 둘 다 순회가 읽지 않는 곳이라, 보고하지 않으면 그 너머의 소스가 조용히 사라진다. 대상은 소스 확장자를 가진 파일 symlink와 제외 이름이 아닌 디렉터리 symlink다. 그 밖에 root 안을 가리키는 symlink는 대상이 실제 경로로 이미 탐지되므로 돌려주지 않고, 끊어진 symlink와 loop는 분석할 내용이 없으므로 돌려주지 않는다. 무시·제외 규칙은 source discovery와 같다.
 - module, executable, framework과 manifest entry point를 exact path와 adapter ID로 보고한다. descriptor는 호출자 소유의 새 객체다 — 스캐너가 결과를 그 자리에서 정렬·필터하므로 공유 배열을 돌려주면 다음 호출자가 앞 호출자의 변형을 본다.
 - 요청 스코프 메모가 열려 있으면 소스 트리 워크, git ignore 질의, 디렉터리별 entry point 판독은 한 스코프 안에서 각각 한 번만 실제로 일어난다. 키는 **호출자가 준 경로 문자열 그대로**이며 entry point는 정렬된 override 목록까지 포함한다. 결과 경로가 그 문자열에 `join`으로 붙어 만들어지므로, 키를 해석된 형태로 정규화하면 같은 디렉터리를 다른 철자로 부른 호출자가 남의 철자를 받는다. override는 멤버십으로만 읽혀 순서가 결과를 바꾸지 않으므로 키에서 정렬한다. 스코프가 없으면 매번 파일 시스템을 다시 읽는다. 한 스냅샷이 같은 트리를 여러 번 읽는 것은 지금도 "읽는 동안 트리가 움직이지 않는다"를 전제하므로, 메모는 그 전제를 완화하지 않고 강제한다.
 - 디렉터리에 `package.json`이 있으면 그것을 `kind: 'manifest'` entry point로 보고한다. 이 생태계에서 패키지의 공개 표면을 선언하는 자리는 `exports`·`main`·`bin`이고, 배럴이 없는 패키지 루트도 그 선언으로 소비자를 받는다 — 진입점이 없는 것이 아니라 module 파일이 아닌 곳에 있는 것이다. 상위 디렉터리의 `package.json`은 대상이 아니다(그건 framework 탐지용 조회다).
@@ -14,6 +15,7 @@
 - config가 이 adapter에 전달한 exact peer filename은 declared entry override로 해석하며 **`kind: 'module'`로 보고하지 않는다.** module은 adapter가 스스로 알아본 module index에만 쓰는 kind이고, 분류기는 그 kind 하나만 읽는다. override가 module이면 config 한 줄이 디렉터리를 fractal로 바꿔버린다.
 - override는 `kind: 'executable'`, `surface: 'enumerated'`로 보고한다. `framework`는 surface를 `opaque`로 끌어내려 정당한 override마다 영구적인 `entry-point-surface` 경고를 만든다 — override는 그 규칙의 입력이지 위반 원인이 아니다.
 - verification file discovery는 **이름만** 읽는다. `.spec`/`.test` stem과 지원 확장자를 가진 파일이 후보이고, 그 후보가 실제로 verification인지는 파일의 facts 레코드가 말한다 — adapter는 파일을 열지 않는다. 개명만으로 boundary·DAG 면제를 얻지 못하는 것은 레코드의 role이 내용에서 나오기 때문이다(`src/factsExtractor/DETAIL.md`).
+- `findSubstitutionDeclarations`는 프로젝트 루트의 `tsconfig.json`과 `jsconfig.json` 가운데 `compilerOptions.paths`에 키가 하나 이상 있는 파일의 절대 경로만 보고한다. 선언된 한계: `extends`로 물려받은 `paths`는 보지 않는다. 파일 앞의 byte order mark, 주석과 끝 쉼표를 걷어낸 뒤에도 JSON으로 읽히지 않는 파일은 보고하지 않는다. 하위 디렉터리의 설정 파일은 보지 않는다.
 - entry point inspection은 **manifest만** 읽는다. 소스 진입점의 표면은 그 파일의 레코드에서 오고, adapter에 물으면 `unsupported`로 답한다.
 
 ## API Contracts
@@ -29,7 +31,8 @@
 - package 또는 지원 source evidence가 있으면 양수 confidence를 반환한다.
 - 알 수 없는 파일만 있는 project는 ownership을 주장하지 않는다.
 - git이 무시하는 source file은 `discoverSourceFiles()` 결과에 없고, ignore pattern에 걸려도 추적되는 파일은 남는다. git이 없으면 전부 남는다.
-- root 밖을 가리키는 소스 파일 symlink와 디렉터리 symlink는 `discoverSourceFiles()`에 없고 `discoverSourceTree()`의 `unfollowedLinks`에 있다. `discoverSourceTree()`의 `files`는 `discoverSourceFiles()`와 같다. root 안을 가리키는 symlink는 둘 다에 없다.
+- 중첩 저장소(`.git` 파일 또는 디렉터리를 가진 하위 디렉터리)의 source file은 `discoverSourceFiles()`에 없고, root 자신이 `.git`을 가져도 root의 파일은 남는다.
+- root 밖이나 중첩 저장소 안을 가리키는 소스 파일 symlink와 디렉터리 symlink는 `discoverSourceFiles()`에 없고 `discoverSourceTree()`의 `unfollowedLinks`에 있다. `discoverSourceTree()`의 `files`는 `discoverSourceFiles()`와 같다. 그 밖에 root 안을 가리키는 symlink는 둘 다에 없다.
 
 ### AC-ecmascript-structure — entry point
 

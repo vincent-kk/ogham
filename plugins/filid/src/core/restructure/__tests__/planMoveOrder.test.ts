@@ -467,8 +467,14 @@ describe('restructure orders overlapping moves for automatic execution', () => {
   it('rewrites the inner files of an independent directory move under its target', () => {
     const result = plan(
       snapshotOf(
-        [organ(P.SCHED, 'sched', ['a.ts'])],
-        [edge(P.ROOT_INDEX, './x/sched/a.ts', P.A_FILE)],
+        [organ(P.SCHED, 'sched', ['svc.ts'])],
+        [
+          edge(
+            P.ROOT_INDEX,
+            './x/sched/svc.ts',
+            '/filid-fixture-root/x/sched/svc.ts',
+          ),
+        ],
       ),
       [
         {
@@ -482,9 +488,9 @@ describe('restructure orders overlapping moves for automatic execution', () => {
     expect(result.moves[0]?.affectedImports).toEqual([
       {
         consumerPath: P.ROOT_INDEX,
-        currentSpecifier: './x/sched/a.ts',
-        requiredResolvedPath: '/filid-fixture-root/svc/a.ts',
-        suggestedSpecifier: './svc/a.ts',
+        currentSpecifier: './x/sched/svc.ts',
+        requiredResolvedPath: '/filid-fixture-root/svc/svc.ts',
+        suggestedSpecifier: './svc/svc.ts',
       },
     ]);
   });
@@ -522,6 +528,9 @@ describe('restructure orders overlapping moves for automatic execution', () => {
     expect(decision.message).toContain(`(${P.M1_FILE}, ${P.M2_FILE})`);
     expect(decision.nextAction).toContain('Stage the exchange across plans');
     expect(decision.nextAction).toContain('organNameHint');
+    expect(decision.nextAction).toContain('contractIntent "internal"');
+    expect(decision.nextAction).toContain('already a fractal directory');
+    expect(decision.nextAction).toContain('original directory name');
   });
 
   it('gives every member of a cycle with one occupied landing the swap cause', () => {

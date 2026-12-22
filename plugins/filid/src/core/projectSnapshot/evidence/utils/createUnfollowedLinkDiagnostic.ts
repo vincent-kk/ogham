@@ -8,9 +8,9 @@ import type { SnapshotDiagnostic } from '../../../../types/fractal.js';
 /**
  * Build the diagnostic for a symbolic link source discovery did not follow.
  *
- * Whatever the link holds lies outside the project root, so a consumer behind
- * it is missing from the dependency graph; the link is not followed, since the
- * analysis never reads outside the root.
+ * Whatever the link holds lies outside the project root or in a nested
+ * repository, so a consumer behind it is missing from the dependency graph; the
+ * link is not followed, since the analysis reads neither place.
  * @param projectRoot Root the link path is made relative to.
  * @param linkPath Absolute path of the link.
  * @returns A diagnostic scoped to dependency and boundary analysis, with a
@@ -23,7 +23,7 @@ export function createUnfollowedLinkDiagnostic(
   const relativePath = toProjectRelativePath(projectRoot, linkPath);
   return {
     code: DEPENDENCY_DIAGNOSTIC_CODES.SYMLINK_NOT_FOLLOWED,
-    message: `${relativePath} is a symbolic link to a location outside the project root; filid does not follow it, so any import it holds is missing from the dependency graph.`,
+    message: `${relativePath} is a symbolic link to a location outside the project root or inside a nested repository; filid does not follow it, so any import it holds is missing from the dependency graph.`,
     nextAction: `Add "${relativePath}" to ignore in .filid/config.json if the link holds no project source; the link then leaves the analysis. Otherwise, with the user's consent, replace ${relativePath} with the real file or directory, or move it out of the project. Then run again; until then, report dependency and boundary results that could involve it as indeterminate.`,
     path: linkPath,
     affects: ['dependencies', 'boundaries'],

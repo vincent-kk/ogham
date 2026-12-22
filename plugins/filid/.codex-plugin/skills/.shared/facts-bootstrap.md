@@ -4,12 +4,12 @@
 
 Canonical procedure for every filid skill whose judgments read dependency references. Each such skill links here from one short step placed before its first reference-based analysis call; the steps live only in this file.
 
-Run the steps in order, in the same turn as the calling skill, and return to the calling skill's next step when step 8 or the failure section ends the bootstrap. `PROJECT_ROOT` is the absolute project root the calling skill analyses.
+Run the steps in order, in the same turn as the calling skill, and return to the calling skill's next step when step 8 or the failure section ends the bootstrap. `PROJECT_ROOT` is the absolute path the following analysis calls pass as `path` (or `projectRoot`); the facts store is keyed by that path. `FILID_PLUGIN_ROOT` and `FILID_SKILL_DIR` are the values the calling skill wrote.
 
 ## Tool use
 
 - If the `facts` schema is absent, call `ToolSearch` once with `select:mcp__filid__facts`.
-- The extractor runs in step 2 are the only Bash calls this procedure makes, and each runs the extractor alone: it creates its output file with `mktemp`, runs the extractor, and prints only that file's path. Pass the path to `submit`; never print or read the output file. Never run git.
+- The only Bash calls this procedure makes are the extractor runs in step 2 and, before the first of them, the lone `test -f` existence checks that locate the extractor. Each extractor run runs the extractor alone: it creates its output file with `mktemp`, runs the extractor, and prints only that file's path. Pass the path to `submit`; never print or read the output file. Never run git.
 - Never write project configuration here. Declaring scope edits `.filid/config.json`, which dirties the worktree a review is judging.
 - When a step needs the agent to read a source file itself (steps 3 and 4), read it with the Read tool, not Bash.
 
@@ -44,15 +44,25 @@ When a list's `truncated` is above zero the server left entries out of it: handl
 
 The server owns the scope. `extractionList.path` names a file it wrote holding the paths to extract, and `extractionList.count` how many; the agent passes that path straight through and never reads or edits it. The list holds exactly the in-scope files whose record is absent or stale — `missing` and `needsResolution` — so a file that already has a record filid accepts is never on it. `extractionList.unrepresentable` counts in-scope files whose names a line-oriented list cannot carry — they are absent from the list and stay `missing`; report that number rather than trying to extract them.
 
+Resolve `FACTS_EXTRACTOR` once, before the first extraction: the first of these paths that exists. Check existence with a lone `test -f <path> && echo found` call or with a file-reading tool.
+
+1. `FILID_PLUGIN_ROOT/bridge/filid-facts.mjs`, when `FILID_PLUGIN_ROOT` reads as an absolute path.
+2. `FILID_SKILL_DIR/../../bridge/filid-facts.mjs` (Claude Code layout: `<plugin>/skills/<skill>`).
+3. `FILID_SKILL_DIR/../../../bridge/filid-facts.mjs` (Codex layout: `<plugin>/.codex-plugin/skills/<skill>`).
+4. As a last resort, `Glob(**/bridge/filid-facts.mjs)`, choosing the match inside the filid plugin directory.
+
+If all four fail, stop the bootstrap and report. Write the chosen absolute path literally in the command: the plugin root shell variable is absent from the Bash environment and expands to an empty string.
+
 Run the bundled extractor in one Bash call that creates a unique output file and prints only its path:
 
 ```text
-FACTS_OUT=$(mktemp "${TMPDIR:-/tmp}/filid-facts.XXXXXX") && node "${CLAUDE_PLUGIN_ROOT}/bridge/filid-facts.mjs" --root PROJECT_ROOT --files-from EXTRACTION_LIST_PATH --out "$FACTS_OUT" > /dev/null && echo "$FACTS_OUT"
+FACTS_OUT=$(mktemp "${TMPDIR:-/tmp}/filid-facts.XXXXXX") && node "FACTS_EXTRACTOR" --root PROJECT_ROOT --files-from EXTRACTION_LIST_PATH --out "$FACTS_OUT" > /dev/null && echo "$FACTS_OUT"
 ```
+
+If a listed path is missing under `--root` or lies outside it, the extractor exits nonzero and says "nothing was written". Check that `--root` equals `PROJECT_ROOT`; if it does, call `status` again.
 
 - Keep the printed path as `FACTS_OUT`. Every run creates its own file, so extractions by other sessions or projects sharing the directory never overwrite it.
 - The output must lie outside the project tree: the server refuses a submission from inside it, and a file there joins the scanned path list and moves the epoch by itself.
-- If `CLAUDE_PLUGIN_ROOT` is not set, locate the extractor with `Glob(**/bridge/filid-facts.mjs)`.
 - To extract a subset — one file the calling skill cares about, or one part of a split submission — pass those project-relative paths as positional arguments, or pipe them to `--files-from -`, in the same shape of call. This is also the way out when an analysis reports that a file's record carries nothing for the axis it needs: that file is `exact`, so the extraction list does not hold it, and running the bootstrap again would re-extract nothing. Its diagnostic's `nextAction` says so; extract that one path with a tool that reports the section, or attest it (step 6).
 
 Submit the output file with the epoch from step 1:
@@ -67,7 +77,7 @@ An accepted submission replaces each submitted file's record. Whole-call refusal
 
 - `facts-epoch-moved` — the path list or a resolution input changed; nothing was stored. `added` and `removed` answer one question — what moved since the epoch this call carried was read — so they are the paths to look at, not a full inventory of the tree. Take the new `resolutionEpoch` from the response, call `status` again for a current `extractionList`, and extract again from step 2.
 - `facts-tree-unstable` — the epoch kept moving across repeated extractions, and `added`/`removed` name what moved between the reads rather than everything in the tree. A path under config `ignore` or `structure.excludeFromScan` is never a facts candidate. Outside a review, delete the files the response names, add them to `.gitignore` or `facts.excludes`, or stop the process writing into the tree, then return to step 1; inside a review, change nothing in the project — record the diagnostic and follow the calling skill's rule for an incomplete bootstrap.
-- `facts-file-too-large` — split the submission without reading the list. Run the extractor once per share over the same `extractionList.path`, adding `--part <i>/<n>`: `--part 1/2` and `--part 2/2` cover the list between them and overlap in nothing. Each run makes its own output — `FACTS_PART=$(mktemp "${TMPDIR:-/tmp}/filid-facts.XXXXXX")`, then `--files-from EXTRACTION_LIST_PATH --part <i>/<n> --out "$FACTS_PART" > /dev/null` and `echo "$FACTS_PART"` in the same call — and each printed path is submitted with the same `resolutionEpoch`. Raise `n` while a part is still too large. Each call replaces only the records it carries.
+- `facts-file-too-large` — split the submission without reading the list. Run the same `FACTS_EXTRACTOR` once per share over the same `extractionList.path`, adding `--part <i>/<n>`: `--part 1/2` and `--part 2/2` cover the list between them and overlap in nothing. Each run makes its own output — `FACTS_PART=$(mktemp "${TMPDIR:-/tmp}/filid-facts.XXXXXX")`, then `--files-from EXTRACTION_LIST_PATH --part <i>/<n> --out "$FACTS_PART" > /dev/null` and `echo "$FACTS_PART"` in the same call — and each printed path is submitted with the same `resolutionEpoch`. Raise `n` while a part is still too large. Each call replaces only the records it carries.
 - `facts-record-changed` or `facts-side-table-changed` — another writer replaced a record or took the side-table page first. Return to step 1.
 - `facts-file-path-not-absolute`, `facts-file-inside-project`, `facts-file-not-regular`, `facts-file-unreadable`, `facts-file-not-json` — the submission file itself was wrong. Re-run the extractor into a fresh `mktemp` path outside the project and submit that.
 
@@ -134,6 +144,7 @@ mcp__filid__facts({ action: "discard-damaged", path: PROJECT_ROOT, shards })
 **After a judgement discard, the block moves rather than ends.** Those files come back from `status` in `data.awaitingComparison` under `facts-judgements-discarded`, and they stay `uncertain` until one thing clears them: a `compare` whose candidate could not simply reproduce what the lost judgements already decided.
 
 - The candidate must not come from the tool that wrote the stored record. Each item names that tool as `storedTool`; extract with a program declaring a different `provenance.tool`, or read the file yourself and submit an attested candidate. A same-tool candidate is refused with `facts-comparison-not-independent` and clears nothing. Where the bundled extractor is the only program available, it always declares the same tool, so the attested reading is the way through — which is what the response's next action offers as its second branch.
+- When no record reached the comparison, the response is `facts-comparison-nothing-compared` with `indeterminate`: extract the candidate again with the same `--root` as the compare call's `path`.
 - The comparison must measure against the store: call it **without** `generationId`. A discard takes from the store after a generation was frozen, so a frozen baseline cannot see the loss; that call is recorded as usual but leaves the mark, and says so with `facts-comparison-not-against-store`.
 
 A file has two refusals it can meet here and never both at once. Either way the response's `nextAction` is the contract. The comparison itself reopens every edge the store does not carry as an item to judge in step 5: a lost `dismiss` costs nothing, since the edge stays where it was, but a lost `adopt` is only found again this way.
@@ -152,7 +163,7 @@ Analysis reads these facts, so an unfinished bootstrap is not free: every judgme
 | `restructure`                  | `plan` is `indeterminate` when an unsettled file is relevant to the moves; `postcondition` is `indeterminate` when the project holds any unsettled file at all, because "no new cycle" and "no new boundary violation" are claims of absence. Both name the files, and the `nextAction` is their facts — bootstrap those and call the same action again, not a new plan. |
 | `cross-review`                 | `prepare` refuses with `facts-incomplete`. Its message groups the files by cause and its `nextAction` names what each list needs — re-extracting answers `missing` and `needsResolution`, and nothing else. Run this bootstrap that way and call `prepare` again. A second `facts-incomplete` over the same files in the same groups is the same refusal: end without a terminal verdict and record it in the report as a filid defect. One naming different files, or the same files under a different cause, is progress — act on it. |
 | `pull-request`                 | `handoff` shares that gate but does not refuse: the call returns `ok` with `documentSync: failed`, and carries the gate's own `facts-incomplete` diagnostic — code, message and `nextAction` — in its response `diagnostics`. Read it by code, run this bootstrap, and call `handoff` once more so the PR body carries a real sync rather than a failed one. Stage 3 runs the bootstrap before the call for the same reason. |
-| `revalidate`                   | It has no gate of its own, by design — `checkpoint` reads no reference-based evidence. Its re-measurements are `fractal_inspect validate` calls, so an unsettled file leaves that rule's evidence `indeterminate` and the accepted item stays `inconclusive`; a verdict standing on `inconclusive` items is never `PASS`. When the corrections need a fresh review instead, the chain is `checkpoint`/`seal` `review-source-hash-stale` → `prepare` → `facts-incomplete` → this bootstrap → `prepare` → `seal`, and the refusal is `prepare`'s, not `revalidate`'s. |
+| `revalidate`                   | It has no gate of its own, by design — `checkpoint` reads no reference-based evidence. Its re-measurements happen at the owner paths, and each path is bootstrapped first. They are `fractal_inspect validate` calls, so an unsettled file leaves that rule's evidence `indeterminate` and the accepted item stays `inconclusive`; a verdict standing on `inconclusive` items is never `PASS`. When the corrections need a fresh review instead, the chain is `checkpoint`/`seal` `review-source-hash-stale` → `prepare` → `facts-incomplete` → this bootstrap → `prepare` → `seal`, and the refusal is `prepare`'s, not `revalidate`'s. |
 | `pipeline`                     | The refusal reaches it as the result of the stage that raised it. When that stage's `nextAction` is this bootstrap, or an `adjudicate` the agent can carry out, perform it and re-run that stage once. A refusal that repeats — same code, same next action, same subject — ends the cycle with a report; one that comes back asking for something else, or about something else, is progress.                                                                                    |
 
 A step that cannot finish never repeats its own last call: a call identical to one already made cannot make progress, and that is what ends the loop. Judge "again" by what the refusal asks, not by how often one has arrived — the same `code` with the same `nextAction` over the same files is the same refusal, while the same code carrying a different next action, or naming different files, is the work moving. A bounded retry followed by a report is the designed ending of these rows, not a question for a person.

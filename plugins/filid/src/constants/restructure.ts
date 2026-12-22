@@ -55,6 +55,7 @@ export const RESTRUCTURE_DECISION_REASONS = {
   DEPENDENCY_EVIDENCE_INDETERMINATE: 'dependency-evidence-indeterminate',
   INVALID_NAME_HINT: 'invalid-name-hint',
   MOVE_ORDER_CONFLICT: 'move-order-conflict',
+  FRACTAL_ROOT_FILES: 'fractal-root-files',
 } as const;
 
 export const RESTRUCTURE_VALIDATION_CODES = {
@@ -72,6 +73,7 @@ export const RESTRUCTURE_VALIDATION_CODES = {
   IMPORT_BOUNDARY_VIOLATION: 'import-boundary-violation',
   DEPENDENCY_CYCLE: 'dependency-cycle',
   DEPENDENCY_GRAPH_INDETERMINATE: 'dependency-graph-indeterminate',
+  CREATED_FRACTAL_RULE_VIOLATION: 'created-fractal-rule-violation',
 } as const;
 
 export const RESTRUCTURE_REASON_TEXT = {

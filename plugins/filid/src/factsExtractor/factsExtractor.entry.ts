@@ -8,6 +8,7 @@ import { normalizeCommand } from './utils/input/normalizeCommand.js';
 import { parseExtractorArguments } from './utils/input/parseExtractorArguments.js';
 import { readFileList } from './utils/input/readFileList.js';
 import { readListText } from './utils/input/readListText.js';
+import { describeRefusedPaths } from './utils/paths/describeRefusedPaths.js';
 import { isOutputInsideProject } from './utils/paths/isOutputInsideProject.js';
 import { writeExtractionOutput } from './utils/paths/writeExtractionOutput.js';
 
@@ -65,6 +66,8 @@ const { records, rejected, unreadable } = await extractFileFacts(
   requested,
   normalizeCommand(argv, root, process.cwd()),
 );
+const refusal = describeRefusedPaths(rejected, parsed.root);
+if (refusal) refuse(refusal);
 writeExtractionOutput(out, `${JSON.stringify(records)}\n`);
 process.stdout.write(
   `${JSON.stringify({

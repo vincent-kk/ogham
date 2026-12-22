@@ -20,8 +20,14 @@ export interface DecisionContext {
   organNameHint?: string;
   /** Requested consumer paths ignored because no fractal owns them. */
   outsideConsumerPaths: string[];
+  /** Verification files that import the unit and so place nothing; when any exist and no product consumer does, the guidance does not suggest deletion. */
+  verificationConsumerPaths: string[];
   /** Module entry forms, relative to their fractal, found in the project. */
   entryForms: string[];
+  /** Directory that becomes the new fractal's root. */
+  fractalRootPath: string;
+  /** Absolute post-move paths of the files the zero-peer-file rule rejects at that root. */
+  fractalRootFiles: string[];
 }
 
 /** The human-readable half of a decision. */
@@ -47,11 +53,18 @@ const DECISION_SENTENCES: Record<
     message: `These consumerPaths have no owning fractal in the project at ${context.projectRoot} and were ignored: ${context.outsideConsumerPaths.join(', ')}.`,
     nextAction: `Pass consumerPaths of files a fractal inside ${context.projectRoot} owns, or omit consumerPaths so the dependency graph supplies the consumers, and create a new plan.`,
   }),
-  [RESTRUCTURE_DECISION_REASONS.CONSUMER_OWNER_REQUIRED]: (context) => ({
-    message: `No consumer inside the project places ${context.sourcePath}: neither consumerPaths nor the dependency graph names a file that uses it.`,
-    nextAction:
-      'If nothing uses the unit, ask the user whether to delete it rather than move it. Otherwise pass the files that will use it as consumerPaths and create a new plan.',
-  }),
+  [RESTRUCTURE_DECISION_REASONS.CONSUMER_OWNER_REQUIRED]: (context) =>
+    context.verificationConsumerPaths.length > 0
+      ? {
+          message: `No product code inside the project uses ${context.sourcePath}: only verification files import it (${context.verificationConsumerPaths.join(', ')}), and verification code does not place a unit.`,
+          nextAction:
+            'Do not delete the unit on this evidence. If it is verification scaffolding, pass the verification files it serves as consumerPaths so it lands beside them; if product code will use it, pass those files as consumerPaths; otherwise ask the user. Then create a new plan.',
+        }
+      : {
+          message: `No consumer inside the project places ${context.sourcePath}: neither consumerPaths nor the dependency graph names a file that uses it.`,
+          nextAction:
+            'If nothing uses the unit, ask the user whether to delete it rather than move it. Otherwise pass the files that will use it as consumerPaths and create a new plan.',
+        },
   [RESTRUCTURE_DECISION_REASONS.DEPENDENCY_EVIDENCE_INDETERMINATE]: (
     context,
   ) => ({
@@ -86,6 +99,11 @@ const DECISION_SENTENCES: Record<
           nextAction:
             'Filid cannot plan this move without an entry form to copy. Report it to the user; if the unit needs no public boundary of its own, the user may choose contractIntent "internal", which needs no entry file.',
         },
+  [RESTRUCTURE_DECISION_REASONS.FRACTAL_ROOT_FILES]: (context) => ({
+    message: `${context.sourcePath} becomes a fractal at ${context.fractalRootPath}, but these files would sit at its root as neither a document, its entry point nor the one file named after the directory: ${context.fractalRootFiles.join(', ')}. The zero-peer-file rule rejects them, so postcondition would fail.`,
+    nextAction:
+      'Request a move for each listed file, by its current path, in the same plan (contractIntent "internal" with an organNameHint naming another directory), or relocate it in an earlier plan. If another request of this plan brings a listed file there, change that request\'s organNameHint instead. If a listed file is the unit itself, omit organNameHint so the directory takes the unit\'s name. If a listed file must stay at the root, ask the user whether to list it in structure.allowedPeers of .filid/config.json. Then create a new plan.',
+  }),
 };
 
 /**

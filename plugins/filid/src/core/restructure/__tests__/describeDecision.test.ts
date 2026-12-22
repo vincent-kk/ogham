@@ -14,7 +14,10 @@ const CONTEXT = {
   ],
   organNameHint: '.',
   outsideConsumerPaths: ['/elsewhere/use.ts', '/other/use.ts'],
+  verificationConsumerPaths: [],
   entryForms: ['index.ts', 'main.ts'],
+  fractalRootPath: '/filid-fixture-root/x/unit',
+  fractalRootFiles: ['/filid-fixture-root/x/unit/extra.ts'],
 };
 
 function isPlanningReason(reason: string): reason is PlanningDecisionReason {

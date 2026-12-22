@@ -36,6 +36,7 @@ import type {
 import { buildFactsContext } from './utils/buildFactsContext.js';
 import { capComparisonLists } from './utils/capComparisonLists.js';
 import { capFileList } from './utils/capFileList.js';
+import { buildNothingComparedDiagnostic } from './utils/buildNothingComparedDiagnostic.js';
 import { buildSideTableConflictDiagnostics } from './utils/buildSideTableConflictDiagnostics.js';
 import { buildUninitializedComparePayload } from './utils/buildUninitializedComparePayload.js';
 import { buildInvalidGenerationPayload } from './utils/buildInvalidGenerationPayload.js';
@@ -115,6 +116,7 @@ export async function compareFacts(
   const againstFrozen: string[] = [];
   const notFrozen: string[] = [];
   const hashMismatch: string[] = [];
+  let reachedComparison = 0;
   for (const { facts } of submission.parsed) {
     if (!context.scope.covers(facts.path)) continue;
     // A file the named generation never froze has no baseline to compare
@@ -156,6 +158,7 @@ export async function compareFacts(
       context.scope.provider,
     );
     collectFileComparison(comparison, facts.path, result);
+    reachedComparison += 1;
     // Reported from what survives, not from what was read: an item whose judged
     // lines changed has expired, and naming it would offer a judgement that no
     // longer applies to the text in front of the reader.
@@ -202,7 +205,8 @@ export async function compareFacts(
     // it: reporting OK would say the store now holds something to judge when
     // it does not, and nobody would call compare again.
     status:
-      written.conflicted.length + written.damaged.length > 0
+      written.conflicted.length + written.damaged.length > 0 ||
+      reachedComparison === 0
         ? TOOL_STATUSES.INDETERMINATE
         : TOOL_STATUSES.OK,
     summary: {
@@ -230,6 +234,14 @@ export async function compareFacts(
         written.damaged,
         FACTS_ACTIONS.COMPARE,
       ),
+      ...(reachedComparison === 0
+        ? [
+            buildNothingComparedDiagnostic(
+              input.path,
+              submission.parsed.length,
+            ),
+          ]
+        : []),
       ...(notIndependent.length === 0
         ? []
         : [

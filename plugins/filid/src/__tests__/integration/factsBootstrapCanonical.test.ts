@@ -51,7 +51,12 @@ describe('the canonical bootstrap walks the seven branches in order', () => {
       [
         'extractionList.path',
         'extractionList.unrepresentable',
-        'node "${CLAUDE_PLUGIN_ROOT}/bridge/filid-facts.mjs" --root',
+        'node "FACTS_EXTRACTOR" --root',
+        'FILID_PLUGIN_ROOT/bridge/filid-facts.mjs',
+        'FILID_SKILL_DIR/../../bridge/filid-facts.mjs',
+        'FILID_SKILL_DIR/../../../bridge/filid-facts.mjs',
+        'Glob(**/bridge/filid-facts.mjs)',
+        'nothing was written',
         '--files-from EXTRACTION_LIST_PATH',
         'mktemp "${TMPDIR:-/tmp}/filid-facts.XXXXXX"',
         '--out "$FACTS_OUT"',

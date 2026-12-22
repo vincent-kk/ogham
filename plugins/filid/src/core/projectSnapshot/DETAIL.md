@@ -7,8 +7,9 @@
 - `verificationPaths`는 adapter가 발견한 검증 파일과, `verification.organNames`(없으면 built-in 목록)에 basename이 속하는 organ 아래 이미 스캔된 facts 경로의 합집합이다. 재스캔이나 adapter 역할·case count 변경 없이 경계 면제와 순환 필터에 사용한다.
 
 - 참조·진입 표면·검증 증거는 facts 저장소를 snapshot당 한 번 읽고 `facts` 도구와 같은 함수로 분류하므로 분석과 status가 파일에 대해 다른 답을 낼 수 없다. 저장소에 없는 파일을 adapter로 보충하면 bootstrap 누락을 숨기고 adapter 제거 시 동작이 달라지므로 보충하지 않는다.
-- 의존 진단은 안정적인 consumer/specifier 원인 신원, 미해석 specifier, 명시적인 dependencies/boundaries 영향을 담는다. 같은 대상의 value/type import는 신원을 공유하며 독립 검증 증거가 exact면 검증도 exact를 유지한다.
-- 모든 진단은 결론을 바꿀 수 있는 분석 축(`dependencies`, `boundaries`, `verification`)을 `affects`에 선언하며 빈 배열은 영향 없음을 뜻한다. 다른 축이 바뀔 수 없다는 코드 근거가 있을 때만 범위를 좁힌다. 의존 참조는 dependencies와 boundaries, 진입 표면 실패는 boundaries에 영향을 준다. 별도 축 없는 entry-point·node 규칙도 이 분류를 따른다. adapter 선택·구조 소유권·검증 탐색 실패는 분류와 검증 집합이 모든 축의 입력이므로 세 축에 영향을 준다.
+- 의존 진단은 안정적인 consumer/specifier 원인 신원, 미해석 specifier, `unresolved-local-dependency`는 dependencies·boundaries 영향을, `unowned-local-dependency`는 빈 영향(`affects: []`)을 선언한다. 같은 대상의 value/type import는 신원을 공유하며 독립 검증 증거가 exact면 검증도 exact를 유지한다.
+- 모든 진단은 결론을 바꿀 수 있는 분석 축(`dependencies`, `boundaries`, `verification`)을 `affects`에 선언하며 빈 배열은 영향 없음을 뜻한다. 다른 축이 바뀔 수 없다는 코드 근거가 있을 때만 범위를 좁힌다. 의존 참조는 dependencies와 boundaries(예외: 소유 프랙탈이 없는 끝에는 노드가 없어 그 참조로 간선·순환·경계 결론이 달라질 수 없으므로 `unowned-local-dependency`는 `affects: []`다. 축을 선언하면 존재하는 파일(JSON 등)을 가리키는 import가 structure 판정을 indeterminate로 만들고 리뷰 seal에 풀 수 없는 blocker를 남긴다), 진입 표면 실패는 boundaries에 영향을 준다. 별도 축 없는 entry-point·node 규칙도 이 분류를 따른다. adapter 선택·구조 소유권·검증 탐색 실패는 분류와 검증 집합이 모든 축의 입력이므로 세 축에 영향을 준다. 명시적 예외: `resolution-aliases-undeclared`는 소유자 결정("안내와 경고")에 따라 의도적으로 `affects: []`를 선언하며, 순환·경계 결론이 그 import를 보지 못한다는 사실은 진단 메시지가 알리고 재구조화는 코드로 판정한다.
+- `resolution.aliases`가 비어 있고 선택된 structure adapter가 specifier 치환 선언 파일을 보고하면 `resolution-aliases-undeclared` 진단을 파일마다 하나 낸다. `path`는 프로젝트 루트, `affects`는 `[]`다(판정 중립 경고). 그 치환으로 쓴 import는 `external`로 기록되어 간선이 없고, scan과 리뷰는 이 진단이 생기기 전에도 그 import를 보지 못했으므로 경고로 알리기만 한다. 메시지는 설정 파일을 프로젝트 상대 경로로 부른다 — snapshot hash가 절대 루트에 의존하지 않게 하기 위해서다. dependency 축을 수집하지 않은 snapshot은 이 진단을 내지 않는다.
 - INTENT 누락·stale path 등 문서 계약 메시지는 노드를 프로젝트 상대 POSIX 경로(루트는 `.`)로 명명한다. 저장소 위치와 무관하게 리뷰 후보 hash가 같아야 하기 때문이다. hash에 쓰이지 않는 증거 진단 메시지는 절대 경로를 유지한다.
 - 모든 진단은 생성자가 정한 `nextAction`을 담는다. exact가 아닌 의존 그래프는 설명 진단을 항상 갖는다. `unknownFiles`의 모든 파일은 facts 상태(`facts-missing`, `facts-needs-resolution`, `facts-uncertain`, `facts-tool-error`)와 수집기가 레코드 밖에서 귀속한 원인을 담는다. exact 레코드의 미해석 참조도 null 대상으로 그래프에 도달하므로 `unresolved-local-dependency`는 해당 원인을 가진 unknown 파일을 명명한다. `unowned-local-dependency`는 예외다. 참조 한쪽에 소유 프랙탈이 없으면 간선·순환·unknown 항목을 만들 노드가 없으므로, 그래프 작성자의 순서와 면제를 따르는 finding에 source와 소유자 없는 target을 보고한다.
 
@@ -22,7 +23,7 @@
 - entry point surface는 그 파일의 레코드 `entrySurface`에서 읽는다. manifest entry point만 예외로 adapter가 manifest를 판독한다 — 소스 해석이 아니라 선언된 표면을 읽는 일이고, manifest는 기본 facts 범위 밖이다. 레코드가 없거나 `exact`가 아니거나 `entrySurface`를 담지 않으면 surface는 `indeterminate`(범위 밖이면 `unsupported`)이고 `entry-point-facts-unavailable` 진단이 다음 행동을 싣는다 — 빈 exact surface로 접히지 않는다.
 - snapshot은 `normalizedFacts`로 파일별 유효 참조를 함께 싣는다: 프로젝트 안으로 해석된 `(sourceText ?? specifier, kind, resolvedPath)`를 정렬한 목록과 적용된 판정. **facts 범위 안 스캔 파일마다 항목이 있고, 간선이 없으면 빈 목록이다** — 범위 안에서 "보고 나니 없었다"와 범위 밖이라 "애초에 보지 않았다"는 다른 사실이고, 항목의 있고 없음이 그 둘을 가른다. 범위 밖(`unsupported`) 파일은 항목이 없다. 리뷰가 자기가 판단한 사실을 동결할 때(스펙 §9) 저장소를 다시 읽지 않게 하려는 것이며 — 두 번 읽으면 다른 답이 나올 수 있다 — snapshot hash 입력은 아니다.
 - 검증 역할·case count·contract group은 제출된 facts에서 온다. 후보는 `facts.scannedSet` 안에서 adapter가 발견한 파일이며 config ignore·기본 패턴·dot-prefix·gitignore로 제외된 경로는 facts 부재 진단을 만들지 않는다. 스캔된 후보의 유효 레코드가 없으면 indeterminate다. 이 선택은 `facts.covers`와 독립적이다.
-- symlink는 따라가지 않는다. adapter가 발견할 수 있는 root 밖 링크는 `symlink-not-followed`와 unknown 증거를 만든다. 진단은 먼저 정확한 프로젝트 상대 ignore 패턴을 제안하고 링크 교체·이동은 사용자 결정으로 남긴다. root 안 대상은 실제 경로에서 분석하며 깨진 링크와 루프에는 읽을 본문이 없다.
+- symlink는 따라가지 않는다. adapter가 발견할 수 있는, root 밖이나 중첩 저장소 안을 가리키는 링크는 `symlink-not-followed`와 unknown 증거를 만든다. 진단은 먼저 정확한 프로젝트 상대 ignore 패턴을 제안하고 링크 교체·이동은 사용자 결정으로 남긴다. 그 밖의 root 안 대상은 실제 경로에서 분석하며 깨진 링크와 루프에는 읽을 본문이 없다.
 - snapshot hash 입력의 dependency graph에서는 `unknownFiles`를 뺀다. 그 목록은 hash에 이미 들어가는 `diagnostics`의 경로와 코드로 정해진다. 그래서 목록을 도입해도 같은 프로젝트의 hash가 바뀌지 않는다.
 - snapshot은 tree, owner-level dependency graph, verification, adapter IDs, diagnostics, output language, legacy criteria evidence와 content-derived hash를 함께 가진다.
 - ambiguous/unsupported ownership, unresolved local dependency와 문서 위반은 숨기지 않는다.
@@ -104,11 +105,11 @@
 - 레코드가 없거나 더는 결속하지 않는 범위 안 파일은 그 파일이 `unknownFiles`에 자기 상태를 cause로 달고 들어가며, 그 파일의 간선은 사라진다 — adapter가 같은 import를 읽을 수 있어도 메우지 않는다.
 - `exact` 파일의 unresolved 참조는 `unresolved-local-dependency` 진단과 함께 그 파일을 `unknownFiles`에 넣는다. 파일의 상태는 여전히 `exact`이지만(스펙 §3에서 unresolved는 edge 속성이다) 그래프는 그 간선을 모르므로, 부재를 요구하는 결론이 그 위에서 성립하지 않고 리뷰 범위 거름망도 그 파일을 범위 안팎으로 가를 수 있다.
 - 선언된 범위가 뺀 소스 파일은 `filesOutsideFactsScope` 개수로만 보고하고 `unknownFiles`에도 진단에도 들어가지 않으며 snapshot hash를 바꾸지 않는다. 파일 상태 분류는 그대로 `unsupported`다 — 바뀌는 것은 세는 식뿐이다. `fractal_inspect scan`과 restructure precondition·postcondition의 summary가 그 수를 싣는다.
-- 실제 위치가 root 밖인 symlink 소비자는 조용히 빠지지 않고 `symlink-not-followed` 진단과 `unknownFiles` 항목을 남긴다.
+- 실제 위치가 root 밖이거나 중첩 저장소 안인 symlink 소비자는 조용히 빠지지 않고 `symlink-not-followed` 진단과 `unknownFiles` 항목을 남긴다.
 - 외부 package dependency는 project graph의 unresolved로 오인하지 않는다.
 - 선택 가능한 structure adapter가 없어도 참조는 저장소에서 오므로 dependency certainty는 `exact`이고, 불확실성은 파일별 `unknownFiles`에 남는다. verification adapter가 없으면 discovery가 비어 해당 certainty가 `unsupported`다.
 - 선언된 facts 범위가 비어 있으면 빈 exact PASS가 아니라 dependency certainty가 `unsupported`이고 `facts-uninitialized` 진단 하나를 남긴다.
-- source 또는 resolved target 어느 한쪽에 non-organ owner가 없는 참조는 `unowned-local-dependency` 진단을 남기되 graph certainty를 내리지 않는다. 소유 fractal이 없으면 노드가 없고, 노드 없는 간선으로 순환을 말할 수 없다 — 경계를 만드는 것은 사용자 동의 사항이므로 그 파일 때문에 분석이 멈추지 않는다. 빠짐없이 보고되는지는 `findUnownedReferences`의 property가 지킨다.
+- source 또는 resolved target 어느 한쪽에 non-organ owner가 없는 참조는 `unowned-local-dependency` 진단을 남기되 graph certainty를 내리지 않는다. 소유 fractal이 없으면 노드가 없고, 노드 없는 간선으로 순환을 말할 수 없다 — 경계를 만드는 것은 사용자 동의 사항이므로 그 파일 때문에 분석이 멈추지 않는다. 빠짐없이 보고되는지는 `findUnownedReferences`의 property가 지킨다. 이 진단은 `affects: []`를 선언한다.
 - 레코드가 없는 entry point의 surface는 빈 exact가 아니라 `indeterminate`이고 `entry-point-facts-unavailable` 진단이 함께 나온다.
 - 스캔 집합 안에서 레코드가 없는 verification 파일은 조용히 빠지지 않는다: verification certainty가 `indeterminate`이고 `verification-facts-unavailable` 진단이 그 경로를 싣는다.
 

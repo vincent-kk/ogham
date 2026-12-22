@@ -20,6 +20,12 @@ export const EXECUTABLE_ENTRY_BASENAMES = ['main'] as const;
 /** Manifest whose `exports`/`main`/`bin` declare a package's public surface. */
 export const MANIFEST_ENTRY_FILENAME = 'package.json';
 
+/** Compiler configuration files whose `compilerOptions.paths` substitute import specifiers. */
+export const COMPILER_CONFIGURATION_FILENAMES = [
+  'tsconfig.json',
+  'jsconfig.json',
+] as const;
+
 export const EXCLUDED_DIRECTORY_NAMES = new Set([
   '.git',
   '.next',

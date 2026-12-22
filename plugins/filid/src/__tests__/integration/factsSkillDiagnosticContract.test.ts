@@ -11,6 +11,7 @@ import {
   FACTS_ADJUDICATION_STALE_CODE,
   FACTS_COMPARISON_NOT_AGAINST_STORE_CODE,
   FACTS_COMPARISON_NOT_INDEPENDENT_CODE,
+  FACTS_COMPARISON_NOTHING_COMPARED_CODE,
   FACTS_DIAGNOSTIC_CODES,
   FACTS_GENERATION_ID_INVALID_CODE,
   FACTS_PENDING_DISCARDED_CODE,
@@ -35,6 +36,7 @@ const REAL_CODES = new Set<string>([
   FACTS_ADJUDICATION_STALE_CODE,
   FACTS_COMPARISON_NOT_AGAINST_STORE_CODE,
   FACTS_COMPARISON_NOT_INDEPENDENT_CODE,
+  FACTS_COMPARISON_NOTHING_COMPARED_CODE,
   FACTS_GENERATION_ID_INVALID_CODE,
   FACTS_PENDING_DISCARDED_CODE,
   FACTS_SHARD_NOT_DAMAGED_CODE,
@@ -131,7 +133,7 @@ describe('a skill names only diagnostics the server can return', () => {
   it('finds codes to check at all, so the sweep cannot pass on an empty match', () => {
     expect(DOCUMENTS).toContain('.shared/facts-bootstrap.md');
     expect(new Set(DOCUMENTS.flatMap(namedCodes)).size).toBeGreaterThan(
-      HANDLED_BY.length,
+      new Set(HANDLED_BY.map((row) => row[0])).size,
     );
   });
 });

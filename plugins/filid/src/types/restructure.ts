@@ -10,6 +10,7 @@ import type {
 } from '../constants/restructure.js';
 
 import type { UnknownFilePartition } from './fractal.js';
+import type { Rule } from './rules.js';
 
 type ValueOf<T> = T[keyof T];
 
@@ -93,6 +94,16 @@ export interface PlacementRequest {
 export interface RestructurePlanInput {
   path: string;
   requests: PlacementRequest[];
+  /** Active rules the plan predicts a created fractal's root files with; the built-in roster when omitted. Set by the tool, never by the caller. */
+  rules?: Rule[];
+}
+
+/** Rules a postcondition applies to the fractals a plan created. */
+export interface CreatedFractalRuleEvaluation {
+  /** Active rules to evaluate; the built-in roster when omitted. */
+  rules?: Rule[];
+  /** Depth limit the max-depth rule enforces; the rule's default when omitted. */
+  maxDepth?: number;
 }
 
 export interface MoveInstruction {

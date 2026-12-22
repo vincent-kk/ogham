@@ -240,7 +240,7 @@ export const FACTS_REFERENCE_FALLBACK_PATTERN =
  * arrives here from any axis can finish it without reading another document.
  */
 export const FACTS_RECORD_UNAVAILABLE_NEXT_ACTION =
-  'Run the facts bootstrap for this project: call facts status, extract the files it lists with the extraction program named in its output requirement, and submit those records with the resolutionEpoch it returned. Report this axis as indeterminate until a usable record exists for the file, never as passing.';
+  'Run the facts bootstrap with the same path this call was given: call facts status with that path, extract the files it lists against that path with the bundled extractor the facts bootstrap resolves, and submit those records to that path with the resolutionEpoch it returned. Facts are stored per path, so records settled for an enclosing or enclosed path do not answer this call. Report this axis as indeterminate until a usable record exists for the file, never as passing.';
 
 /**
  * Next action for a record that binds but reports nothing on one axis.
@@ -412,6 +412,20 @@ export const FACTS_COMPARISON_NOT_FROZEN_NEXT_ACTION =
  */
 export const FACTS_COMPARISON_HASH_MISMATCH_NEXT_ACTION =
   'The candidate declares a contentHash the file no longer carries, so nothing about it was compared. Re-extract that file and call facts compare again with the fresh candidate.';
+
+/** A comparison in which no candidate record reached the comparison. */
+export const FACTS_COMPARISON_NOTHING_COMPARED_CODE =
+  'facts-comparison-nothing-compared';
+
+/**
+ * Next action for a comparison that compared no record.
+ *
+ * An empty comparison reports no difference, which reads as agreement; the
+ * candidate must be re-extracted over the path the call was given, from the
+ * original file list: facts status names only unsettled files.
+ */
+export const FACTS_COMPARISON_NOTHING_COMPARED_NEXT_ACTION =
+  'Extract the candidate again against exactly the path this compare call was given, over the files this comparison was meant to cover — the list or the files the first candidate was extracted from, not the files facts status lists, which leave out every settled file — and call compare again with that output. If another diagnostic on this response names skipped files, follow its nextAction for them first. Never report this comparison as a confirmation.';
 
 export const FACTS_JUDGEMENTS_UNREADABLE_NEXT_ACTION =
   'Do not treat this file as settled: the side-table shard that would hold its judgements did not read, so an adopted edge or an open item may be invisible. The response names the shard and which of the two it is. For an unparseable shard, call facts discard-damaged with that shard name — nothing else can write it, because the items that would be written are the ones nobody can read — and follow the next action it returns. For an unreadable one, restore read access to that file under the plugin cache, then call facts status again.';

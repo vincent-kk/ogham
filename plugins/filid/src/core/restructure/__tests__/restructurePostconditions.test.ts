@@ -245,6 +245,7 @@ function entriesFor(state: PostState): NodeEntry[] {
       hasIntentMd: state !== POST_STATES.MISSING_INTENT,
       hasDetailMd: fractalHasDetail,
       entryPoints: fractalEntryPoints,
+      eponymousFile: 'service.unit',
       peerFiles: [
         'service.unit',
         INTENT_MD,

@@ -38,10 +38,10 @@ All phases are handled by `migrate.mjs`. The LLM executes the script and reports
 Run the script without `--execute` to preview the migration plan:
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/skills/migrate/migrate.mjs" <target-path>
+node "MIGRATE_SCRIPT" <target-path>
 ```
 
-> **Script resolution**: Use `${CLAUDE_PLUGIN_ROOT}` to resolve the absolute path. If `CLAUDE_PLUGIN_ROOT` is not set, use `Glob(**/skills/migrate/migrate.mjs)` to locate the script. If the script is not found, abort with an error message.
+> **Script resolution**: Resolve `MIGRATE_SCRIPT` once, as the first of these that exists: `${CLAUDE_PLUGIN_ROOT}/skills/migrate/migrate.mjs` when that reads as an absolute path; `<skill-directory>/migrate.mjs`; as a last resort, `Glob(**/skills/migrate/migrate.mjs)`. If the script is not found, abort with an error message.
 
 The script outputs:
 
@@ -55,7 +55,7 @@ Report the output to the user. The user re-runs the skill with `--execute` to ap
 ### Step 2 — Execute (with `--execute` flag)
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/skills/migrate/migrate.mjs" <target-path> --execute [--auto-commit]
+node "MIGRATE_SCRIPT" <target-path> --execute [--auto-commit]
 ```
 
 The script performs:

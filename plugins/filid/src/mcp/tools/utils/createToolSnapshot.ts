@@ -87,7 +87,10 @@ export function createToolSnapshot(
         affects: configWarningAffects(key),
         nextAction: SNAPSHOT_TOOL_DIAGNOSTIC_NEXT_ACTIONS.CONFIG_WARNING,
       })),
-      ...loaded.diagnostics,
+      ...loaded.diagnostics.map((diagnostic) => ({
+        ...diagnostic,
+        path: root,
+      })),
       ...snapshot.diagnostics,
     ];
     return { snapshot, ignore: config.ignore ?? [], rules, maxDepth, diagnostics };

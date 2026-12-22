@@ -70,6 +70,15 @@ export interface StructureAdapter {
     overrides?: readonly string[],
   ): Promise<EntryPointDescriptor[]>;
   /**
+   * Ecosystem configuration files directly under the project root that declare
+   * specifier substitutions. The server reports their existence and does not
+   * interpret them. Optional: an adapter without such files omits it and is
+   * read as reporting none.
+   * @param projectRoot Absolute project root.
+   * @returns Absolute paths of the declaring files.
+   */
+  findSubstitutionDeclarations?(projectRoot: string): Promise<string[]>;
+  /**
    * The surface a MANIFEST entry point declares.
    *
    * Source entry points are not read here: their surface comes from the file's

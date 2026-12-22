@@ -84,6 +84,7 @@
           "**/plugins/imbas/src/hooks/agentEnforcer"
         ]
       },
+      "**/plugins/filid/src/factsExtractor/factsExtractor.entry.ts",
       "**/plugins/imbas/src/hooks/contextInjector/contextInjector.entry.ts",
       {
         "basename": "sessionStart.entry.ts",

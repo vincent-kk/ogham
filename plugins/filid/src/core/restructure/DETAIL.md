@@ -14,7 +14,10 @@
   - 대상의 종류: 파일 unit 중 adapter가 그 디렉터리의 module entry로 보고한 파일은 `module-index`, 그 밖의 파일은 `file`, 파일이 아닌 unit은 `directory`다(dependencyGraph DETAIL의 이름 규칙).
   - 거름망은 증명이 아니다. 이동 대상의 이름을 담지 않는 참조(다른 이름의 경로 alias, star re-export를 거친 사용)를 놓친다. 놓친 파일의 나가는 참조에 달린 결론(그 파일을 지나는 순환, 그 파일이 소비자인 경계 위반)은 알려진 간선 위에서만 판정된다. 그래서 postcondition이 통과해도 `unknownFiles.other`가 비어 있지 않으면 summary의 다음 행동은 완료를 단정하지 않는다. "알려진 간선 위에서 검증됨; 참조를 모르는 파일 N개(목록은 data)"라고 말하고, status는 `ok`를 유지한다. 프로젝트 전체를 막는 것으로 되돌리지 않는다.
   - 계획은 `unknownFiles: { relevant, other }`를 싣는다. `relevant`가 있으면 MCP 상태가 `indeterminate`다. `other`는 정보로만 싣는다. `other`에 귀속된 진단은 상태를 흐리지 않는다.
-- 생략된 consumer는 source로 향하는 dependency evidence에서 계산한다. 증거의 `sourceFile`이 source 안에 있으면 소비자가 아니다. unit 안의 파일은 unit과 함께 움직이기 때문이다. 명시적 `consumerPaths`는 그대로 쓰며 배치(LCA)에만 쓰고, import 수정 목록을 거르지 않는다. 목록 밖 소비자의 import도 이동 뒤 깨지기 때문이다. 특히 검증 파일 소비자는 그래프 면제 때문에 postcondition이 잘못 통과한다.
+- 생략된 consumer는 source로 향하는 dependency evidence 중 제품 코드의 것으로 계산한다. 증거의 `sourceFile`이 source 안에 있으면 소비자가 아니다. unit 안의 파일은 unit과 함께 움직이기 때문이다. `snapshot.verificationPaths`에 속한 `sourceFile`도 소비자가 아니다. 검증 코드가 unit을 위로 끌어올리면 공유되지 않는 unit이 공통 조상에 놓인다. 그 파일의 import는 `affectedImports`에 그대로 실린다. 검증 파일만 unit을 쓰면 `consumer-owner-required`이고, 문장은 삭제를 권하지 않고 검증 파일을 `consumerPaths`로 넘기는 길을 안내한다. 명시적 `consumerPaths`는 그대로 쓰며 배치(LCA)에만 쓰고, import 수정 목록을 거르지 않는다. 목록 밖 소비자의 import도 이동 뒤 깨지기 때문이다. 특히 검증 파일 소비자는 그래프 면제 때문에 postcondition이 잘못 통과한다.
+- 새 fractal의 루트 파일은 계획 단계에서 예측하고 사후 검증에서 다시 평가한다. 범위는 `targetNodeType`이 `fractal`이고 `unitKind`가 `fractal`이 아닌 instruction이며, 대상 디렉터리는 `unitKind`가 `file`이면 target의 부모, 아니면 target이다. 이유: 사후 검증이 활성 `zero-peer-file` 규칙으로 실패하는 계획을 실행 전에 알리고, 실행 뒤에는 같은 규칙을 다시 적용한다.
+  - 계획: 범위의 요청마다 이동 뒤 대상 디렉터리 루트에 놓일 파일을 예측한다. 남는 파일은 대상 디렉터리의 기존 파일 중 같은 계획의 어떤 요청 source에도 들지 않는 것이다. 들어오는 파일은 그 요청과, 같은 계획에서 decision 없이 같은 디렉터리 루트에 착지하는 다른 요청의 것이다: file unit은 자신, 디렉터리 unit은 그 루트 파일 중 같은 계획의 다른 요청이 디렉터리 밖으로 옮기지 않는 것이다. 다른 요청의 착지를 세지 않으면 사후 검증이 거절할 배치가 계획을 통과한다. 문서, 그 요청의 required artifact, 계획 시점에 대상 디렉터리나 들어오는 파일의 원래 디렉터리에서 entry point나 framework 예약 파일이던 것을 뺀 나머지가 후보다. 후보 판정은 사후 검증과 같은 활성 `zero-peer-file` 규칙에 맡긴다. 활성 규칙에 `zero-peer-file`이 없으면 사유가 없고, 그 규칙의 `exempt`가 대상 디렉터리에 맞아 위반이 `exemptedBy`를 달면 사유가 없다. 그 밖에는 후보를 `peerFiles`로, 디렉터리 이름과 stem이 같은 파일을 `metadata.eponymousFile`로 가진 합성 fractal node(required entry point 포함)에 그 규칙의 `check`를 그대로 실행하고, 규칙이 거절한 파일이 있을 때만 `fractal-root-files` decision이다. 따라서 `structure.allowedPeers`와 규칙 비활성을 사후 검증과 똑같이 존중한다.
+  - 검증: 같은 범위의 디렉터리에 node 범위 규칙을 평가해 면제되지 않은 위반을 `created-fractal-rule-violation` finding으로 낸다. 규칙에 설정된 severity와 무관하게 실패다. 비활성 규칙과 `exempt` 면제는 그대로 존중한다. 이미 fractal이던 unit의 이동은 범위 밖이다. 기준선 없이 기존 위반과 새 위반을 가를 수 없기 때문이다. 이미 fractal이던 디렉터리가 file unit을 받는 경우는 범위 안이다. 계획 시점의 node type이 artifact에 없어 가를 수 없기 때문이다. 알려진 한계: 사후 검증은 새로 만든 fractal에 node 범위 규칙 전체(`max-depth` 포함)를 평가하지만 계획 단계는 `zero-peer-file`만 예측하므로, 계획이 `ok`여도 사후 검증이 `max-depth`로 실패할 수 있다.
 - `contractIntent` 생략값은 `unknown`이며 문서/public-surface evidence가 independent를 확정하지 못하면 unresolved다.
 - internal unit은 single owner 또는 lowest common fractal 아래의 의미 organ 후보로, independent unit은 새 fractal 후보로 계획한다.
 - 의미 organ 이름이나 adapter-derived entry path가 없으면 추측하지 않고 decision reason을 반환한다. `organNameHint`는 경로 세그먼트 하나여야 한다(`.`·`..`·빈 문자열은 invalid). 새 fractal의 entry 형태는 기존 fractal의 module entry만 후보로 삼고, 후보가 정확히 하나일 때만 요구한다. manifest·executable·framework entry는 분류에 쓰지 않는다.
@@ -32,7 +35,7 @@
   - 바깥 target을 가진 move가 먼저(`b.target ⊊ a.target`): 바깥 target 디렉터리를 이동으로 먼저 만든다. 안쪽이 먼저 오면 뒤의 디렉터리 이동이 이미 생긴 디렉터리 안으로 중첩된다.
   - 이 제약으로 안정 위상 정렬하고, 동률은 요청 순서로 정한다.
 - 자동으로 순서를 정할 수 없는 move만 `move-order-conflict`로 `unresolved`에 두고, 원인과 관련 move는 `decisions` 문장이 밝힌다. 순환에 속하지 않은 move는 남긴다.
-  - 순환 멤버는 순환 그룹 단위로 원인을 받는다: source 중복은 `duplicate`, 그룹 안 move가 그룹이 아직 점유한 경로에 착지하면 `swap`(한 계획으로는 덮어쓰므로, 경로 순서상 첫 source의 move를 아무도 점유하지 않은 임시 `organNameHint`로 단독 실행하고, 남은 요청을 새 계획으로 실행한 뒤, 그 unit을 원래 이름으로 다시 계획하게 한다. 이름 힌트는 organ과 fractal 대상 모두의 컨테이너 이름이 된다), 그 밖은 `cycle`이다. `cycle`은 다른 source를 모두 포함하는 source(없으면 경로 순서상 첫 source)의 move를 먼저 단독 실행하게 한다.
+  - 순환 멤버는 순환 그룹 단위로 원인을 받는다: source 중복은 `duplicate`, 그룹 안 move가 그룹이 아직 점유한 경로에 착지하면 `swap`(한 계획으로는 덮어쓰므로, 경로 순서상 첫 source의 move를 아무도 점유하지 않은 임시 `organNameHint` 아래에 단독 실행하되 file·organ unit은 organ(`contractIntent` `internal`)으로, 이미 fractal인 디렉터리 unit은 `contractIntent` `independent`로 놓고, 남은 요청을 새 계획으로 실행한 뒤, 그 unit을 임시 위치에서 원래 `contractIntent`와, `organNameHint`로 원래 `organNameHint`(원래 요청에 없었으면 디렉터리 unit은 원래 디렉터리 이름, file unit은 생략)를 주어 다시 계획하게 한다. 디렉터리 unit은 힌트가 디렉터리 자신의 이름을 대신하므로 힌트 없이 되돌리면 임시 이름이 남는다. file unit의 임시 단계가 organ인 이유: file unit을 다른 디렉터리 이름의 fractal로 놓으면 그 fractal 루트에서 eponymous 파일이 아니게 되어 `zero-peer-file`이 거절한다. 이름 힌트는 organ과 fractal 대상 모두의 컨테이너 이름이 된다), 그 밖은 `cycle`이다. `cycle`은 다른 source를 모두 포함하는 source(없으면 경로 순서상 첫 source)의 move를 먼저 단독 실행하게 한다.
   - `nested`: 순환 밖에서 target과 source가 포함 관계인 move.
   - `emptied`: 안쪽 move가 snapshot 파일을 모두 옮기고 다른 move가 안착하지 않는 디렉터리 move. filid가 보지 못하는 파일(dot-prefixed, symbolic link, git-ignored, 제외 디렉터리)은 호출자가 확인하게 한다.
 - **import 수정은 edge마다 정확히 한 move가 싣는다.** 소유권은 실행 가능한 move만으로 정한다.
@@ -125,12 +128,14 @@
 - `move-order-conflict`를 뺀 모든 decision reason과 conflict 원인 다섯은 각자 비지 않은 message와 nextAction을 가진다. 착지 관계가 한 쌍에만 있는 3-move 순환의 멤버는 모두 `swap`이고, `emptied`는 filid가 보지 못하는 제외 디렉터리를 확인하게 한다.
 - 루트 manifest entry가 있어도 independent 요청은 module entry artifact를 가진다. 내부 import가 있는 디렉터리 unit은 외부 소비자의 owner 아래로 계획된다.
 - 대표 finding(`import-rewrite-missing`, `target-missing`, `snapshot-hash-mismatch`)의 nextAction은 행동에 필요한 specifier·경로·새 계획을 담는다.
+- 새 fractal 루트에 문서·entry point·디렉터리 이름의 파일 밖의 파일이 남는 요청은 `fractal-root-files` decision이고, message는 그 파일 경로를, nextAction은 파일을 같은 계획에서 옮기거나 `structure.allowedPeers`를 사용자에게 묻는 길을 말한다. 같은 계획이 그 파일을 옮기면 decision이 없고, 다른 요청이 새 fractal 루트로 파일을 들여오면 그 파일도 decision에 실린다.
 
 ### AC-restructure-validation — 실행 이탈 검출
 
 - 계획이 읽은 파일이 바뀌거나, target 자리가 점유되거나, source·target 조상의 `INTENT.md`·`DETAIL.md`가 생기거나 바뀌면 precondition FAIL이다. 두 집합 밖 파일의 편집은 precondition을 막지 않는다.
 - 다른 project root의 계획은 아무 파일도 읽지 않고 `project-root-mismatch`만 받는다.
 - 남은 source, 누락/다른 target, node type, artifact, entry point, import 요구/보존/boundary와 새 cycle, 또는 관련 `unknownFiles`가 있는 DAG는 postcondition FAIL이다.
+- 새로 만든 fractal의 디렉터리가 활성 node 범위 규칙의 면제되지 않은 위반을 가지면 규칙의 severity와 무관하게 `created-fractal-rule-violation`이다. 규칙을 끄거나 `exempt`로 면제하면 통과한다.
 - 계획 전부터 있던 순환·경계 위반만 있으면 postcondition은 통과하고 그것들을 `preexisting`에 싣는다. 이동이 새 순환을 만들면 `findings`에 싣는다. 이동이 기존 순환의 구성원을 옮겨도 같은 순환으로 식별한다.
 
 ### AC-restructure-relevance — 관련된 불확실성만 막는다
