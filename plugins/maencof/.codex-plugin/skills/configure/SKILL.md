@@ -47,7 +47,7 @@ For project instructions, behavioral rules, and agents, the generated shared hos
 | Execution | `{CWD}/.maencof-meta/` (other)                | Read → `/maencof:checkup`                                           |
 | Execution | `{CWD}/.claude/settings.local.json`           | **Never**                                                           |
 
-> **Companion persona (v2)**: For incremental tuning of the AI companion — add/update/remove a persona `section`, or adjust `inject`/`salience`/`brief`/`detail` (each a string or an array of strings joined with `|`) — route to the `companion_edit` MCP tool (preview → commit, backup + schema + monotone per-turn budget gate — the tool states the char cap and lets an over-budget persona converge without worsening). For a full re-author, use `/maencof:setup --reset --companion`. Never edit `companion-identity.json` directly.
+> **Companion persona (v2)**: For incremental tuning of the AI companion — add/update/remove a persona `section`, or adjust `inject`/`salience`/`brief`/`detail` (each a string or an array of strings joined with `|`) — route to the `companion_edit` MCP tool (preview → commit, backup + schema + monotone per-turn budget gate — the tool states the char cap and lets an over-budget persona converge without worsening). For a full re-author, use `/maencof:setup --reset --companion`. When the character is right but replies follow another output style's format, use `/maencof:setup --output-style`, which leaves the persona untouched. Never edit `companion-identity.json` directly.
 
 ## Workflow
 

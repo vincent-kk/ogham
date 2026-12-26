@@ -21,3 +21,30 @@ describe('setup instruction contract', () => {
     expect(skill).toContain('non-destructive');
   });
 });
+
+describe('companion output style contract', () => {
+  const outputStyle = readFileSync(
+    new URL('../../../output-styles/companion.md', import.meta.url),
+    'utf8',
+  );
+  const styleOnly = skill.slice(
+    skill.indexOf('## Output Style Only'),
+    skill.indexOf('## 7-Stage Consultation Flow'),
+  );
+
+  it('selects the style under the name the plugin publishes', () => {
+    const name = /^name: (.+)$/m.exec(outputStyle)?.[1];
+    expect(styleOnly).toContain(`"outputStyle": "maencof:${name}"`);
+  });
+  it('leaves users free to keep another style', () => {
+    expect(outputStyle).not.toContain('force-for-plugin');
+  });
+  it('defers to the identity tags the hooks inject', () => {
+    expect(outputStyle).toContain('<companion-identity-full>');
+    expect(outputStyle).toContain('<companion-identity>');
+  });
+  it('keeps the persona and personal settings out of the style-only run', () => {
+    expect(styleOnly).toContain('never write `companion-identity.json`');
+    expect(styleOnly).toContain('Never write `settings.local.json`');
+  });
+});

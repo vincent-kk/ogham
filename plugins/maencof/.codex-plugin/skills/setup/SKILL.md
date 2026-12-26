@@ -3,8 +3,8 @@ name: setup
 user-invocable: true
 disable-model-invocation: true
 description: 'Runs the 7-stage onboarding interview that creates your vault, Core Identity, AI companion persona, and initial index.'
-argument-hint: '[--step STAGE] [--reset]'
-version: '3.0.0'
+argument-hint: '[--step STAGE] [--reset] [--output-style]'
+version: '3.1.0'
 complexity: complex
 context_layers: [1]
 orchestrator: setup skill
@@ -23,13 +23,27 @@ A 7-stage goal-driven dynamic interview for first-time maencof setup or Core Ide
 - When you want to update Core Identity (values, boundaries, preferences) — use `--step` to re-run a specific stage
 - When you need to change the knowledge tree path
 - When manually resetting the Progressive Autonomy Level
+- When an existing companion is right as it is but its replies follow another output style's format — use `--output-style`
 
 ## When to Use vs Adjacent Skills
 
-- **`setup`** — one-time onboarding consultation. Runs a 7-stage "Professional Counselor" interview that constructs your Core Identity, synthesizes an AI companion persona, scaffolds Layer directories, and builds the initial index. Re-run a specific stage via `--step` or reset Core Identity via `--reset`.
+- **`setup`** — one-time onboarding consultation. Runs a 7-stage "Professional Counselor" interview that constructs your Core Identity, synthesizes an AI companion persona, scaffolds Layer directories, and builds the initial index. Re-run a specific stage via `--step`, reset Core Identity via `--reset`, or select the companion output style alone via `--output-style`.
 - **`configure`** — ongoing configuration router. Scans, health-checks, and delegates to 5 sub-skills (bridge, instruct, rule, lifecycle, checkup) for post-onboarding environment drift.
 
 Rule of thumb: vault does not yet exist, or Core Identity needs reset → `setup`. Vault exists and something needs tuning → `configure`.
+
+## Output Style Only (`--output-style`)
+
+When `--output-style` is given, run this section and nothing else. It serves a companion the user already likes, so the character is out of scope: never write `companion-identity.json`, never call `companion_edit`, never propose persona changes, and skip every stage below.
+
+The plugin ships `maencof:companion`, a Claude Code output style that shapes replies around whatever identity the vault injects. An output style is sent with every request, so a global style with its own reply format competes with the companion on every turn. Selecting this one in the vault's project settings ends that conflict and leaves the global style in force everywhere else.
+
+1. **Check the host.** Output styles exist only in Claude Code. On any other host, say so and stop without writing.
+2. **Check the vault.** Use the invocation directory as `vaultRoot`. If it has no `.maencof-meta/`, point to a full `/maencof:setup` and stop. If `.maencof-meta/companion-identity.json` is missing, say that replies will be plain and without a character, and ask whether to continue.
+3. **Read the current choice.** Read `outputStyle` from `<vaultRoot>/.claude/settings.local.json`, which wins, then from `<vaultRoot>/.claude/settings.json`. Report only that key. If the effective value is already `maencof:companion`, say so and stop. If `settings.local.json` holds a different `outputStyle`, a project setting would have no effect: write nothing, tell the user to pick `maencof:companion` with `/output-style`, and stop.
+4. **Preview and ask.** Show the one-key change and the value it replaces, or that none was set. Ask with `AskUserQuestion`: **Enable** or **Keep current**.
+5. **Apply.** On Enable, set `"outputStyle": "maencof:companion"` in `<vaultRoot>/.claude/settings.json` with the file edit tool. Create the file if it is missing and preserve every other key. If the file is not valid JSON, stop and report it. Never write `settings.local.json` or user settings, which hold the user's personal choice.
+6. **Report.** Give the changed file, the previous value, how to undo the change (restore that value or remove the key), and that a new session picks it up.
 
 ## 7-Stage Consultation Flow
 
@@ -69,7 +83,8 @@ Synthesize an AI companion persona based on the Stage 2 discovery. See `referenc
    - **Regenerate** — Generate a new persona with a different approach
    - **Skip** — Do not create a companion identity; proceed to next stage
 3. **Skip behavior**: If the user skips, do NOT add `companion-identity` to `completedSteps`. Proceed normally to Stage 4.
-4. **Reset**: `--reset --companion` deletes the existing `companion-identity.json`, re-reads L1 documents for context, and re-synthesizes the persona.
+4. **Offer the output style**: After **Use** saves the identity, run steps 1 and 3–6 of § Output Style Only once, with the `vaultRoot` from Stage 1. Do not offer it after **Skip**.
+5. **Reset**: `--reset --companion` deletes the existing `companion-identity.json`, re-reads L1 documents for context, and re-synthesizes the persona.
 
 ### Stage 4 — Initial Knowledge Tree Scaffolding
 
@@ -146,6 +161,7 @@ setup skill starts
 | `mcp__maencof__read`      | Verify existing L1 documents (Stage 4)               |
 | `mcp__maencof__kg_status` | Check index status (Stage 6)                         |
 | `Bash`                                 | Create/overwrite `trust-level.json` (Stage 5)        |
+| `Read`, `Edit`, `Write`                | Set `outputStyle` in the vault's project settings    |
 
 ## Options
 
@@ -154,6 +170,7 @@ setup skill starts
 | `--step <1-7>`        | Re-run a specific stage only                                                            |
 | `--reset`             | Full reset (recreates `trust-level.json`; existing L1 markdown documents are preserved) |
 | `--reset --companion` | Reset companion identity only (delete JSON → re-read L1 → re-synthesize)                |
+| `--output-style`      | Select the companion output style only; the existing companion is not touched           |
 
 ## Error Handling
 
@@ -169,3 +186,4 @@ setup skill starts
 - Progressive Autonomy Level 0 set.
 - Stage 2 discovery covers all 5 CoreIdentitySchema fields (Name, Interest, Values, Boundary, Style).
 - Companion identity synthesized and saved, or explicitly skipped.
+- `--output-style`: `companion-identity.json` is byte-identical before and after, and only `outputStyle` changes in the vault's project settings.

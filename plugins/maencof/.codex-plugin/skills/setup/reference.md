@@ -80,6 +80,7 @@ Sections (design at least these axes; add custom ones freely):
 - `taboos` — non-negotiable rules from the user's boundary. `inject: "both"`, `salience: 5`. Rendered with a `NEVER:` prefix.
 - `principles` — actionable guidelines from core values. `inject: "both"`, `salience: 4`.
 - `traits` — temperament keywords. `inject: "turn"`, `salience: 3`.
+- `reply-shape` (optional) — the form of a reply: order, amount per turn, prose or lists, how a reply ends. `inject: "both"`, `salience: 4`, with a `brief`. Write it only from a preference the user stated in Stage 2 (Communication Style). Never invent one: leave the section out when nothing was said, because the `maencof:companion` output style supplies a default shape and yields to this section.
 - `origin` — 2-sentence rationale for why this partner fits (narrative). `inject: "session"`, `salience: 1`.
 
 Per section:
