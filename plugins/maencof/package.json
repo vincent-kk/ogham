@@ -36,6 +36,7 @@
     "bridge",
     "libs",
     "hooks",
+    "output-styles",
     "skills",
     "templates",
     ".claude-plugin",

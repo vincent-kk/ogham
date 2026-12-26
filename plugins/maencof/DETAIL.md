@@ -17,6 +17,8 @@
 - explain은 하나의 중심 원리를 연역·공격하는 방식 대신 연결 근거와 개념-관계 지도로 설명한다 — 하나의 원리 방어보다 대상의 관계를 드러내는 설명을 우선한다. 편집 스타일은 동봉 reference가 소유한다.
 - 렌더링 검증 범위는 표시 안정성을 확인할 정도로 제한하여 설명 생성보다 검증에 과도한 시간을 쓰지 않는다. 기본 브라우저 열기는 산출물 인계와 실제 열람 사이의 수동 단계를 없애기 위한 종료 계약이다.
 - vault 문맥은 질문에 필요한 때만 조회한다. 자동 주입이 설명 대상의 범위를 결정하지 않게 한다.
+- 동반자 출력 스타일은 답변의 형태만 정하고 성격은 vault의 identity에 맡긴다. 특정 동반자의 이름·말투·언어를 스타일에 적으면 다른 vault의 동반자를 덮어쓴다.
+- 이 스타일은 `force-for-plugin`으로 강제하지 않는다. 강제하면 플러그인을 켠 모든 사용자의 `outputStyle` 선택을 무시한다. 선택은 `setup`이 동의를 받아 vault의 프로젝트 설정에만 기록한다.
 
 ## API Contracts
 
@@ -51,6 +53,11 @@ SessionStart의 기존 지침 작성은 현재 vault 초기화·버전 갱신 �
 - Setup captures the user's execution directory once and verifies `kg_status.vaultPath` before knowledge writes. Re-running preserves existing documents and configuration unless an explicit reset applies.
 - A standalone setup CLI previews or applies only a Claude/Codex project MCP connection using the shared ownership and revision-aware manager. It never writes user-scope settings or replaces drift.
 - Required-test verification runs each requested file independently and rejects absent files, missing results, empty assertions, skipped cases and child failures.
+
+### AC-companion-output-style — 성격을 바꾸지 않는 출력 스타일
+
+- `setup --output-style`은 `companion-identity.json`을 바이트 그대로 두고 vault 프로젝트 설정의 `outputStyle` 키만 바꾼다. 사용자 전역 설정과 `settings.local.json`에는 쓰지 않는다.
+- identity가 없는 vault에서 스타일은 이름이나 성격을 지어내지 않는다.
 
 ### AC-marker-scope-only — 마커 구간만 소유
 

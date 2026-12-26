@@ -52,9 +52,12 @@ maencof skills are **LLM prompts**, not CLI commands. You invoke them in Claude 
 ```
 /maencof:setup
 /maencof:setup --step 4
+/maencof:setup --output-style
 ```
 
 7-step onboarding wizard: Vault path selection → Core Identity interview → AI companion generation → Layer directory creation → initial index build → rule activation → completion summary.
+
+`--output-style` leaves your existing companion as it is and only selects the `maencof:companion` output style in the vault's `.claude/settings.json`. Use it when a global output style overrides how your companion talks. The style has no character of its own: it follows whichever companion the vault defines. Claude Code only.
 
 ### Record Knowledge
 

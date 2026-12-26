@@ -52,9 +52,12 @@ maencof 스킬은 **LLM 프롬프트**이지, CLI 명령어가 아닙니다. Cla
 ```
 /maencof:setup
 /maencof:setup --step 4
+/maencof:setup --output-style
 ```
 
 7단계 온보딩 위저드: Vault 경로 선택 → Core Identity 인터뷰 → AI 동반자 생성 → Layer 디렉토리 생성 → 초기 인덱스 빌드 → 규칙 활성화 → 완료 요약.
+
+`--output-style`은 기존 동반자를 그대로 두고, vault의 `.claude/settings.json`에서 `maencof:companion` 출력 스타일만 선택합니다. 전역 출력 스타일이 동반자의 말투를 덮을 때 사용합니다. 이 스타일은 자체 성격을 갖지 않으며, vault에 정의된 동반자를 따릅니다. Claude Code에서만 동작합니다.
 
 ### 지식 기록
 
