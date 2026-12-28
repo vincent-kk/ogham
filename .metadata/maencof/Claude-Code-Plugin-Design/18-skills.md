@@ -53,7 +53,7 @@ SessionStart 훅이 매 세션 system context에 주입하는 비호출 **메타
 | ------- | ------------------ | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | think   | `/maencof:think`   | 다중 해석 / ToT 탐색      | 3-mode: **default**(표준 해석, 5축 복잡성·커버리지·UX·유지보수·팀 역량), **divergent**(참신성 우선), **review**(위험 역전)                                                                   |
 | refine  | `/maencof:refine`  | Spec 정제                 | Phase 1(수렴)-2(분해)-**2.5 Socratic Elenchus**-3(검증)-4(확정). Phase 2.5는 가정 표면화(2.5.a) + 반례 탐색(2.5.b) + Immutable Objects 모순 검사(2.5.c). 5-8턴 예산, 최대 1 라운드 back-edge |
-| insight | `/maencof:insight` | 인사이트 뷰어 + 필터 관리 | `--category <principle\|refuted\|ephemeral> --accept\|--reject`. 캡처 실행 자체는 MCP `capture_insight` 도구 전담                                                                            |
+| insight | `/maencof:insight` | 인사이트 뷰어 + 필터 관리 | `--category <principle\|refuted\|ephemeral> --accept\|--reject`. `--lifecycle`로 수명 현황, `--keep`·`--restore`로 보호와 복귀. 캡처 실행 자체는 MCP `capture_insight` 도구 전담                                                                            |
 | suggest | `/maencof:suggest` | 링크/전이 후보 제안       | `kg_suggest_links` 경유, `knowledge-connector` 에이전트와 협업                                                                                                                               |
 
 ### think 모드별 평가 축

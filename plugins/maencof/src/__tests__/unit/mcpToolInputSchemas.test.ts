@@ -13,6 +13,7 @@ import type { ZodObject, ZodRawShape } from 'zod';
 
 import { McpToolName } from '../../constants/mcpToolNames.js';
 import { registerCrudTools } from '../../mcp/server/registrations/operations/crud.js';
+import { registerKgTools } from '../../mcp/server/registrations/operations/kg.js';
 
 /** 등록 시점의 meta 만 수집하는 stub — 핸들러 콜백은 호출하지 않는다. */
 function collectRegisteredSchemas(): Map<string, ZodObject<ZodRawShape>> {
@@ -28,6 +29,7 @@ function collectRegisteredSchemas(): Map<string, ZodObject<ZodRawShape>> {
   } as unknown as McpServer;
 
   registerCrudTools(stub);
+  registerKgTools(stub);
   return schemas;
 }
 
@@ -89,6 +91,30 @@ describe('CRUD 도구 입력 스키마 표면', () => {
       hub_kind: 'project_moc',
       purpose: '통합',
     });
+  });
+
+  it('검색 도구는 include_dormant 를 받는다 — 잠든 인사이트를 되찾는 유일한 인자', () => {
+    const schemas = collectRegisteredSchemas();
+    expect(
+      schemas
+        .get(McpToolName.KG_SEARCH)!
+        .parse({ seed: ['s'], include_dormant: true }),
+    ).toMatchObject({ include_dormant: true });
+    expect(
+      schemas
+        .get(McpToolName.KG_CONTEXT)!
+        .parse({ query: 'q', include_dormant: true }),
+    ).toMatchObject({ include_dormant: true });
+  });
+
+  it('수명 도구는 핸들러가 읽는 필드를 모두 받는다', () => {
+    const schemas = collectRegisteredSchemas();
+    const cite = { path: 'a.md', decision: 'd', discarded: ['x'] };
+    const keep = { action: 'keep', path: 'a.md' };
+    expect(schemas.get(McpToolName.CITE_INSIGHT)!.parse(cite)).toEqual(cite);
+    expect(schemas.get(McpToolName.INSIGHT_LIFECYCLE)!.parse(keep)).toEqual(
+      keep,
+    );
   });
 
   it('폐지된 서브레이어 값은 스키마에서 거부된다', () => {

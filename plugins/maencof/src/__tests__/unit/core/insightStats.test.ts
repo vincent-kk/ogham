@@ -123,6 +123,7 @@ describe('writeInsightConfig', () => {
         refuted_premise: false,
         ephemeral_candidate: false,
       },
+      lifecycle: { mode: 'shadow' as const, ttl: 50 },
     };
 
     writeInsightConfig(cwd, config);
@@ -372,6 +373,21 @@ describe('buildMetaPrompt', () => {
     expect(prompt).toContain('max="7"');
     expect(prompt).toContain('sensitivity="high"');
   });
+
+  it.each(['shadow', 'active'] as const)(
+    '수명 관리가 %s 이면 인용 안내 한 줄만 더한다',
+    (mode) => {
+      const off = buildMetaPrompt(DEFAULT_INSIGHT_CONFIG);
+      const on = buildMetaPrompt({
+        ...DEFAULT_INSIGHT_CONFIG,
+        lifecycle: { mode, ttl: 200 },
+      });
+      const added = on.split('\n').filter((line) => !off.includes(line));
+      expect(off).not.toContain('cite_insight');
+      expect(added).toHaveLength(1);
+      expect(added[0]).toContain('cite_insight');
+    },
+  );
 
   it('enabled=false도 출력에 반영된다', () => {
     const config = { ...DEFAULT_INSIGHT_CONFIG, enabled: false };

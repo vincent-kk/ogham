@@ -38,6 +38,7 @@ export class QueryCache {
       subLayerFilter: options.subLayerFilter,
       since: options.since,
       until: options.until,
+      dormantIds: options.dormantIds && [...options.dormantIds].sort(),
       tuning: options.tuning,
     });
     return `${sortedSeeds}::${opts}`;

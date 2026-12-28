@@ -8,6 +8,7 @@
 - `frontmatter.unset` 은 모든 레이어에서 `created` · `updated` · `layer` · `tags` 를 거부한다 — 데이터 무결성 핵심 필드다.
 - 쓰기 직전 `validateFrontmatter` 게이트를 통과해야 한다. 손상된 frontmatter 의 복구 경로는 `frontmatter.unset` 이다.
 - 패치 가능한 frontmatter 표면은 `FrontmatterSchema` 의 전 필드에서 제외 목록을 뺀 전부다. 제외와 사유: `created`·`updated`(자동 관리 — updated 는 매 update 자동 갱신), `accessed_count`(세션 참조 카운터, 자동), `archived`·`archive_path`(archiveExpired 훅이 소유하는 아카이브 불변식), `person`(중첩 객체 — 라인 단위 패처가 표현하지 못한다; 쓰기 경로가 필요해지면 별도 설계). 필드별 값 검증은 이 도구가 재기술하지 않는다 — 쓰기 직전 `validateFrontmatter` 게이트가 레이어·서브레이어 배타 규칙까지 판정한다.
+- 레이어나 태그를 고쳐 문서가 수명 관리 대상이 되면 수명 기록에 남긴다. 남기지 않으면 레이어 불일치를 바로잡은 인사이트가 시계 0의 나이를 받아 바로 잠든다.
 - 직렬화 규칙은 FM_FIELD_SERIALIZERS가 단일 소유하며 타입의 필드 추가가 직렬화기 누락으로 이어지지 않도록 컴파일 단계에서 강제한다.
 - 대상 문서의 노드 구성(`buildKnowledgeNode`)은 `allowNonLayerPath` 옵트아웃을 쓴다 — 레이어 디렉토리 밖 경로 문서도 update 대상이며, 그래프 편입 자격은 색인 경로의 기본 게이트(`isLayerDirPath`) 소관이다.
 

@@ -67,7 +67,7 @@ mcp__plugin_maencof_tools__kg_navigate(path: selected_node_path, include_inbound
 
 ### Step 4 — Context Assembly (kg_context)
 
-For insight results, load Recall and Relations in [insight-lifecycle.md](../.shared/insight-lifecycle.md). Use `mcp__plugin_maencof_tools__read` to follow relevant current accounts and verify conditions and exceptions before summarizing. Preserve requested layer filters and fall back to readable original evidence on broken or conflicting relations. This bounded lookup remains within the current query; it does not initiate an interactive exploration or modify the vault.
+For insight results, load Recall, Cite and Relations in [insight-lifecycle.md](../.shared/insight-lifecycle.md). Use `mcp__plugin_maencof_tools__read` to follow relevant current accounts and verify conditions and exceptions before summarizing. Preserve requested layer filters and fall back to readable original evidence on broken or conflicting relations. This bounded lookup remains within the current query; it does not initiate an interactive exploration or modify the vault.
 
 Assemble context for the top activated nodes.
 

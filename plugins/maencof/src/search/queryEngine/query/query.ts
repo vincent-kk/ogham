@@ -26,6 +26,7 @@ import { collectDesignatedIds } from './collectDesignatedIds.js';
 import { collectQueryTokens } from './collectQueryTokens.js';
 import { iterationsFromMaxHops } from './iterationsFromMaxHops.js';
 import { sharedQueryCache } from './sharedQueryCache.js';
+import { withholdDormant } from './withholdDormant.js';
 
 /**
  * @param graph - 지식 그래프 (사전 계산된 가중치 포함)
@@ -39,7 +40,12 @@ export function query(
   options: QueryOptions = {},
 ): QueryResult {
   const startTime = Date.now();
-  const { maxResults = 10, maxHops = 5, layerFilter = [] } = options;
+  const {
+    maxResults = 10,
+    maxHops = 5,
+    layerFilter = [],
+    dormantIds,
+  } = options;
 
   // 캐시 조회
   const cached = sharedQueryCache.get(seeds, options, graph.builtAt);
@@ -98,10 +104,16 @@ export function query(
       .map((s) => s.nodeId),
   );
 
+  const { awake, dormantMatches } = withholdDormant(
+    results.filter((r) => !pathExactSeedSet.has(r.nodeId)),
+    dormantIds,
+  );
+
   // 클러스터 collapse (절단 전) — 전역 대표 후보도 활성 필터를 만족해야 한다.
   // path-exact 제외 노드는 대표 승계로도 부활하지 않는다 (결과 제외 계약의 연장).
   const isEligible = (node: KnowledgeNode): boolean =>
     !pathExactSeedSet.has(node.id) &&
+    !dormantIds?.has(node.id) &&
     (layerFilter.length === 0 ||
       (layerFilter as number[]).includes(node.layer as number)) &&
     (!options.subLayerFilter || node.subLayer === options.subLayerFilter) &&
@@ -111,7 +123,7 @@ export function query(
   const designatedIds = collectDesignatedIds(graph, seedMatches);
   for (const id of pathExactSeedSet) designatedIds.delete(id);
   const filtered = collapseClusters(
-    results.filter((r) => !pathExactSeedSet.has(r.nodeId)),
+    awake,
     graph,
     isEligible,
     designatedIds,
@@ -121,7 +133,12 @@ export function query(
   const finalKeys = new Set(
     filtered.flatMap((r) => (r.clusterKey !== undefined ? [r.clusterKey] : [])),
   );
-  const clusterMatches = collectClusterMatches(graph, seedMatches, finalKeys);
+  const clusterMatches = collectClusterMatches(
+    graph,
+    seedMatches,
+    finalKeys,
+    dormantIds,
+  );
 
   const result: QueryResult = {
     results: filtered,
@@ -130,6 +147,7 @@ export function query(
     durationMs: Date.now() - startTime,
     seedCounts,
     ...(Object.keys(clusterMatches).length > 0 && { clusterMatches }),
+    ...(dormantMatches > 0 && { dormantMatches }),
   };
 
   // 캐시 저장

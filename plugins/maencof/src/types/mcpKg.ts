@@ -83,6 +83,8 @@ export interface KgSearchInput {
   include_trace?: boolean;
   /** 본문 전문(content) 포함 여부 (기본 false) — 파일 Read 가 막힌 샌드박스 소비자용 */
   include_content?: boolean;
+  /** 잠든 인사이트도 결과에 넣는다 (기본 false). 두 모드 모두에 적용된다. */
+  include_dormant?: boolean;
 }
 
 /** kg_navigate 입력 */
@@ -119,6 +121,8 @@ export interface KgContextInput {
   scope?: KgContextScope;
   /** 조립 markdown 포함 여부 (기본 true). false 면 선택 문서 목록(documents)만 반환 */
   include_content?: boolean;
+  /** 잠든 인사이트도 후보에 넣는다 (기본 false) */
+  include_dormant?: boolean;
 }
 
 /** kg_status 입력 */
@@ -197,6 +201,8 @@ export interface KgSearchResult {
   clusterSize?: number;
   /** MAX_CLUSTER_ENUMERATION 절단이 일어났을 때만 true — cluster 모드 전용 */
   truncated?: boolean;
+  /** 잠들어서 뺀 인사이트 수 (접기·절단 전). 뺀 것이 있을 때만 존재 */
+  dormantMatches?: number;
 }
 
 /** kg_navigate 응답 */
@@ -256,6 +262,8 @@ export interface KgContextResult {
   truncatedCount?: number;
   /** query 파생 단어의 해석 메타데이터 — 두 모드 모두 항상. 2-gram phrase 파생은 제외된다. */
   seedResolution: SeedResolution;
+  /** 잠들어서 뺀 인사이트 수 (접기·절단 전). 뺀 것이 있을 때만 두 모드 모두에 존재 */
+  dormantMatches?: number;
 }
 
 /** kg_status 응답 */

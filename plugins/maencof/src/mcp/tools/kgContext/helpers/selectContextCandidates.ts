@@ -13,6 +13,7 @@ import {
   deriveContextSeeds,
   query,
 } from '../../../../search/queryEngine/index.js';
+import type { NodeId } from '../../../../types/common.js';
 import type {
   ActivationResult,
   KnowledgeGraph,
@@ -23,14 +24,23 @@ import type { KgContextInput } from '../../../../types/mcp.js';
 export interface ContextCandidateSelection {
   candidates: ActivationResult[];
   wordSeedCounts: Record<string, number>;
+  /** 잠들어서 뺀 활성 노드 수. 뺀 것이 있을 때만 존재. */
+  dormantMatches?: number;
 }
 
+/**
+ * @param graph - 지식 그래프
+ * @param input - 질의와 후보 필터
+ * @param dormantIds - 후보에서 뺄 잠든 인사이트. 하네스는 넘기지 않는다.
+ * @returns 절단까지 끝난 후보와 단어별 매칭 계수
+ */
 export function selectContextCandidates(
   graph: KnowledgeGraph,
   input: Pick<
     KgContextInput,
     'query' | 'layer_filter' | 'sub_layer' | 'scope' | 'since' | 'until'
   >,
+  dormantIds?: ReadonlySet<NodeId>,
 ): ContextCandidateSelection {
   const seeds = deriveContextSeeds(input.query);
   const scopePreset =
@@ -47,6 +57,7 @@ export function selectContextCandidates(
     subLayerFilter: input.sub_layer,
     since: input.since,
     until: input.until,
+    dormantIds,
   });
 
   const candidates = queryResult.results;
@@ -57,5 +68,10 @@ export function selectContextCandidates(
     ),
   );
 
-  return { candidates, wordSeedCounts };
+  const { dormantMatches } = queryResult;
+  return {
+    candidates,
+    wordSeedCounts,
+    ...(dormantMatches !== undefined && { dormantMatches }),
+  };
 }

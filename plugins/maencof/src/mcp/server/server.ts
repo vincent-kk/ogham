@@ -4,7 +4,7 @@
  *
  * Tool list:
  * CRUD x5: `create`, `read`, `update`, `delete`, `move`
- * Insight x1: `capture_insight`
+ * Insight x3: `capture_insight`, `cite_insight`, `insight_lifecycle`
  * Search x5: kg_search, kg_navigate, kg_context, kg_status, kg_suggest_links
  * Build x1: kg_build
  * CLAUDE.md x3: claudemd_merge, claudemd_read, claudemd_remove

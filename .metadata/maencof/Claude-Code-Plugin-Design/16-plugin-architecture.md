@@ -50,8 +50,8 @@ maencof은 4개 계층(Hook, MCP 도구, Skill, Agent)으로 구성된다.
 
 ### MCP 도구 — 지식 그래프 핵심 기능
 
-- CRUD 5 + 검색 6 + 캡처 3 + CLAUDE.md 3 + 동반자 1 + 운영 3 = 총 **21개** ([MCP 도구 명세](./17-mcp-tools.md))
-- 신규 카테고리: 캡처(`capture_insight`, `capture_personal_context`), CLAUDE.md(`claudemd_merge/read/remove`), 동반자(`companion_edit`), 운영(`activity_read`, `work_history`, `context_cache_manage`)
+- CRUD 5 + 검색 8 + 캡처 2 + 인사이트 수명 2 + CLAUDE.md 3 + 동반자 1 + 운영 3 = 총 **24개** ([MCP 도구 명세](./17-mcp-tools.md))
+- 신규 카테고리: 캡처(`capture_insight`, `capture_personal_context`), 인사이트 수명(`cite_insight`, `insight_lifecycle`), CLAUDE.md(`claudemd_merge/read/remove`), 동반자(`companion_edit`), 운영(`activity_read`, `work_history`, `context_cache_manage`)
 
 ### Skill — 사용자 대면 명령
 

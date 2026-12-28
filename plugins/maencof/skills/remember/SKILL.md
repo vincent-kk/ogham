@@ -85,7 +85,8 @@ Search for similar documents with `mcp__plugin_maencof_tools__kg_search` to prev
 mcp__plugin_maencof_tools__kg_search(
   seed: [1-2 core tags],
   max_results: 3,
-  threshold: 0.3
+  threshold: 0.3,
+  include_dormant: true
 )
 ```
 

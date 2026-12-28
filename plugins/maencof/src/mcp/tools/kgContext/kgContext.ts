@@ -10,6 +10,7 @@ import {
 } from '../../../search/contextAssembler/index.js';
 import type { KnowledgeGraph } from '../../../types/graph.js';
 import type { KgContextInput, KgContextResult } from '../../../types/mcp.js';
+import { resolveDormantIds } from '../helpers/resolveDormantIds.js';
 import { toSeedResolution } from '../helpers/toSeedResolution.js';
 
 import { selectContextCandidates } from './helpers/selectContextCandidates.js';
@@ -41,8 +42,16 @@ export async function handleKgContext(
   const includeFull = input.include_full ?? false;
   const queryTerms = input.query.split(/\s+/).filter((t) => t.length > 0);
 
-  const { candidates, wordSeedCounts } = selectContextCandidates(graph, input);
-  const seedResolution = toSeedResolution(wordSeedCounts);
+  const { candidates, wordSeedCounts, dormantMatches } =
+    selectContextCandidates(
+      graph,
+      input,
+      resolveDormantIds(graph, vaultRoot, input.include_dormant),
+    );
+  const responseMeta = {
+    seedResolution: toSeedResolution(wordSeedCounts),
+    ...(dormantMatches !== undefined && { dormantMatches }),
+  };
 
   // 경로-만 모드 — 조립 markdown 없이 선택 문서 참조만 반환한다
   if (input.include_content === false) {
@@ -58,7 +67,7 @@ export async function handleKgContext(
         }),
       };
     });
-    return { documents, documentCount: documents.length, seedResolution };
+    return { documents, documentCount: documents.length, ...responseMeta };
   }
 
   // 컨텍스트 조립
@@ -120,7 +129,7 @@ export async function handleKgContext(
         documentCount: assembled.items.length,
         estimatedTokens: estimateTokens(context),
         truncatedCount: assembled.truncatedCount,
-        seedResolution,
+        ...responseMeta,
       };
     }
   }
@@ -130,6 +139,6 @@ export async function handleKgContext(
     documentCount: assembled.items.length,
     estimatedTokens: assembled.estimatedTokens,
     truncatedCount: assembled.truncatedCount,
-    seedResolution,
+    ...responseMeta,
   };
 }

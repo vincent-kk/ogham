@@ -3,7 +3,7 @@
  * @description `update` 도구 핸들러 — 기존 문서 수정
  */
 import { appendFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 import {
   FRONTMATTER_REGEX,
@@ -15,6 +15,7 @@ import {
   buildKnowledgeNode,
   parseDocument,
 } from '../../../core/documentParser/index.js';
+import { recordInsightMove } from '../../../core/insightLifecycle/index.js';
 import { resolveWithinVault } from '../../../core/pathGuard/index.js';
 import {
   parseYamlFrontmatter,
@@ -328,6 +329,12 @@ export async function handleMaencofUpdate(
     };
 
   await writeFile(absolutePath, newContent, 'utf-8');
+  const vaultRelative = relative(vaultPath, absolutePath);
+  recordInsightMove(
+    vaultPath,
+    { path: vaultRelative, node: nodeResult.node },
+    { path: vaultRelative, content: newContent },
+  );
   const warnings = [...dedup.warnings, ...documentBudgetWarnings(newContent)];
 
   // ─── L1 audit log + warnings ──────────────────────────────────

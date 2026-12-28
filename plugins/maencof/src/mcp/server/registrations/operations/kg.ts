@@ -38,6 +38,20 @@ const timeWindowFields = {
     .describe('Inclusive upper bound on the updated field (YYYY-MM-DD).'),
 };
 
+/** 잠든 인사이트 포함 여부 공유 Zod 프래그먼트 — kg_search/context 재사용 */
+const dormancyFields = {
+  include_dormant: z
+    .boolean()
+    .optional()
+    .describe(
+      'Include sleeping insights (default false). They are auto-captured L2 insights withheld because no recent decision used them, or because they lost a conflict; only vaults with the insight lifecycle in active mode withhold any. Set true when dormantMatches is reported and the results miss what you need, and when checking for duplicates before a capture.',
+    ),
+};
+
+/** 두 도구 설명이 공유하는 dormantMatches 안내 */
+const DORMANT_MATCHES_NOTE =
+  ' dormantMatches (present only when positive) counts activated sleeping insights withheld before collapsing and truncation; repeat with include_dormant=true to see them.';
+
 export function registerKgTools(server: McpServer): void {
   registerReadTool(
     server,
@@ -65,7 +79,8 @@ export function registerKgTools(server: McpServer): void {
     McpToolName.KG_SEARCH,
     {
       description:
-        'Explores related documents via Spreading Activation (SA) from seed nodes (paths or keywords). Returns ranked references (path/title/tags/gist); include_content=true adds full bodies for consumers that cannot read vault files. When the goal is assembled multi-document context, prefer kg_context. Documents sharing a cluster_key collapse to one representative (a member uniquely designated by a seed, else the newest updated member) carrying clusterKey and collapsedCount — open the full thread via the cluster parameter. Collapsed items list up to 5 folded member paths as collapsedMembers; when the query lexically touches a cluster, the item instead carries expansion — up to 10 members (query-matched first, then newest) plus expansionOmitted — so the thread interior is visible without a second call. Response metadata: exploredNodes is the count of nodes visited by SA — 0 means no seed item resolved, so expansion never started. seedResolution is always present: resolved maps each seed item to its lexical match count, and unresolved (present only when some items matched nothing) lists them verbatim — results reflect only resolved items.',
+        'Explores related documents via Spreading Activation (SA) from seed nodes (paths or keywords). Returns ranked references (path/title/tags/gist); include_content=true adds full bodies for consumers that cannot read vault files. When the goal is assembled multi-document context, prefer kg_context. Documents sharing a cluster_key collapse to one representative (a member uniquely designated by a seed, else the newest updated member) carrying clusterKey and collapsedCount — open the full thread via the cluster parameter. Collapsed items list up to 5 folded member paths as collapsedMembers; when the query lexically touches a cluster, the item instead carries expansion — up to 10 members (query-matched first, then newest) plus expansionOmitted — so the thread interior is visible without a second call. Response metadata: exploredNodes is the count of nodes visited by SA — 0 means no seed item resolved, so expansion never started. seedResolution is always present: resolved maps each seed item to its lexical match count, and unresolved (present only when some items matched nothing) lists them verbatim — results reflect only resolved items.' +
+        DORMANT_MATCHES_NOTE,
       inputSchema: z.object({
         seed: z
           .array(z.string())
@@ -78,7 +93,7 @@ export function registerKgTools(server: McpServer): void {
           .string()
           .optional()
           .describe(
-            'Open a collapsed cluster: enumerate documents whose cluster_key equals this value — graph nodes and archived documents (99_Archive) alike; archive entries carry archived:true. Newest updated first, without SA (score/hops are 0). max_results sets the page size (default 50, max 100); truncated flags a cut page and clusterSize reports the filtered total. Each item carries updated (the sort key). Page with offset: repeat the call adding results.length to offset until offset + results.length reaches clusterSize. since/until narrow by updated and match narrows by title/tags substring; other filters do not apply. Mutually exclusive with seed. Use the clusterKey reported on a collapsed result.',
+            'Open a collapsed cluster: enumerate documents whose cluster_key equals this value — graph nodes and archived documents (99_Archive) alike; archive entries carry archived:true. Newest updated first, without SA (score/hops are 0). max_results sets the page size (default 50, max 100); truncated flags a cut page and clusterSize reports the filtered total. Each item carries updated (the sort key). Page with offset: repeat the call adding results.length to offset until offset + results.length reaches clusterSize. since/until narrow by updated and match narrows by title/tags substring; include_dormant applies, other filters do not. Mutually exclusive with seed. Use the clusterKey reported on a collapsed result.',
           ),
         match: z
           .string()
@@ -143,6 +158,7 @@ export function registerKgTools(server: McpServer): void {
           .describe(
             'Include full document bodies (default false — references only). For sandboxed consumers that cannot Read vault files.',
           ),
+        ...dormancyFields,
       }),
     },
     async (vaultPath, args, graph) =>
@@ -196,7 +212,8 @@ export function registerKgTools(server: McpServer): void {
     McpToolName.KG_CONTEXT,
     {
       description:
-        'Returns a context block assembled from documents relevant to the query within a token budget. Prefer this over kg_search + read chains for multi-document context assembly; layer/sub-layer/scope selection applies before the budget is spent. include_content=false returns only the selected document list (path/title/score) for callers that will read selectively. Response metadata: seedResolution reports derived query words — resolved maps each word to its match count; unresolved lists words that matched no node. An empty result with unresolved words means vocabulary mismatch, not absence from the vault.',
+        'Returns a context block assembled from documents relevant to the query within a token budget. Prefer this over kg_search + read chains for multi-document context assembly; layer/sub-layer/scope selection applies before the budget is spent. include_content=false returns only the selected document list (path/title/score) for callers that will read selectively. Response metadata: seedResolution reports derived query words — resolved maps each word to its match count; unresolved lists words that matched no node. An empty result with unresolved words means vocabulary mismatch, not absence from the vault.' +
+        DORMANT_MATCHES_NOTE,
       inputSchema: z.object({
         query: z
           .string()
@@ -236,6 +253,7 @@ export function registerKgTools(server: McpServer): void {
           .describe(
             'Set false to skip markdown assembly and return only the selected document list as documents (default true)',
           ),
+        ...dormancyFields,
       }),
     },
     async (vaultPath, args, graph) =>

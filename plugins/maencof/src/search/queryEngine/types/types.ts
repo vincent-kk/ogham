@@ -67,6 +67,8 @@ export interface QueryOptions {
   since?: string;
   /** updated 시간창 상한 (YYYY-MM-DD, inclusive) */
   until?: string;
+  /** 결과에서 뺄 잠든 인사이트 — collapse·절단 전에 적용한다. path-exact 시드는 대상이 아니다. */
+  dormantIds?: ReadonlySet<NodeId>;
   /** 매직넘버 수렴 실험용 파라미터 오버라이드 (캐시 키에 포함) */
   tuning?: QgaTuning;
 }
@@ -85,4 +87,6 @@ export interface QueryResult {
   seedCounts: Record<string, number>;
   /** 시드 어휘 매칭(캡 이전)이 닿은 결과 내 클러스터 → 매칭 멤버 id (R10 트리거). 접촉 없으면 부재. */
   clusterMatches?: Record<string, NodeId[]>;
+  /** 잠들어서 뺀 활성 노드 수 (collapse·절단 전). 뺀 것이 있을 때만 존재. */
+  dormantMatches?: number;
 }

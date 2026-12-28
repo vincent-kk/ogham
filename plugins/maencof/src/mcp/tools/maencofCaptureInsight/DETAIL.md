@@ -5,6 +5,7 @@
 - `capture_insight` MCP 도구는 auto-insight 레코드를 벌트에 영속화하기 **이전에** `config.category_filter` 를 반드시 적용한다. 금지된 카테고리에 대한 호출은 파일 쓰기 없이 즉시 거절된다.
 - Users toggle `.maencof-meta/insight-config.json::category_filter.<key>` through the `insight` skill's `--category <key> --accept|--reject` options.
 - `insightInjector` 훅은 이 필터에 대한 표면 배너를 노출할 뿐이며 실제 차단은 이 MCP 도구의 책임이다. 따라서 이 파일의 enforcement 로직이 바뀌면 `insightInjector` 의 배너 문구도 동기화해야 한다.
+- 성공한 캡처는 두 레이어 모두 수명 기록에 `captured` 로 남긴다. 수명 기능이 꺼져 있어도 남긴다 — 빠진 인사이트는 나중에 기능을 켰을 때 시계 0의 나이를 받는다. 기록 실패는 캡처 결과를 바꾸지 않는다.
 - 레이어 라우팅: `layer: 2`(내재화된 인사이트/원리)는 vault-relative `02_Derived` 런타임 루트에, `layer: 5`(미분류 단편)는 `buffer_type: 'conversation'` 으로 위임되어 vault-relative `05_Context` 런타임 루트에 생성된다. 두 이름은 저장소 경로가 아니며 `vaultPath` 가 위치를 정한다. L5 는 서브레이어를 갖지 않는다.
 
 ## API Contracts

@@ -16,12 +16,25 @@ export const InsightCategoryFilterSchema = z
 
 export type InsightCategoryFilter = z.infer<typeof InsightCategoryFilterSchema>;
 
+/** 인사이트 수명 설정. `shadow` 는 계산만 하고 검색 결과를 바꾸지 않는다. */
+export const InsightLifecycleConfigSchema = z
+  .object({
+    mode: z.enum(['off', 'shadow', 'active']).default('off'),
+    ttl: z.number().int().min(1).default(200),
+  })
+  .default({ mode: 'off', ttl: 200 });
+
+export type InsightLifecycleConfig = z.infer<
+  typeof InsightLifecycleConfigSchema
+>;
+
 export const InsightConfigSchema = z.object({
   enabled: z.boolean().default(true),
   sensitivity: z.enum(['high', 'medium', 'low']).default('medium'),
   max_captures_per_session: z.number().int().min(0).default(10),
   notify: z.boolean().default(true),
   category_filter: InsightCategoryFilterSchema,
+  lifecycle: InsightLifecycleConfigSchema,
 });
 
 export type InsightConfig = z.infer<typeof InsightConfigSchema>;

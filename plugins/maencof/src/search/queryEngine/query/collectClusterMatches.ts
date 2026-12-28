@@ -11,18 +11,20 @@ import type { KnowledgeGraph } from '../../../types/graph.js';
  * @param graph - 지식 그래프 (clusterKey 조회용)
  * @param seedMatches - 시드별 캡 이전 어휘 매칭 집합 (resolveSeedNodes.seedMatches)
  * @param finalKeys - 절단 후 결과에 존재하는 clusterKey 집합
+ * @param dormantIds - 잠들어 결과에서 뺀 노드. 이 노드만 닿은 클러스터는 접촉으로 보지 않는다.
  * @returns 시드 접촉 클러스터 → 매칭 멤버 id (정렬, dedup). 접촉 없으면 빈 객체.
  */
 export function collectClusterMatches(
   graph: KnowledgeGraph,
   seedMatches: ReadonlySet<NodeId>[],
   finalKeys: ReadonlySet<string>,
+  dormantIds?: ReadonlySet<NodeId>,
 ): Record<string, NodeId[]> {
   const byKey = new Map<string, Set<NodeId>>();
   for (const matched of seedMatches)
     for (const id of matched) {
       const key = graph.nodes.get(id)?.clusterKey;
-      if (!key || !finalKeys.has(key)) continue;
+      if (!key || !finalKeys.has(key) || dormantIds?.has(id)) continue;
       let set = byKey.get(key);
       if (!set) {
         set = new Set();

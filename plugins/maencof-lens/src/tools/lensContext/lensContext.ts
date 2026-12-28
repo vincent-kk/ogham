@@ -12,6 +12,7 @@ export interface LensContextInput {
   sub_layer?: SubLayer;
   scope?: KgContextScope;
   include_content?: boolean;
+  include_dormant?: boolean;
 }
 
 export async function handleLensContext(
@@ -35,6 +36,7 @@ export async function handleLensContext(
       sub_layer: input.sub_layer,
       scope: input.scope,
       include_content: input.include_content,
+      include_dormant: input.include_dormant,
     },
     vaultPath,
   );

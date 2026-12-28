@@ -4,6 +4,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { appendInsightEventSafe } from '../../core/insightLifecycle/index.js';
 import {
   appendPendingCapture,
   getSessionCaptureCount,
@@ -27,6 +28,11 @@ vi.mock('../../core/insightStats/index.js', () => ({
   appendPendingCapture: vi.fn(),
 }));
 
+vi.mock('../../core/insightLifecycle/index.js', () => ({
+  appendInsightEventSafe: vi.fn(),
+}));
+
+const mockAppendInsightEvent = vi.mocked(appendInsightEventSafe);
 const mockHandleMaencofCreate = vi.mocked(handleMaencofCreate);
 const mockReadInsightConfig = vi.mocked(readInsightConfig);
 const mockGetSessionCaptureCount = vi.mocked(getSessionCaptureCount);
@@ -189,6 +195,33 @@ describe('handleCaptureInsight', () => {
     expect(result.success).toBe(false);
     expect(mockIncrementInsightStats).not.toHaveBeenCalled();
     expect(mockAppendPendingCapture).not.toHaveBeenCalled();
+  });
+
+  it.each([2, 5] as const)(
+    'L%i 캡처가 성공하면 수명 기록에 captured 를 남긴다',
+    async (layer) => {
+      await handleCaptureInsight('/vault', {
+        title: 'Test',
+        content: 'Content',
+        layer,
+        tags: ['test'],
+      });
+      expect(mockAppendInsightEvent).toHaveBeenCalledExactlyOnceWith('/vault', {
+        type: 'captured',
+        path: SUCCESS_RESULT.path,
+      });
+    },
+  );
+
+  it('생성에 실패하면 수명 기록을 남기지 않는다', async () => {
+    mockHandleMaencofCreate.mockResolvedValue(FAILURE_RESULT);
+    await handleCaptureInsight('/vault', {
+      title: 'Test',
+      content: 'Content',
+      layer: 2,
+      tags: ['test'],
+    });
+    expect(mockAppendInsightEvent).not.toHaveBeenCalled();
   });
 
   it('max_captures_per_session=0이면 한도 체크를 건너뛴다', async () => {

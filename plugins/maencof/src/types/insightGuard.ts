@@ -8,52 +8,36 @@
  */
 import { DEFAULT_INSIGHT_CONFIG } from '../constants/insight.js';
 
-import type { InsightConfig } from './insight.js';
-
-/** Insight Config 최소 인터페이스 (hook용). zod 객체 형태와 등가. */
-export interface InsightConfigMinimal {
-  enabled?: unknown;
-  sensitivity?: unknown;
-  max_captures_per_session?: unknown;
-  notify?: unknown;
-  category_filter?: unknown;
-}
+import type { InsightConfig, InsightLifecycleConfig } from './insight.js';
 
 const SENSITIVITY_VALUES = ['high', 'medium', 'low'] as const;
-type Sensitivity = (typeof SENSITIVITY_VALUES)[number];
+
+const LIFECYCLE_MODES = ['off', 'shadow', 'active'] as const;
 
 /**
- * 수동 타입 가드: insight-stats hook 경로에서 Zod 없이 config 객체 형태를 검증.
- * Zod보다 관대한 superset: 객체이기만 하면 통과시키고 세부 검증은 normalize에 위임.
- * Zod 유효 → 수동 유효가 항상 성립.
+ * 객체가 아닌 값에서는 어떤 필드도 읽히지 않으므로, 각 필드의 대체값이 곧 기본 설정이 된다.
  */
-export function isValidInsightConfig(
-  raw: unknown,
-): raw is InsightConfigMinimal {
-  return raw !== null && typeof raw === 'object' && !Array.isArray(raw);
+function fieldsOf(v: unknown): Record<string, unknown> {
+  return (v ?? {}) as Record<string, unknown>;
 }
 
 function normalizeBoolean(v: unknown, fallback: boolean): boolean {
   return typeof v === 'boolean' ? v : fallback;
 }
 
-function normalizeSensitivity(v: unknown): Sensitivity {
-  return (SENSITIVITY_VALUES as readonly unknown[]).includes(v)
-    ? (v as Sensitivity)
-    : DEFAULT_INSIGHT_CONFIG.sensitivity;
+function normalizeChoice<T>(values: readonly T[], v: unknown, fallback: T): T {
+  return values.find((known) => known === v) ?? fallback;
 }
 
-function normalizeMaxCaptures(v: unknown): number {
-  return typeof v === 'number' && Number.isInteger(v) && v >= 0
+function normalizeInteger(v: unknown, min: number, fallback: number): number {
+  return typeof v === 'number' && Number.isInteger(v) && v >= min
     ? v
-    : DEFAULT_INSIGHT_CONFIG.max_captures_per_session;
+    : fallback;
 }
 
 function normalizeCategoryFilter(v: unknown): InsightConfig['category_filter'] {
   const def = DEFAULT_INSIGHT_CONFIG.category_filter;
-  if (v === null || typeof v !== 'object' || Array.isArray(v))
-    return { ...def };
-  const obj = v as Record<string, unknown>;
+  const obj = fieldsOf(v);
   return {
     principle: normalizeBoolean(obj.principle, def.principle),
     refuted_premise: normalizeBoolean(obj.refuted_premise, def.refuted_premise),
@@ -64,20 +48,35 @@ function normalizeCategoryFilter(v: unknown): InsightConfig['category_filter'] {
   };
 }
 
+function normalizeLifecycle(v: unknown): InsightLifecycleConfig {
+  const def = DEFAULT_INSIGHT_CONFIG.lifecycle;
+  const obj = fieldsOf(v);
+  return {
+    mode: normalizeChoice(LIFECYCLE_MODES, obj.mode, def.mode),
+    ttl: normalizeInteger(obj.ttl, 1, def.ttl),
+  };
+}
+
 /**
  * 부분 필드 누락 시 DEFAULT_INSIGHT_CONFIG로 채워주는 정규화 헬퍼.
  * Zod 스키마의 .default(...) 흐름을 수동으로 재현한다.
  */
 export function normalizeInsightConfig(raw: unknown): InsightConfig {
-  if (!isValidInsightConfig(raw)) return { ...DEFAULT_INSIGHT_CONFIG };
-  const obj = raw as Record<string, unknown>;
+  const obj = fieldsOf(raw);
   return {
     enabled: normalizeBoolean(obj.enabled, DEFAULT_INSIGHT_CONFIG.enabled),
-    sensitivity: normalizeSensitivity(obj.sensitivity),
-    max_captures_per_session: normalizeMaxCaptures(
+    sensitivity: normalizeChoice(
+      SENSITIVITY_VALUES,
+      obj.sensitivity,
+      DEFAULT_INSIGHT_CONFIG.sensitivity,
+    ),
+    max_captures_per_session: normalizeInteger(
       obj.max_captures_per_session,
+      0,
+      DEFAULT_INSIGHT_CONFIG.max_captures_per_session,
     ),
     notify: normalizeBoolean(obj.notify, DEFAULT_INSIGHT_CONFIG.notify),
     category_filter: normalizeCategoryFilter(obj.category_filter),
+    lifecycle: normalizeLifecycle(obj.lifecycle),
   };
 }

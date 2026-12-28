@@ -5,7 +5,7 @@
  * collapse 표기(clusterKey/collapsedCount)를 그대로 노출한다. cluster 모드는 SA 없이
  * 해당 clusterKey 전역 멤버를 updated 내림차순으로 연다 — 서고 멤버 병합(archived),
  * since/until 시간창·match 주제 필터(title·tags 부분매칭) 적용,
- * max_results 페이지(기본 50)·offset 시작 위치(기본 0, 내부 캡 200), 항목에 정렬 키
+ * 잠든 인사이트 제외, max_results 페이지(기본 50)·offset 시작 위치(기본 0, 내부 캡 200), 항목에 정렬 키
  * updated 포함, 그 외 필터 미적용, score/hops 0.
  */
 import {
@@ -15,6 +15,7 @@ import {
 } from '../../../constants/thresholds.js';
 import { readVaultFile } from '../../../core/vaultScanner/index.js';
 import { query } from '../../../search/queryEngine/index.js';
+import { toNodeId } from '../../../types/common.js';
 import type { NodeId } from '../../../types/common.js';
 import type { KnowledgeGraph } from '../../../types/graph.js';
 import type {
@@ -23,6 +24,7 @@ import type {
   KgSearchResultItem,
   SeedResolution,
 } from '../../../types/mcp.js';
+import { resolveDormantIds } from '../helpers/resolveDormantIds.js';
 import { toSeedResolution } from '../helpers/toSeedResolution.js';
 
 import { buildClusterExpansions } from './helpers/buildClusterExpansions.js';
@@ -32,7 +34,7 @@ import { buildClusterExpansions } from './helpers/buildClusterExpansions.js';
  *
  * @param graph - 로드된 지식 그래프 (null이면 미빌드 오류 반환)
  * @param input - 도구 입력 (`seed` 또는 `cluster` 중 정확히 하나)
- * @param vaultRoot - vault 루트 절대 경로 (include_content 본문 읽기에만 사용)
+ * @param vaultRoot - vault 루트 절대 경로 (include_content 본문 읽기와 인사이트 수명 조회에 사용)
  */
 export async function handleKgSearch(
   graph: KnowledgeGraph | null,
@@ -49,7 +51,9 @@ export async function handleKgSearch(
     return { error: 'Either seed or cluster is required.' };
 
   const startTime = Date.now();
+  const dormantIds = resolveDormantIds(graph, vaultRoot, input.include_dormant);
 
+  let dormantMatches: number;
   let items: KgSearchResultItem[];
   let exploredNodes: number;
   let seedResolution: SeedResolution;
@@ -88,15 +92,19 @@ export async function handleKgSearch(
       m.title.toLowerCase().includes(needle) ||
       m.tags.some((t) => t.toLowerCase().includes(needle));
 
-    // 불변식: 필터(시간창·match) → 정렬 → 계수(clusterSize) → 절단(pageLimit) 순서 고정.
+    // 불변식: 필터(시간창·match·잠듦) → 정렬 → 계수(clusterSize) → 절단(pageLimit) 순서 고정.
     // 절단은 pageLimit 한 곳뿐이고, clusterSize 는 절단 전 필터 통과 총원이다.
-    const members = [...nodeMembers, ...archiveMembers]
-      .filter((m) => inWindow(m.updated) && matchesTopic(m))
+    const matched = [...nodeMembers, ...archiveMembers].filter(
+      (m) => inWindow(m.updated) && matchesTopic(m),
+    );
+    const members = matched
+      .filter((m) => !dormantIds?.has(toNodeId(m.path)))
       .sort(
         (a, b) =>
           b.updated.localeCompare(a.updated) || a.path.localeCompare(b.path),
       );
     const clusterSize = members.length;
+    dormantMatches = matched.length - clusterSize;
     const pageLimit = Math.min(
       input.max_results ?? CLUSTER_ENUMERATION_DEFAULT_PAGE,
       MAX_CLUSTER_ENUMERATION,
@@ -126,7 +134,9 @@ export async function handleKgSearch(
       subLayerFilter: input.sub_layer,
       since: input.since,
       until: input.until,
+      dormantIds,
     });
+    dormantMatches = result.dormantMatches ?? 0;
 
     // R10 — 확장 대상: 결과 순위 상위 MAX_EXPANDED_CLUSTERS 개의 시드 접촉 클러스터
     const cm = result.clusterMatches;
@@ -149,6 +159,7 @@ export async function handleKgSearch(
           graph,
           Object.fromEntries(expandKeys.map((k) => [k, cm[k]!])),
           representatives,
+          dormantIds,
         )
       : undefined;
 
@@ -201,5 +212,6 @@ export async function handleKgSearch(
     exploredNodes,
     seedResolution,
     ...clusterMeta,
+    ...(dormantMatches > 0 && { dormantMatches }),
   };
 }

@@ -15,6 +15,7 @@
 ### AC-capture-policy — Capture routing
 
 - The generated meta-prompt carries the configured category allowlist and routes pre-capture duplicate checks to the insight skill. It keeps novel capture separate from reviewed consolidation and forbids create/update bypass after rejection.
+- While the insight lifecycle is on, the meta-prompt also asks for citations: which insight settled a decision and which options it ruled out. While it is off, the prompt stays the same as without the feature, because the tool refuses citations then.
 - The function formats configuration without reading or writing vault knowledge; semantic duplicate decisions remain skill-owned.
 
 ### AC-suggest-only-sensitivity — 제안 전용

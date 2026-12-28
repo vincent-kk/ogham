@@ -19,18 +19,21 @@ export interface ClusterExpansion {
  * @param graph - 지식 그래프
  * @param clusterMatches - 확장 대상 클러스터 → 매칭 멤버 id (상한 선별은 호출자 몫)
  * @param representatives - clusterKey → 그 결과 항목의 대표 nodeId (목록에서 제외)
+ * @param dormantIds - 잠들어 결과에서 뺀 노드 (목록과 남은 수에서도 제외)
  * @returns clusterKey → 확장 목록 (대표 제외, matched-first → updated desc → path asc, 상한 적용). 목록이 빈 키는 담지 않는다.
  */
 export function buildClusterExpansions(
   graph: KnowledgeGraph,
   clusterMatches: Record<string, NodeId[]>,
   representatives: ReadonlyMap<string, NodeId>,
+  dormantIds?: ReadonlySet<NodeId>,
 ): Map<string, ClusterExpansion> {
   const membersByKey = new Map<string, KnowledgeNode[]>();
   for (const node of graph.nodes.values()) {
     const key = node.clusterKey;
     if (!key || !(key in clusterMatches)) continue;
     if (representatives.get(key) === node.id) continue;
+    if (dormantIds?.has(node.id)) continue;
     const list = membersByKey.get(key);
     if (list) list.push(node);
     else membersByKey.set(key, [node]);

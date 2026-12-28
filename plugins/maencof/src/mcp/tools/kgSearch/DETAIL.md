@@ -10,11 +10,12 @@
 - cluster 모드는 SA 없이 활성·서고 멤버를 함께 열거한다. 서고 멤버 맵이 없는 구캐시는 활성 멤버만으로 동작하며 다음 빌드가 맵을 채운다.
 - cluster 필터는 정렬·계수·절단보다 앞서 적용한다. 그렇지 않으면 오래된 매칭 항목이 최신 비매칭 항목에 밀려 유실된다. 큰 서고를 전부 받은 뒤 육안 선별하지 않도록 title·tags 주제 필터를 제공한다.
 - cluster 페이지 크기는 호출자가 정하고 스키마 상한과 내부 방어선을 구별한다. 고정 최대량 반환은 큰 서고에서 가벼운 응답 원칙을 깨므로 사용하지 않는다.
+- 잠든 인사이트는 두 모드의 결과와 자동 확장에서 모두 뺀다. 열거와 확장은 query 엔진을 거치지 않으므로 이 핸들러가 같은 집합을 적용한다. 뺀 사실은 dormantMatches로 알리고 include_dormant로 다시 찾게 한다 — 숨긴 것을 알리지 않으면 드물지만 중요한 인사이트가 없는 지식으로 보인다. 옵트인 trace는 예외로, 잠든 노드를 지나간 hop도 그대로 싣는다. trace는 결과가 아니라 확산 경로의 진단이라서 hop을 지우면 일어나지 않은 경로를 보여 주게 된다.
 - include_content의 파일 부재·읽기 실패는 해당 본문만 생략한다. 그래프가 없으면 재색인을 안내한다.
 
 ## API Contracts
 
-seed와 cluster는 서로 다른 조회 모드이며 정확히 하나를 선택한다. cluster에는 시간창·match·offset을 적용하고 layer_filter·sub_layer·trace는 적용하지 않는다. match는 seed 모드에 적용하지 않으며 본문 opt-in은 두 모드가 공유한다.
+seed와 cluster는 서로 다른 조회 모드이며 정확히 하나를 선택한다. cluster에는 시간창·match·offset·include_dormant를 적용하고 layer_filter·sub_layer·trace는 적용하지 않는다. match는 seed 모드에 적용하지 않으며 본문 opt-in은 두 모드가 공유한다.
 
 cluster 페이지는 updated 내림차순·path 오름차순의 결정적 순서다. 같은 날짜의 문서가 페이지보다 많을 수 있으므로 날짜 단위 until 커서는 완주 수단이 아니다. offset을 반환 수만큼 늘리고 필터 적용 후 clusterSize에 도달했는지 확인한다. cluster 항목의 updated는 정렬 키이며 seed 응답과 의도적으로 형태가 다르다.
 

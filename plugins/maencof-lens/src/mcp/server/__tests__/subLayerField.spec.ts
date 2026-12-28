@@ -74,6 +74,11 @@ describe("sub_layer 입력 스키마", () => {
       expect(() => schema!.parse({ query: "q", sub_layer: value })).toThrow();
   });
 
+  it("두 툴이 include_dormant 를 받는다", () => {
+    for (const name of [McpToolName.SEARCH, McpToolName.CONTEXT])
+      expect(collected.get(name)!.shape).toHaveProperty("include_dormant");
+  });
+
   it("두 툴이 같은 스키마 인스턴스를 공유해 허용값이 갈라질 수 없다", () => {
     const search = collected.get(McpToolName.SEARCH);
     const context = collected.get(McpToolName.CONTEXT);

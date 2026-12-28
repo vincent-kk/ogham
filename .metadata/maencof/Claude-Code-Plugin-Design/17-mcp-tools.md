@@ -15,9 +15,9 @@ tags:
 layer: design-area-4
 ---
 
-# MCP 도구 명세 — CRUD 5개 + 검색 6개 + 캡처 2개 + CLAUDE.md 3개 + 동반자 1개 + 운영 3개 (총 20개)
+# MCP 도구 명세 — CRUD 5개 + 검색 6개 + 캡처와 인사이트 수명 4개 + CLAUDE.md 3개 + 동반자 1개 + 운영 3개 (총 22개)
 
-> 이 표의 합계와 실제 등록 수(21)가 어긋나면 정본은 `src/mcp/server/registrations/DETAIL.md` 의 등록 표다 — 이 문서는 카테고리 설명이고, 등록부가 서버의 실제 도구 표면이다.
+> 이 표의 합계와 실제 등록 수(24)가 어긋나면 정본은 `src/mcp/server/registrations/DETAIL.md` 의 등록 표다 — 이 문서는 카테고리 설명이고, 등록부가 서버의 실제 도구 표면이다.
 
 ## 개요
 
@@ -72,6 +72,7 @@ kg_search/kg_context에서 대표 1건으로 접힌다. 제거는 `frontmatter.u
 | max_hops     | number   | 5      | 최대 홉 수                                                                                                                                    |
 | layer_filter | number[] | —      | Layer 필터 (1–5)                                                                                                                              |
 | sub_layer    | enum     | —      | 서브레이어 필터 (L3 전용) — SA 후·collapse 전 pre-filter                                                                                      |
+| include_dormant | boolean | false | 잠든 인사이트도 결과에 넣는다 (두 모드 공통). 뺀 건수는 응답의 `dormantMatches` |
 
 응답 collapse: 같은 `cluster_key`의 결과는 대표 1건으로 접히고 항목에 `clusterKey`와
 접힌 건수 `collapsedCount`가 표기된다(대표 = 클러스터 내 `updated` 최신). cluster 모드
@@ -88,6 +89,7 @@ markdown)에도 같은 표기가 전파된다.
 | layer_filter | number[] | —        | Layer 필터 (1–5)                        |
 | sub_layer    | enum     | —        | 서브레이어 필터 (kg_search와 동일)      |
 | scope        | enum     | balanced | 탐색 폭 프리셋 (focused/balanced/broad) |
+| include_dormant | boolean | false | 잠든 인사이트도 후보에 넣는다 (kg_search와 동일) |
 
 모든 선별(`layer_filter`/`sub_layer`/`scope`)은 토큰 예산 조립 **전에** 적용되어 제외
 레이어가 예산을 소비하지 않는다. `scope`는 SA 내부 파라미터(threshold/maxHops) 프리셋 —
@@ -101,12 +103,23 @@ markdown)에도 같은 표기가 전파된다.
 
 ---
 
-## 3. 캡처 도구 (2)
+## 3. 캡처와 인사이트 수명 도구 (4)
 
 | 도구                       | 설명                                                               | 소비자                                             |
 | -------------------------- | ------------------------------------------------------------------ | -------------------------------------------------- |
 | `capture_insight`          | InsightCategoryFilter 기반 인사이트 캡처                           | 대화 규율(Socratic Elenchus, think, insight skill) |
 | `capture_personal_context` | 사용자 상태/최근 동향 upsert·해소 ([27](./27-personal-context.md)) | 컴페니언(대화 중 조용히), `personal-status` 스킬   |
+| `cite_insight` | 인사이트가 결정에 기여했는지 기록 | 결정에 인사이트를 쓴 에이전트, `recall` 스킬 |
+| `insight_lifecycle` | 인사이트 수명 현황과 보호·복귀·물림 | `insight` 스킬 |
+
+### 인사이트 수명 도구
+
+수명 규칙과 기록 형식의 정본은 `plugins/maencof/src/core/insightLifecycle/DETAIL.md`이고, 도입 단계는 [13 §6](./13-memory-lifecycle.md)에 있다.
+
+| 도구                | 파라미터                                             | 역할                                                             |
+| ------------------- | ---------------------------------------------------- | ---------------------------------------------------------------- |
+| `cite_insight`      | path, decision, discarded[]                          | 결정에 쓴 인사이트와 그 때문에 버린 선택지를 기록                |
+| `insight_lifecycle` | action (`status`/`keep`/`restore`/`reject`), path    | 수명 현황 조회, 사용자가 정한 보호·복귀·물림 기록                |
 
 ### capture_insight 파라미터
 

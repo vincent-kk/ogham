@@ -7,7 +7,7 @@
 - 모든 등록은 `middlewares` 의 wrapper 를 경유한다. mutate 는 `registerMutateTool`, read 는 `registerReadTool({ needsFreshness })` 다. 직접 `server.tool(...)` 을 부르면 vault 경로 해석·사용량 통계·stale 기록·에러 처리를 전부 잃는다.
 - 도구 이름은 `constants/mcpToolNames.ts` 의 `McpToolName` 에서 가져온다. 문자열 리터럴을 등록부에 적으면 이름이 상수·문서·권한 목록과 갈라진다.
 - `needsFreshness` 는 그래프 의존성으로 결정한다. SA·이웃 탐색처럼 그래프를 읽는 도구만 `true` 이고, 그래프와 무관한 도구는 `false` 다 — 무관한 도구에 freshness 를 걸면 매 호출이 인덱스 상태에 묶인다.
-- KG 그래프를 건드리지 않는 쓰기 도구는 mutate 가 아니라 plain read 로 등록한다. `companion_edit` 과 `capture_personal_context` 가 그 경우이며, mutate 로 올리면 그래프 캐시를 무효화해 preview 경로까지 부수효과를 갖는다.
+- KG 그래프를 건드리지 않는 쓰기 도구는 mutate 가 아니라 plain read 로 등록한다. `companion_edit`, `capture_personal_context`, `cite_insight`, `insight_lifecycle` 이 그 경우이며, mutate 로 올리면 그래프 캐시를 무효화해 preview 경로까지 부수효과를 갖는다.
 - 등록 그룹 경계와 read/mutate 승격은 `INTENT.md` 의 "Ask first" 대상이다. 등록 실패를 조용히 삼키지 않는다 — 서버 기동이 도구 부재를 모르면 안 된다.
 - 핸들러가 읽는 입력 필드는 전부 `inputSchema` 에 있어야 한다. Zod 는 스키마에 없는 키를 조용히 버리므로, 누락된 필드는 타입에도 핸들러에도 존재하면서 호출자만 도달하지 못하는 상태가 된다 — 에러 메시지가 실행 불가능한 복구 수단을 안내하는 형태로 드러난다.
 - 도메인 모델이 소유한 값 집합은 등록부에서 리터럴로 열거하지 않고 그 모델의 스키마에서 파생한다. `sub_layer` 가 그 경우이며 `types/frontmatter.ts` 의 `SubLayerSchema` 가 정본이다 — 열거를 복제하면 모델이 좁아져도 이 자리는 폐기된 값을 계속 받는다.
@@ -46,7 +46,7 @@ sub_layer와 update frontmatter의 값 집합은 FrontmatterSchema의 개별 스
 
 ### AC-graph-free-writes-stay-read — 그래프 무관 쓰기의 read 등록
 
-- `companion_edit` · `capture_personal_context` 가 plain read 로 등록되어 그래프 캐시를 무효화하지 않는다.
+- `companion_edit` · `capture_personal_context` · `cite_insight` · `insight_lifecycle` 이 read 래퍼로 등록되어 그래프 캐시를 무효화하지 않는다.
 
 ### AC-handler-fields-reach-schema — 핸들러 필드의 스키마 도달
 

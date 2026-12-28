@@ -4,7 +4,7 @@
  */
 import { access, mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { stat } from 'node:fs/promises';
-import { basename, dirname } from 'node:path';
+import { basename, dirname, relative } from 'node:path';
 
 import {
   FLAT_LAYERS,
@@ -18,6 +18,7 @@ import {
   buildKnowledgeNode,
   parseDocument,
 } from '../../../core/documentParser/index.js';
+import { recordInsightMove } from '../../../core/insightLifecycle/index.js';
 import { resolveWithinVault } from '../../../core/pathGuard/index.js';
 import { parseYamlFrontmatter } from '../../../core/yamlParser/index.js';
 import { Layer } from '../../../types/common.js';
@@ -291,6 +292,11 @@ export async function handleMaencofMove(
   await mkdir(dirname(newAbsPath), { recursive: true });
   await writeFile(newAbsPath, updatedContent, 'utf-8');
   await unlink(srcAbsPath);
+  recordInsightMove(
+    vaultPath,
+    { path: relative(vaultPath, srcAbsPath), node: nodeResult.node },
+    { path: newRelativePath, content: updatedContent },
+  );
 
   return {
     success: true,

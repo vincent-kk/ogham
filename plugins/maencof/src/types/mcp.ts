@@ -5,6 +5,13 @@
 export * from './mcpCompanion.js';
 export * from './mcpCrud.js';
 export type {
+  CiteInsightInput,
+  InsightLifecycleEntry,
+  InsightLifecycleInput,
+  InsightLifecycleReport,
+  InsightRecordResult,
+} from './mcpInsight.js';
+export type {
   KgInventoryInput,
   KgInventoryItem,
   KgInventoryResult,

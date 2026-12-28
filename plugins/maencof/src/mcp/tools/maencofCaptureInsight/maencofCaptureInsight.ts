@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { AUTO_INSIGHT_TAG } from '../../../constants/insight.js';
+import { appendInsightEventSafe } from '../../../core/insightLifecycle/index.js';
 import {
   appendPendingCapture,
   getSessionCaptureCount,
@@ -70,9 +72,9 @@ export async function handleCaptureInsight(
     };
 
   // 2. Auto-inject auto-insight tag
-  const tags = args.tags.includes('auto-insight')
+  const tags = args.tags.includes(AUTO_INSIGHT_TAG)
     ? args.tags
-    : ['auto-insight', ...args.tags];
+    : [AUTO_INSIGHT_TAG, ...args.tags];
 
   // 3. Build content with optional context section
   let fullContent = args.content;
@@ -99,6 +101,7 @@ export async function handleCaptureInsight(
       { path: result.path, title: args.title, layer: args.layer as 2 | 5 },
       sessionId ?? 'unknown',
     );
+    appendInsightEventSafe(vaultPath, { type: 'captured', path: result.path });
     const pendingCount = getSessionCaptureCount(vaultPath);
     return {
       ...result,

@@ -1,7 +1,8 @@
 /**
  * @file crud.ts
- * @description Registers 6 CRUD tools via the wrapper organ:
- * 5 mutate (create, capture_insight, update, delete, move) + 1 plain read (read).
+ * @description Registers document CRUD and insight tools via the wrapper organ:
+ * 5 mutate (create, capture_insight, update, delete, move), 1 plain read (read),
+ * and 2 graph-free event writers on the read wrapper (cite_insight, insight_lifecycle).
  */
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
@@ -18,6 +19,14 @@ import {
   PromotionTargetSchema,
   SubLayerSchema,
 } from '../../../../types/frontmatter.js';
+import {
+  citeInsightInputSchema,
+  handleCiteInsight,
+} from '../../../tools/citeInsight/index.js';
+import {
+  handleInsightLifecycle,
+  insightLifecycleInputSchema,
+} from '../../../tools/insightLifecycle/index.js';
 import {
   captureInsightInputSchema,
   handleCaptureInsight,
@@ -249,6 +258,33 @@ export function registerCrudTools(server: McpServer): void {
     },
     async (vaultPath, args) => handleCaptureInsight(vaultPath, args),
     (_args, result) => result.path ?? null,
+  );
+
+  // ─── cite_insight (plain read; appends to the insight event log only) ─
+  registerReadTool(
+    server,
+    McpToolName.CITE_INSIGHT,
+    {
+      description:
+        'Records that an auto-captured L2 insight took part in a decision. Call it, without asking the user, when an insight you read settled a choice, and list in discarded the options it made you drop. Only a citation with a discarded option extends the lifespan; one with none is logged as is. Never invent an option that was not on the table. Any other document is refused, and so is every call while the insight lifecycle is off.',
+      inputSchema: citeInsightInputSchema,
+    },
+    async (vaultPath, args) => handleCiteInsight(vaultPath, args),
+    { needsFreshness: false },
+  );
+
+  // ─── insight_lifecycle (fresh read; appends to the insight event log only) ─
+  registerReadTool(
+    server,
+    McpToolName.INSIGHT_LIFECYCLE,
+    {
+      description:
+        'Reports and adjusts the lifespan of auto-captured L2 insights. status shows how many are active, kept or asleep and samples recent contributions. keep, restore and reject record a decision the user already made; never judge a conflict yourself. Sleeping insights leave kg_search and kg_context results only: files are never changed, moved or deleted.',
+      inputSchema: insightLifecycleInputSchema,
+    },
+    async (vaultPath, args, graph) =>
+      handleInsightLifecycle(vaultPath, args, graph),
+    { needsFreshness: true },
   );
 
   // ─── read (plain read) ─────────────────────────────────────

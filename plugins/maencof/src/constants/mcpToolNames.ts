@@ -1,6 +1,8 @@
 export const McpToolName = {
   CREATE: 'create',
   CAPTURE_INSIGHT: 'capture_insight',
+  CITE_INSIGHT: 'cite_insight',
+  INSIGHT_LIFECYCLE: 'insight_lifecycle',
   READ: 'read',
   UPDATE: 'update',
   DELETE: 'delete',

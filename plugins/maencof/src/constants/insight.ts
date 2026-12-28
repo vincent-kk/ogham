@@ -10,6 +10,7 @@ export const DEFAULT_INSIGHT_CONFIG: InsightConfig = {
     refuted_premise: false,
     ephemeral_candidate: false,
   },
+  lifecycle: { mode: 'off', ttl: 200 },
 };
 
 export const DEFAULT_INSIGHT_STATS: InsightStats = {
@@ -22,6 +23,18 @@ export const DEFAULT_INSIGHT_STATS: InsightStats = {
 };
 
 export const PENDING_FILE = 'pending-insight-notification.json';
+
+/** capture_insight 가 붙이는 출처 태그. 수명 관리 대상을 가르는 기준이기도 하다. */
+export const AUTO_INSIGHT_TAG = 'auto-insight';
+
+/** 수명 사건 기록 파일 이름. vault 의 `.maencof-meta/` 아래에 둔다. */
+export const INSIGHT_EVENTS_FILE = 'insight-events.ndjson';
+
+/** `insight_lifecycle` 현황이 싣는 경로 목록의 상한. 전체 수는 counts 가 알린다. */
+export const LIFECYCLE_LIST_CAP = 50;
+
+/** 현황에 싣는 최근 기여 인용의 수. 버린 선택지가 실제로 있었는지 사람이 표본으로 확인한다. */
+export const CONTRIBUTION_SAMPLE_SIZE = 20;
 
 export const SENSITIVITY_CRITERIA: Record<string, string> = {
   high: 'all opinions, experiences, discoveries, questions, conclusions, analogies, judgments. When in doubt, capture.',

@@ -27,6 +27,15 @@ const subLayerField = z.optional(
   ),
 );
 
+/** `search`·`context` 가 공유하는 `include_dormant` 필드. 잠듦의 판단은 maencof 가 소유한다. */
+const includeDormantField = z.optional(
+  z
+    .boolean()
+    .describe(
+      "Include sleeping insights the vault withholds from results (default false). Set true when dormantMatches is reported and the results miss what you need.",
+    ),
+);
+
 export function createLensServer(configRoot: string | null) {
   const config = configRoot === null ? null : loadConfig(configRoot);
   const server = new McpServer({ name: "maencof-lens", version: VERSION });
@@ -93,6 +102,7 @@ export function createLensServer(configRoot: string | null) {
               "Include full document bodies (default false — references only). Layer-ceiling filtering still applies.",
             ),
         ),
+        include_dormant: includeDormantField,
       }),
     },
     async (args) => {
@@ -149,6 +159,7 @@ export function createLensServer(configRoot: string | null) {
               "Set false to skip markdown assembly and return only the selected document list as documents (default true)",
             ),
         ),
+        include_dormant: includeDormantField,
       }),
     },
     async (args) => {

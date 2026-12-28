@@ -48,6 +48,12 @@ SessionStart의 기존 지침 작성은 현재 vault 초기화·버전 갱신 �
 - Recall follows relevant integration links to the current synthesis, checks conditions and exceptions, and retains evidence links. Broken, circular or conflicting relationships fall back to readable sources.
 - Lifecycle tags are retrieval hints, not authority, truth guarantees or permanent review exemptions. Actual conversational use requires behavioral evidence beyond static policy checks.
 
+### AC-insight-lifespan — 기여하지 못한 인사이트의 퇴장
+
+- 기본값은 꺼짐이다. `off` 와 `shadow` 의 검색 결과는 수명 기능이 없는 검색과 같다.
+- `active` 는 잠든 L2 자동 인사이트를 `kg_search` 와 `kg_context` 에서만 뺀다. 경로로 읽기와 `kg_inventory` 는 그대로 보여 주고, 뺀 사실과 되찾는 방법을 응답이 알린다.
+- 어느 모드도 문서를 고치거나 옮기거나 지우지 않는다. 인용과 잠듦은 사용자의 승인을 기다리지 않고, 보호·복귀·물림은 사용자의 결정만 따른다.
+
 ### AC-project-setup — Current-directory onboarding
 
 - Setup captures the user's execution directory once and verifies `kg_status.vaultPath` before knowledge writes. Re-running preserves existing documents and configuration unless an explicit reset applies.

@@ -8,7 +8,7 @@
 - 배럴은 라이브러리 API 만 노출한다. 실행 진입점인 `server/` 와 `serverEntry/` 는 재노출하지 않는다 — `serverEntry` 는 top-level `startServer()` 호출이라는 부수효과를 갖고, `server` 는 `server.ts → version.ts` 참조 때문에 재노출하면 `src → mcp → mcp/server → src` 순환이 된다. 실행 진입점은 서버 형제 배럴을 직접 가져간다.
 - esbuild 진입점은 정상 부팅과 detached finalizer 실행을 분기하는 배선만 소유한다. 정상 부팅은 best-effort 마이그레이션 뒤 서버에, finalizer는 공유 runner와 lifecycle에 위임한다 — 종료 정리 때문에 두 번째 서버를 띄우거나 진입점에 정리 로직을 복제하면 안 된다.
 - 그래프 캐시 무효화는 쓰기 도구의 계약이다. `create` · `update` · `delete` · `move` · `capture_insight` · `kg_build` 성공 시 `invalidateCache()` 가 호출된다.
-- KG 그래프와 무관한 쓰기는 캐시를 무효화하지 않는다. `companion_edit` 은 preview 경로를 순수하게 유지해야 하고, `capture_personal_context` 는 개인 컨텍스트 전용 메타데이터 레코드만 다루므로 둘 다 read 래퍼로 등록한다.
+- KG 그래프와 무관한 쓰기는 캐시를 무효화하지 않는다. `companion_edit` 은 preview 경로를 순수하게 유지해야 하고, `capture_personal_context` 는 개인 컨텍스트 전용 메타데이터 레코드만 다루며, `cite_insight` 와 `insight_lifecycle` 은 수명 사건 기록에만 덧붙이므로 모두 read 래퍼로 등록한다. 수명 상태가 바뀐 뒤의 검색은 쿼리 캐시 키가 구별한다.
 - read-path 는 in-flight rebuild 를 await 하지 않는다. `ensureFreshGraph` 가 stale 감지 시 비차단 증분 반영을 하고, `loadGraphIfNeeded` 는 자동 리빌드 없이 캐시/디스크만 읽는 진단용(`kg_status`) 경로다. 중복 동시 리빌드는 뮤텍스가 막는다.
 - 도구별 출력 계약과 rendering convention 은 각 도구 fractal이 소유한다. 이 문서에 복제하지 않는다.
 

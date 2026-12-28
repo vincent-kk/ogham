@@ -17,6 +17,7 @@ export interface LensSearchInput {
   sub_layer?: SubLayer;
   include_trace?: boolean;
   include_content?: boolean;
+  include_dormant?: boolean;
 }
 
 export async function handleLensSearch(
@@ -48,6 +49,7 @@ export async function handleLensSearch(
       sub_layer: input.sub_layer,
       include_trace: input.include_trace,
       include_content: input.include_content,
+      include_dormant: input.include_dormant,
     },
     vaultPath,
   );

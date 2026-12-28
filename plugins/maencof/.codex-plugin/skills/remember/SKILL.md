@@ -85,7 +85,8 @@ Search for similar documents with `mcp__maencof__kg_search` to prevent duplicate
 mcp__maencof__kg_search(
   seed: [1-2 core tags],
   max_results: 3,
-  threshold: 0.3
+  threshold: 0.3,
+  include_dormant: true
 )
 ```
 

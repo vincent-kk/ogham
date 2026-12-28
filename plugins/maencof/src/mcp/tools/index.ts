@@ -1,8 +1,10 @@
+export { handleCiteInsight } from './citeInsight/index.js';
 export { handleClaudeMdMerge } from './claudemdMerge/index.js';
 export { handleClaudeMdRead } from './claudemdRead/index.js';
 export { handleClaudeMdRemove } from './claudemdRemove/index.js';
 export { handleCompanionEdit } from './companionEdit/index.js';
 export { handleActivityRead } from './activityRead/index.js';
+export { handleInsightLifecycle } from './insightLifecycle/index.js';
 export {
   contextCacheManageInputSchema,
   handleContextCacheManage,
